@@ -42,7 +42,7 @@
 .portal-view .tabs button{font-size:13px;font-weight:400}
 .portal-view .tabs button[aria-selected=true]{color:var(--navy);font-weight:500}
 .portal-view .learning-card{padding:0;border:1px solid var(--line);box-shadow:none}
-.portal-view .learning-card .course-strip{padding:28px;min-height:220px;color:white;background:linear-gradient(90deg,#17323bdb,#17323b55),url('../brand/mountains.webp') center/cover;display:flex;flex-direction:column;align-items:start;justify-content:space-between}
+.portal-view .learning-card .course-strip{padding:28px;min-height:220px;color:white;background:url('../brand/login-lines.svg') center/cover,linear-gradient(120deg,#19383f,#365c64);display:flex;flex-direction:column;align-items:start;justify-content:space-between}
 .portal-view .learning-card .course-strip.blue{background-position:center 62%}
 .portal-view .learning-card .course-strip.sand{background-position:center 35%}
 .portal-view .learning-card .course-strip.navy{background-position:center 75%}
