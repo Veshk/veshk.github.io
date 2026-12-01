@@ -233,6 +233,13 @@
         font-size: 14px;
     }
 
+    /* Help remains available after the forms without covering their controls. */
+    .auth-page ~ div .support-launcher {
+        position: static;
+        width: max-content;
+        margin: 16px;
+    }
+
     /* Demo role selection stays available below the entry action on phones. */
     .auth-page .auth-form-demo-login {
         display: flex;
@@ -261,7 +268,8 @@
 
 /* Keep the entry action visible even with expanded browser bars on short phones. */
 @media (max-width: 720px) and (max-height: 560px) {
-    .auth-page .login-fields > .intro {
+    .auth-page .login-fields > .intro,
+    .auth-page .auth-form-demo-login > .intro {
         display: none;
     }
 }
