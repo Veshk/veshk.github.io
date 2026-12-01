@@ -109,22 +109,138 @@
 }
 
 @media (max-width: 720px) {
-    .auth-page .auth-story > .brand { flex-direction: column; align-items: flex-start; gap: 16px; }
-    .auth-page .auth-story {
-        min-height: 620px;
-        padding: 24px;
+    /* A short shared header leaves the first screen available for every auth form. */
+    .auth-page {
+        display: block;
+        min-height: 100svh;
     }
 
-    .auth-page .auth-story > .brand > .story-tagline {
-        flex: none;
-        min-width: 0;
-        max-width: 100%;
-        margin: 0;
-        font-size: 37px;
+    .auth-page .auth-story {
+        grid-template-columns: 64px minmax(0, 1fr);
+        grid-template-rows: auto;
+        align-items: center;
+        gap: 12px;
+        min-height: 0;
+        padding: 12px 16px;
+    }
+
+    .auth-page .auth-story > .brand {
+        align-self: center;
+        gap: 0;
+        min-height: 44px;
+    }
+
+    .auth-page .auth-story .logo {
+        width: 64px;
+        height: 28px;
+    }
+
+    .auth-page .auth-story > .brand > .story-tagline,
+    .auth-page .login-story-copy > .story-description,
+    .auth-page .auth-story > .story-bottom {
+        display: none;
     }
 
     .auth-page .login-story-copy > h1 {
-        font-size: 34px;
+        font-size: 22px;
+        line-height: 1.15;
+        letter-spacing: -.02em;
+    }
+
+    .auth-page .auth-form-wrap {
+        align-items: flex-start;
+        padding: 12px 16px 24px;
+    }
+
+    .auth-page .auth-form,
+    .auth-page .auth-form .field {
+        min-width: 0;
+    }
+
+    .auth-page .auth-switch {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 0 6px;
+        min-height: 44px;
+        margin-bottom: 4px;
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+    .auth-page .auth-switch .text-link,
+    .auth-page .form-grid > .text-link,
+    .auth-page .form-note > .text-link:only-child {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    .auth-page .login-fields {
+        margin-top: 0;
+    }
+
+    .auth-page .auth-form > .eyebrow,
+    .auth-page .login-fields > .eyebrow {
+        display: none;
+    }
+
+    .auth-page .auth-form h2 {
+        /* Password templates also carry a legacy inline top margin. */
+        margin-top: 0 !important;
+        margin-bottom: 8px;
+        font-size: 22px;
+        line-height: 1.25;
+    }
+
+    .auth-page .auth-form .intro {
+        margin-bottom: 12px;
+        font-size: 13px;
+        line-height: 1.45;
+    }
+
+    .auth-page .auth-form .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px 12px;
+    }
+
+    .auth-page .auth-form .field {
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+    .auth-page .auth-form .field input,
+    .auth-page .auth-form .field select,
+    .auth-page .auth-form .field textarea {
+        min-height: 48px;
+        margin-top: 4px;
+        font-size: 16px;
+    }
+
+    .auth-page .auth-form .field small,
+    .auth-page .auth-form .form-note {
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .auth-page .auth-form .check {
+        min-height: 44px;
+    }
+
+    .auth-page .auth-form .btn {
+        min-height: 48px;
+        font-size: 14px;
+    }
+
+    /* Demo role selection stays available below the entry action on phones. */
+    .auth-page .auth-form-demo-login {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .auth-page .auth-form-demo-login .auth-demo-picker {
+        order: 1;
     }
 }
 
@@ -141,4 +257,11 @@
 
 .auth-page + .school-footer .school-footer-inner {
     max-width: none;
+}
+
+/* Keep the entry action visible even with expanded browser bars on short phones. */
+@media (max-width: 720px) and (max-height: 560px) {
+    .auth-page .login-fields > .intro {
+        display: none;
+    }
 }
