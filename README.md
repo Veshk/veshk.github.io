@@ -13,6 +13,8 @@
 | Презентация личного кабинета | [/lk-presentation/](https://veshk.github.io/lk-presentation/) |
 | Студия ВЭШ — дизайн-центр | [/brand-studio/](https://veshk.github.io/brand-studio/) |
 | Дизайн-пространство — первый драфт платформы | [/design-space/](https://veshk.github.io/design-space/) |
+| Идея дизайн-пространства, сервисы и план развития | [/design-space/#about](https://veshk.github.io/design-space/#about) |
+| Создание, наполнение и поддержка дизайн-пространства | [/design-space/#technical](https://veshk.github.io/design-space/#technical) |
 | Генератор карточек | [/card-studio/](https://veshk.github.io/card-studio/) |
 | Генератор UTM | [/utm/](https://veshk.github.io/utm/) |
 | Публичные материалы | [/materialy/](https://veshk.github.io/materialy/) |

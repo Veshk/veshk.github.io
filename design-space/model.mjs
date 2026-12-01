@@ -13,8 +13,9 @@ export function iconSvg(icon,color='#226D8D',size=24) {
 export function routeFromHash(hash='') {
   const [path,query='']=hash.replace(/^#/,'').split('?');
   const [section='home',type='all']=path.split('/');
-  const page=['home','library','workshop','knowledge'].includes(section)?section:'home';
-  return {page,type:['all','icons','colors','logos','fonts'].includes(type)?type:'all',query:new URLSearchParams(query).get('q')||''};
+  const page=['home','library','workshop','knowledge','about','technical'].includes(section)?section:'home';
+  const topics={about:['idea','services','usage','roadmap'],technical:['architecture','catalog','publication','development','operations','migration']};
+  return {page,type:['all','icons','colors','logos','fonts'].includes(type)?type:'all',topic:topics[page]?.includes(type)?type:'',query:new URLSearchParams(query).get('q')||''};
 }
 export function wrapLines(text,measure,maxWidth,maxLines=5) {
   const words=String(text).trim().split(/\s+/).filter(Boolean),lines=[];

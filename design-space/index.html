@@ -25,11 +25,14 @@
         <a href="#workshop" data-nav="workshop">Мастерская</a>
         <a href="#knowledge" data-nav="knowledge">База знаний</a>
       </nav>
-      <button class="draft-label" id="about-button" type="button">Первый драфт <span aria-hidden="true">ⓘ</span></button>
+      <nav class="utility-nav" aria-label="О пространстве и поддержка">
+        <a href="#about" data-nav="about">О пространстве</a>
+        <a href="#technical" data-nav="technical">Технический раздел</a>
+      </nav>
     </div>
   </header>
   <main id="main" tabindex="-1"></main>
-  <footer class="site-footer"><span>ВЭШ · Дизайн-пространство</span><span>Демонстрационные материалы</span><button type="button" id="footer-about">О драфте</button></footer>
+  <footer class="site-footer"><span>ВЭШ · Дизайн-пространство</span><nav class="footer-links" aria-label="Справочная информация"><a href="#about">О пространстве</a><a href="#technical">Технический раздел</a></nav><span>Публичный драфт</span></footer>
   <div class="toast" role="status" aria-live="polite" id="toast" hidden></div>
   <dialog id="dialog" class="dialog" aria-labelledby="dialog-title"><button class="close-button" type="button" aria-label="Закрыть окно">×</button><div id="dialog-content"></div></dialog>
   <noscript><div class="noscript"><h1>Включите JavaScript</h1><p>Он нужен для поиска, копирования цветов и создания карточек.</p></div></noscript>

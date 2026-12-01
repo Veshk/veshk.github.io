@@ -27,6 +27,17 @@ test('search finds Russian task synonyms and normalizes ё',async()=>{
   assert.equal(matches(icons.find(i=>i.id==='calendar'),'встреча дата'),true);
   assert.equal(icons.some(i=>matches(i,'несуществующий материал')),false);
 });
+test('reference pages support stable deep links without breaking library search',async()=>{
+  const {routeFromHash}=await import('../design-space/model.mjs');
+  assert.equal(routeFromHash('#about').page,'about');
+  assert.equal(routeFromHash('#about/roadmap').topic,'roadmap');
+  assert.equal(routeFromHash('#technical/catalog').topic,'catalog');
+  assert.equal(routeFromHash('#technical/not-a-section').topic,'');
+  assert.equal(routeFromHash('#unknown/catalog').page,'home');
+  const library=routeFromHash('#library/icons?q=%D1%83%D1%87%D1%91%D0%B1%D0%B0');
+  assert.equal(library.type,'icons');
+  assert.equal(library.query,'учёба');
+});
 test('unbounded card titles are rejected rather than clipped in export',async()=>{
   const {wrapLines}=await import('../design-space/model.mjs');
   const measure=text=>text.length;

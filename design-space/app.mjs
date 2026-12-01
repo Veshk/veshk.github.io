@@ -1,5 +1,6 @@
 import {palette,icons,logos,articles} from './data.mjs';
 import {escapeHtml as esc,iconSvg,matches,routeFromHash,wrapLines} from './model.mjs';
+import {aboutPage,technicalPage} from './guide.mjs';
 
 const main=document.querySelector('main'),dialog=document.querySelector('#dialog');
 let route=routeFromHash(location.hash),iconColor='#226D8D',toastTimer;
@@ -30,9 +31,6 @@ function download(blob,name) {
   setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 function showDialog(html) {document.querySelector('#dialog-content').innerHTML=html;dialog.showModal();}
-function about() {
-  showDialog(`<p class="eyebrow">О ПРОСТРАНСТВЕ</p><h2 id="dialog-title">Первый драфт платформы</h2><p>Здесь можно попробовать основные действия: найти материал, скопировать цвет, перекрасить иконку и создать обложку.</p><div class="info-block"><strong>Сейчас это демонстрация</strong><p>Подборка иконок и примеры показывают возможности будущей библиотеки. Они не заменяют утверждённые материалы компании.</p></div><p>В драфте нет личных данных, рабочих документов и подключения к внутренним источникам. Всё, что вы вводите в мастерской, остаётся в текущем окне браузера.</p><p class="muted">В разделе шрифтов показаны рекомендации. Qanelas используется, если установлен на устройстве; иначе заголовки отображаются временным шрифтом Inter.</p><button class="primary" data-close>Продолжить работу</button>`);
-}
 function colorTiles(items=palette) {
   return `<div class="palette-grid">${items.map(c=>`<button class="color-tile" type="button" data-copy-color="${c.hex}" aria-label="Скопировать HEX ${c.hex}, ${c.name}"><span class="color-sample" style="--swatch:${c.hex}"><span class="copy-mark" aria-hidden="true">Копировать</span></span><span class="color-info"><strong>${c.name}</strong><span>${c.hex}</span></span></button>`).join('')}</div>`;
 }
@@ -52,12 +50,13 @@ function fontTiles(query='') {
 function homePage() {
   return `<section class="home-intro"><div><p class="eyebrow">ВИЗУАЛЬНЫЙ ЯЗЫК ВЭШ</p><h1>Всё для работы<br>в стиле ВЭШ</h1><p class="lead">Находите, используйте и создавайте<br class="desktop-only"> фирменные материалы.</p></div><form class="hero-search" data-search-form><label for="home-search">С чего начнём?</label><div class="search-field">${searchGlyph}<input id="home-search" name="search" type="search" placeholder="Иконка, цвет, логотип…" autocomplete="off"><kbd>Ctrl K</kbd></div><p>Например: «обучение», «календарь» или «синий»</p></form></section>
   <section class="spaces-grid" aria-label="Пространства платформы">
-    <a href="#library" class="space-card space-library"><div class="space-copy"><span class="space-action">Найти и использовать</span><h2>Библиотека</h2><p>Визуальная основа<br> для каждой задачи</p></div><div class="library-illustration" aria-hidden="true"><span></span><span></span><span></span><span></span></div></a>
-    <a href="#workshop" class="space-card space-workshop"><div class="space-copy"><span class="space-action">Создать своё</span><h2>Мастерская</h2><p>Ваше содержание.<br> Готовый дизайн.</p></div><div class="workshop-illustration" aria-hidden="true"><span>МАСТЕР-КЛАСС</span><strong>От идеи<br>к результату</strong><i></i></div></a>
-    <a href="#knowledge" class="space-card space-knowledge"><div class="space-copy"><span class="space-action">Понять и вдохновиться</span><h2>База знаний</h2><p>Смысл, характер<br> и язык бренда</p></div><img class="knowledge-illustration" src="assets/motif.svg" alt="" aria-hidden="true"></a>
+    <a href="#library" class="space-card"><div class="space-copy"><span class="space-action">Найти и использовать</span><h2>Библиотека</h2><p>Иконки, цвета, логотипы<br> и шрифты для вашей работы.</p></div></a>
+    <a href="#workshop" class="space-card"><div class="space-copy"><span class="space-action">Создать своё</span><h2>Мастерская</h2><p>Ваше содержание<br> в готовом дизайне.</p></div></a>
+    <a href="#knowledge" class="space-card"><div class="space-copy"><span class="space-action">Понять и вдохновиться</span><h2>База знаний</h2><p>Характер бренда<br> и принципы его визуального языка.</p></div></a>
   </section>
-  <section class="working-section"><div class="section-heading"><div><h2>Палитра под рукой</h2><p>Нажмите на цвет, чтобы скопировать его код.</p></div><a href="#library/colors" class="text-action">О применении цветов</a></div>${colorTiles()}</section>
-  <section class="working-section icons-section"><div class="section-heading"><div><h2>Иконка в нужном цвете</h2><p>Выберите цвет и нажмите на иконку — SVG скопируется.</p></div><a href="#library/icons" class="text-action">Все иконки</a></div>${colorPicker()}${iconTiles(icons.slice(0,6))}<p class="section-note">Демонстрационная подборка. Для Word и PowerPoint также доступно скачивание PNG.</p></section>
+  <section class="quick-tools" aria-labelledby="quick-tools-title"><div class="quick-tools-intro"><h2 id="quick-tools-title">Быстрые инструменты</h2><p>Самое нужное — прямо здесь.<br> Без перехода в библиотеку.</p></div>
+  <section class="working-section"><div class="section-heading"><div><h3>Палитра под рукой</h3><p>Нажмите на цвет, чтобы скопировать его код.</p></div><a href="#library/colors" class="text-action">О применении цветов</a></div>${colorTiles()}</section>
+  <section class="working-section icons-section"><div class="section-heading"><div><h3>Иконка в нужном цвете</h3><p>Выберите цвет и нажмите на иконку — SVG скопируется.</p></div><a href="#library/icons" class="text-action">Все иконки</a></div>${colorPicker()}${iconTiles(icons.slice(0,6))}<p class="section-note">Демонстрационная подборка. Для Word и PowerPoint также доступно скачивание PNG.</p></section></section>
   <section class="bottom-callout"><span class="callout-mark" aria-hidden="true">ВЭШ</span><div><h2>Один визуальный язык.<br>Много возможностей.</h2><p>Короткие объяснения и примеры помогут использовать материалы уверенно.</p></div><a class="secondary" href="#knowledge">Изучить принципы</a></section>`;
 }
 function libraryPage() {
@@ -157,17 +156,17 @@ function selectColor(color) {
 function render({focus=false}={}) {
   route=routeFromHash(location.hash);
   document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===route.page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  main.innerHTML=({home:homePage,library:libraryPage,workshop:workshopPage,knowledge:knowledgePage}[route.page])();
-  document.title=`${({home:'Дизайн-пространство',library:'Библиотека',workshop:'Мастерская',knowledge:'База знаний'})[route.page]} — ВЭШ`;
+  main.innerHTML=({home:homePage,library:libraryPage,workshop:workshopPage,knowledge:knowledgePage,about:aboutPage,technical:technicalPage}[route.page])();
+  document.title=`${({home:'Дизайн-пространство',library:'Библиотека',workshop:'Мастерская',knowledge:'База знаний',about:'О пространстве',technical:'Технический раздел'})[route.page]} — ВЭШ`;
   if(route.page==='library')renderLibraryResults();
   if(route.page==='workshop')drawCard().catch(()=>notify('Не удалось загрузить предпросмотр. Обновите страницу.'));
   if(focus){main.focus({preventScroll:true});window.scrollTo(0,0);}
+  if(route.topic)document.getElementById(route.topic)?.scrollIntoView({block:'start'});
 }
 document.addEventListener('click',async event=>{
   const target=event.target.closest('button,a');if(!target)return;
   if(target.classList.contains('skip')){event.preventDefault();main.focus();return;}
   if(target.matches('[data-close]'))dialog.close();
-  if(target.id==='about-button'||target.id==='footer-about')about();
   if(target.dataset.copyColor) {
     if(await copy(target.dataset.copyColor))notify(`Скопировано ${target.dataset.copyColor}`);
     else showDialog(`<h2 id="dialog-title">Код цвета</h2><p>Выделите и скопируйте код:</p><input class="manual-code" readonly value="${target.dataset.copyColor}" aria-label="HEX-код">`);
