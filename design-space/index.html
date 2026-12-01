@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Первый драфт дизайн-пространства ВЭШ: библиотека, мастерская и знания о визуальном языке.">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Дизайн-пространство ВЭШ</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/lato.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Перейти к содержимому</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="identity" href="#home" aria-label="Дизайн-пространство ВЭШ — главная">
+        <img src="assets/logo.svg" width="105" height="44" alt="ВЭШ">
+        <span>Дизайн-<br>пространство</span>
+      </a>
+      <nav class="main-nav" aria-label="Главная навигация">
+        <a href="#home" data-nav="home">Главная</a>
+        <a href="#library" data-nav="library">Библиотека</a>
+        <a href="#workshop" data-nav="workshop">Мастерская</a>
+        <a href="#knowledge" data-nav="knowledge">База знаний</a>
+      </nav>
+      <button class="draft-label" id="about-button" type="button">Первый драфт <span aria-hidden="true">ⓘ</span></button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <footer class="site-footer"><span>ВЭШ · Дизайн-пространство</span><span>Демонстрационные материалы</span><button type="button" id="footer-about">О драфте</button></footer>
+  <div class="toast" role="status" aria-live="polite" id="toast" hidden></div>
+  <dialog id="dialog" class="dialog" aria-labelledby="dialog-title"><button class="close-button" type="button" aria-label="Закрыть окно">×</button><div id="dialog-content"></div></dialog>
+  <noscript><div class="noscript"><h1>Включите JavaScript</h1><p>Он нужен для поиска, копирования цветов и создания карточек.</p></div></noscript>
+</body>
+</html>

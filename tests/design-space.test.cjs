@@ -1,0 +1,46 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(__dirname,'../design-space');
+
+test('copied icons carry explicit selected color and remain self-contained SVG',async()=>{
+  const {icons,palette}=await import('../design-space/data.mjs');
+  const {iconSvg}=await import('../design-space/model.mjs');
+  for(const icon of icons)for(const color of palette){
+    const svg=iconSvg(icon,color.hex,512);
+    assert.match(svg,/xmlns="http:\/\/www.w3.org\/2000\/svg"/);
+    assert.ok(svg.includes(`stroke="${color.hex}"`));
+    assert.match(svg,/fill="none"/);
+    assert.doesNotMatch(svg,/<script|foreignObject|href=|currentColor|url\(/i);
+  }
+});
+test('unsafe colors cannot enter an exported SVG',async()=>{
+  const {icons}=await import('../design-space/data.mjs');
+  const {iconSvg}=await import('../design-space/model.mjs');
+  for(const color of ['red','url(https://example.test/x)','#fff','" onload="x',''])assert.throws(()=>iconSvg(icons[0],color));
+});
+test('search finds Russian task synonyms and normalizes ё',async()=>{
+  const {icons}=await import('../design-space/data.mjs');
+  const {matches}=await import('../design-space/model.mjs');
+  assert.equal(matches(icons.find(i=>i.id==='book'),'УЧЕБА'),true);
+  assert.equal(matches(icons.find(i=>i.id==='calendar'),'встреча дата'),true);
+  assert.equal(icons.some(i=>matches(i,'несуществующий материал')),false);
+});
+test('unbounded card titles are rejected rather than clipped in export',async()=>{
+  const {wrapLines}=await import('../design-space/model.mjs');
+  const measure=text=>text.length;
+  assert.equal(wrapLines('',measure,20),null);
+  assert.equal(wrapLines('СлишкомДлинноеНеразрывноеСлово',measure,10),null);
+  assert.equal(wrapLines('один два три четыре пять шесть',measure,5,2),null);
+  const lines=wrapLines('От идеи к результату',measure,12,4);
+  assert.ok(lines.every(l=>l.length<=12));
+  assert.equal(lines.join(' '),'От идеи к результату');
+});
+test('public draft does not embed live integrations or personal sample fields',()=>{
+  for(const name of fs.readdirSync(root).filter(n=>/\.(?:html|mjs|css)$/.test(n))){
+    const text=fs.readFileSync(path.join(root,name),'utf8');
+    assert.doesNotMatch(text,/buildin\.ai|disk\.yandex\.|app\.asana\.|margarita@|angelina\.veshk@|token\.dpapi|token\.for-codex/i);
+    assert.doesNotMatch(text,/localStorage|api\.buildin|Authorization\s*:/);
+  }
+});
