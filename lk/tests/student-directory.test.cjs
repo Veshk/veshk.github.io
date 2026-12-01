@@ -2,6 +2,42 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {create} = require('../student-directory.js');
 
+test('renaming updates the shared account and requests and persists without changing access', () => {
+  const requests=[{id:1,name:'First',email:' STUDENT-1@vesh.test ',group:'b',status:'pending'}];
+  const names={},accesses={'student-1@vesh.test':{a:{from:'2026-01-01',until:'2027-01-01'}}};
+  const opts={groups:{a:{},b:{}},sampleGroups:{a:{}},requests,names,accesses,closes:()=> '2027-01-01',canManageGroup:id=>id==='a'};
+  const directory=create(opts),before=directory.rows()[0],beforeAccess=JSON.stringify(accesses);
+  directory.rename(before.id,'  Петрова Анна Сергеевна  ',before.name);
+  const after=create({...opts,names:JSON.parse(JSON.stringify(names))}).rows()[0];
+  assert.equal(after.name,'Петрова Анна Сергеевна');
+  assert.equal(requests[0].name,after.name);
+  assert.equal(after.id,before.id);assert.equal(after.email,before.email);
+  assert.deepEqual(after.groups,before.groups);assert.equal(requests[0].status,'pending');
+  assert.equal(JSON.stringify(accesses),beforeAccess);
+});
+
+test('name validation and permission checks reject invalid and stale changes', () => {
+  const opts={groups:{a:{}},sampleGroups:{a:{}},requests:[],closes:()=> '2027-01-01',names:{}};
+  const foreign=create(opts),person=foreign.rows()[0];
+  assert.equal(foreign.canRename(person),false);
+  assert.throws(()=>foreign.rename(person.id,'Подмена',person.name),/Нет прав/);
+  const directory=create({...opts,isSenior:true});
+  assert.throws(()=>directory.rename(person.id,'   ',person.name),/Укажите/);
+  assert.throws(()=>directory.rename(person.id,'Я'.repeat(191),person.name),/190/);
+  directory.rename(person.id,'Я'.repeat(190),person.name);
+  assert.throws(()=>directory.rename(person.id,'Устаревшее имя',person.name),/уже изменилось/);
+  assert.equal(directory.rows()[0].name,'Я'.repeat(190));
+});
+
+test('pending applicant names follow group and unassigned reviewer permissions', () => {
+  const opts={groups:{a:{}},sampleGroups:{},requests:[{id:1,name:'А',email:'a@example.test',group:'a',status:'pending'},{id:2,name:'Б',email:'b@example.test',group:'',status:'pending'}],closes:()=> '2027-01-01',canManageGroup:id=>id==='a'};
+  const directory=create(opts);
+  assert.equal(directory.canRename(directory.rows()[0]),true);
+  assert.equal(directory.canRename(directory.rows()[1]),false);
+  const reviewer=create({...opts,canReviewUnassigned:true});
+  assert.equal(reviewer.canRename(reviewer.rows()[1]),true);
+});
+
 test('counts unique enrolled accounts, keeps expired enrollments, and excludes pending requests', () => {
   const requests = [
     {id:1,name:'New',email:'new@example.test',status:'pending',group:'a'},

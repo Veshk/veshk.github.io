@@ -38,7 +38,7 @@ window.AdminCatalog={init(ctx){
     head('requests',[['name','Слушатель'],[null,'Группа'],['status','Статус'],[null,'Действия']]);count('requests',rows.length,all.length);
     document.getElementById('requests-body').innerHTML=rows.map(r=>`<tr class="group-data-row"><td><button class="group-name" data-catalog-action="details" data-id="${r.id}">${esc(r.name)}</button><span class="group-subtitle">${esc(r.email)}</span></td><td>${r.group?`<button class="group-name" data-catalog-action="group-view" data-id="${esc(r.group)}">${esc(ctx.groups[r.group]?.name)}</button><span class="group-subtitle">${esc(ctx.groups[r.group]?.code)} ${esc(ctx.groups[r.group]?.owner||'Администратор не назначен')}</span>`:'Группа не выбрана'}</td><td>${badge(ctx.labels[r.status],{pending:'amber',approved:'green',rejected:'rose'}[r.status])}${!ctx.canReview(r)?'<small class="group-readonly">Только просмотр</small>':''}</td><td><div class="group-row-actions">${action('Открыть заявку','details',r.id,true)}</div></td></tr>`).join('')||empty(4);
   }
-  const directory=StudentDirectory.create({groups:ctx.groups,sampleGroups:window.PortalDirectorySamples.groups,requests:ctx.state.requests,closes:ctx.closes,accesses:ctx.state.studentAccess||={},canManageGroup:ctx.canEditGroup,canReviewUnassigned:ctx.state.reviewers.includes(ctx.role),staffEmails:Object.values(ctx.staff).map(p=>p.email),canViewRequest:r=>!!r.group||ctx.state.reviewers.includes(ctx.role)});
+  const directory=StudentDirectory.create({groups:ctx.groups,sampleGroups:window.PortalDirectorySamples.groups,requests:ctx.state.requests,closes:ctx.closes,accesses:ctx.state.studentAccess||={},names:ctx.state.studentNames||={},isSenior:ctx.senior,canManageGroup:ctx.canEditGroup,canReviewUnassigned:ctx.state.reviewers.includes(ctx.role),staffEmails:Object.values(ctx.staff).map(p=>p.email),canViewRequest:r=>!!r.group||ctx.state.reviewers.includes(ctx.role)});
   const date=v=>v?new Intl.DateTimeFormat('ru-RU',{timeZone:'Asia/Yekaterinburg',dateStyle:'short',timeStyle:'short'}).format(new Date(v)):'Ещё не посещал';
   const studentRows=directory.rows;
   const addDialog=document.createElement('dialog');addDialog.setAttribute('aria-labelledby','add-student-title');document.body.append(addDialog);
@@ -86,10 +86,30 @@ window.AdminCatalog={init(ctx){
     form.onsubmit=e=>{e.preventDefault();try{const [kind,id]=select.value.split(':');if(kind==='group'){directory.grant(person.id,id,until.value,from.value);ctx.save();}else{const fresh=module.readCourses();module.grantCourse(fresh,person,id,until.value,ctx.senior,new Date().toISOString(),from.value);module.writeCourses(fresh);}dialog.close();renderStudents();renderRequests();openStudent(person.id);}catch(error){form.querySelector('[data-access-error]').textContent=error.message;}};
     dialog.showModal();
   }
+  function editStudentName(person) {
+    const heading=dialog.querySelector('#student-title');
+    const form=document.createElement('form');
+    form.innerHTML=`<label class="field">ФИО<input name="name" value="${esc(person.name)}" required maxlength="190" autocomplete="name"></label><p data-name-error role="alert"></p><div class="dialog-actions"><button class="btn" type="submit">Сохранить ФИО</button><button class="btn outline" type="button" data-name-cancel>Отмена</button></div>`;
+    dialog.querySelector('[data-edit-name]').hidden=true;
+    heading.after(form);
+    form.querySelector('[data-name-cancel]').onclick=()=>openStudent(person.id);
+    form.onsubmit=event=>{
+      event.preventDefault();
+      try {
+        directory.rename(person.id,form.elements.name.value,person.name);
+        ctx.save();renderStudents();renderRequests();openStudent(person.id);
+      } catch(error) { form.querySelector('[data-name-error]').textContent=error.message; }
+    };
+    form.elements.name.focus();
+  }
   async function openStudent(id){
     const p=studentRows().find(p=>p.id===id);if(!p)return;
     const module=await courseModule(),courseState=module.readCourses(),accesses=module.courseAccesses(courseState,p.email);
     dialog.innerHTML=`<button class="dialog-close" type="button" aria-label="Закрыть">×</button><h2 id="student-title">${esc(p.name)}</h2><p>${esc(p.email)}</p><p><a class="btn outline" href="courses.html?as_student=${encodeURIComponent(p.id)}&role=${ctx.senior?'senior':ctx.role}" target="_blank" rel="noopener">Открыть ЛК слушателя ↗</a></p><button class="btn" data-open-learning>Открыть доступ к обучению</button><h3>Группы и доступ</h3>${p.groups.length?p.groups.map(id=>`<p>${esc(ctx.groups[id]?.name)}<br><span class="group-subtitle">${esc(ctx.groups[id]?.code)} ${directory.fromFor(p,id)?'доступ с '+esc(directory.fromFor(p,id))+' по':'доступ по'} ${esc(directory.untilFor(p,id))} включительно</span>${ctx.canEditGroup(id)?`<br><button class="btn outline" data-edit-learning="group:${esc(id)}">Изменить период доступа</button>`:''}</p>`).join(''):'<p>Доступ к группам ещё не открыт.</p>'}${p.pendingApplications.length?`<h3>Ожидающие заявки</h3>${p.pendingApplications.map(r=>`<p>${esc(ctx.groups[r.group]?.name||'Группа не выбрана')} ${esc(ctx.groups[r.group]?.code||'')}<br>${badge('Ожидает одобрения','amber')} ${action('Перейти к заявке →','details',r.id)}</p>`).join('')}`:''}<h3>Бесплатные и платные курсы</h3>${accesses.length?accesses.map(e=>`<p>${esc(module.courses.find(c=>c.id===e.courseId)?.title)}<br>Доступ с ${esc(new Intl.DateTimeFormat('ru-RU',{timeZone:'Asia/Yekaterinburg'}).format(new Date(e.start)))} по ${esc(new Intl.DateTimeFormat('ru-RU',{timeZone:'Asia/Yekaterinburg'}).format(new Date(e.until)))} включительно${ctx.senior?`<br><button class="btn outline" data-edit-learning="course:${esc(e.courseId)}">Изменить период доступа</button>`:''}</p>`).join(''):'<p>Зачислений на курсы пока нет.</p>'}<h3>История посещений в ЛК</h3><p class="form-note">Открытия страниц Екатеринбург, UTC+5. История в демо вымышленная.</p>${p.visits.length?`<table class="group-grid"><thead><tr><th>Дата и время</th><th>Открытая страница</th></tr></thead><tbody>${p.visits.map(v=>`<tr><td>${date(v)}</td><td>Моё обучение</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Посещений пока нет.</div>'}<div class="dialog-actions"><button class="btn outline" data-student-close>Закрыть</button></div>`;
+    if(directory.canRename(p)){
+      const edit=document.createElement('button');edit.type='button';edit.className='btn outline';edit.dataset.editName='';edit.textContent='Изменить ФИО';
+      dialog.querySelector('#student-title').after(edit);edit.onclick=()=>editStudentName(p);
+    }
     dialog.querySelector('[data-open-learning]').onclick=()=>openLearningAccess(p);
     dialog.querySelectorAll('[data-edit-learning]').forEach(b=>b.onclick=()=>openLearningAccess(p,b.dataset.editLearning));
     if(ctx.canNotify?.(p)){const b=document.createElement('button');b.className='btn outline';b.textContent='Написать уведомление';dialog.querySelector('h3').before(b);b.onclick=()=>{dialog.close();ctx.composePersonal(p);};const h=document.createElement('a');h.className='btn outline';h.textContent='История уведомлений';h.href='admin.html?role='+encodeURIComponent(ctx.role)+'&panel=personalNotifications&history_student='+encodeURIComponent(p.id);b.after(h);}

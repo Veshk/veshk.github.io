@@ -80,7 +80,7 @@
   const viewQuery=new URLSearchParams(location.search);
   const studentView=viewQuery.get('student_view')==='1'||viewQuery.has('as_student');
   const viewRole=senior?'senior':role;
-  const studentAccounts=window.StudentDirectory?.create({groups,sampleGroups:directory.groups,requests:state.requests,closes,accesses:state.studentAccess||={}});
+  const studentAccounts=window.StudentDirectory?.create({groups,sampleGroups:directory.groups,requests:state.requests,closes,accesses:state.studentAccess||={},names:state.studentNames||={}});
   const viewedStudent=viewQuery.has('as_student')?studentAccounts?.rows().find(person=>person.id===viewQuery.get('as_student')):null;
   const previewQuery=studentView?'&'+(viewedStudent?'as_student='+encodeURIComponent(viewedStudent.id):'student_view=1')+'&role='+encodeURIComponent(viewRole):'';
   const previewHome='courses.html?list=1'+previewQuery;
