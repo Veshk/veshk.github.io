@@ -1,0 +1,33 @@
+.registration-page .auth-form-wrap{padding:30px clamp(32px,5vw,86px);align-items:stretch}
+.registration-page .auth-form{display:flex;flex-direction:column;max-width:540px;min-width:0}
+.registration-page .auth-switch{flex:none;min-height:30px;margin-bottom:0;font-size:13px}
+.registration-content{margin:auto 0;padding:30px 0 42px}
+.registration-page .auth-form h2{font-size:34px;line-height:1.2;font-weight:450;letter-spacing:-.028em}
+.registration-page .intro{margin:14px 0 26px;line-height:1.6;color:#607178}
+.registration-page .form-grid{gap:18px}
+.registration-page .field{font-size:13px;font-weight:500;min-width:0}
+.registration-page .field input{height:50px;margin-top:7px;border-color:#cbd6da;font-size:15px}
+.registration-page .field input::placeholder{color:#607178;opacity:1;font-weight:400}
+.registration-passwords{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.registration-passwords .field{width:100%;grid-column:auto}
+.registration-page .password-hint{display:block;color:#607178;font-size:12px;line-height:1.5;margin-top:5px}
+.registration-page .registration-consent{margin:4px 0;font-size:12px;line-height:1.6;color:#607178;align-items:flex-start}
+.registration-page .registration-consent input{width:18px;height:18px;margin-top:2px;accent-color:#b2272a}
+.registration-page .btn{min-height:52px;font-size:15px;font-weight:600}
+.registration-page .form-note{font-size:12px;line-height:1.6;color:#607178;margin-top:13px}
+.registration-page input{caret-color:#226d8d}
+.registration-page ::selection{background:#d7e8e8;color:#18252a}
+.registration-page .field input:focus-visible,.registration-page button:focus-visible,.registration-page a:focus-visible{outline:2px solid #226d8d;outline-offset:4px}
+@media(max-width:1100px) and (min-width:721px){.registration-page .auth-form-wrap{padding:24px 32px}.registration-page .auth-form h2{font-size:30px}}
+@media(max-width:720px){
+    .registration-page .auth-form-wrap{padding:10px 20px 26px}
+    .registration-page .auth-switch{min-height:38px;font-size:12px}
+    .registration-content{margin:0;padding:14px 0 0}
+    .registration-page .auth-form h2{font-size:27px}
+    .registration-page .intro{font-size:13px;line-height:1.5;margin:12px 0 21px}
+    .registration-page .form-grid{gap:16px}
+    .registration-page .field input{height:48px;font-size:16px}
+    .registration-passwords{grid-template-columns:minmax(0,1fr);gap:16px}
+    .registration-page .registration-consent{margin:6px 0;font-size:12px}
+}
+@media(max-width:360px){.registration-page .auth-form-wrap{padding-inline:16px}.registration-page .auth-form h2{font-size:25px}}

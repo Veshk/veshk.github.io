@@ -107,7 +107,7 @@
       return `<article class="card course-tile" data-learning-group="${escape(id)}"><div class="tile-cover course-hero"><div class="eyebrow">${escape(g.code)} — ${escape(g.format)}</div><h2>${escape(g.name)}</h2></div><div class="tile-bottom"><div><span class="badge ${!available||finished?'closed':''}">${status}</span><p class="learning-dates">Начало обучения ${dateLabel(g.starts_at)}</p>${available?`<p class="learning-access">Материалы доступны до ${dateLabel(viewedStudent?studentAccounts.untilFor(viewedStudent,id):closes(g))}</p>`:''}</div>${available?`<a class="btn" href="${groupLink(id)+previewQuery}">Перейти ↗</a>`:''}</div></article>`;
     }).join('');
     if(!cards.children.length)cards.innerHTML='<div class="card full"><h2>Обучение пока не открыто</h2><p>Здесь появятся программы после одобрения заявки</p></div>';
-    if(studentView&&viewedStudent?.pendingApplications.length){const section=document.createElement('section');section.className='section';section.innerHTML='<h2>Мои заявки</h2>'+viewedStudent.pendingApplications.map(r=>`<div class="request-row"><div class="details"><h3>${escape(groups[r.group]?.name||'Помощь с выбором группы')}</h3><small>${escape(groups[r.group]?.code||'')}</small></div><span class="badge wait">На проверке</span></div>`).join('');cards.after(section);}
+    if(studentView&&viewedStudent?.pendingApplications.length){const section=document.createElement('section');section.className='section';section.innerHTML='<h2>Мои заявки</h2>'+viewedStudent.pendingApplications.map(r=>`<div class="request-row"><div class="details"><h3>${escape(groups[r.group]?.name||'Заявка на обучение')}</h3><small>${escape(groups[r.group]?.code||'')}</small></div><span class="badge wait">На проверке</span></div>`).join('');cards.after(section);}
     cards.querySelectorAll('[data-learning-group]').forEach(card=>{
       const g=groups[card.dataset.learningGroup],program=programs[g.program_id];
       GroupHero.render(card.querySelector('.tile-cover'),{...g,program_cover_url:SchoolPrograms.coverFor(program),program_type:program?.program_type});
@@ -115,19 +115,23 @@
   }
   document.querySelector('[data-reset]')?.addEventListener('click',()=>{state=initial();save();notice('Демонстрация сброшена. Все три заявки снова ожидают проверки.');});
   document.querySelectorAll('[data-demo-form]').forEach(form=>{
-    form.querySelectorAll('textarea').forEach(el=>{el.value='';el.readOnly=false;});
-    const select=form.querySelector('select'); if(select){ select.innerHTML='<option value="">Не знаю свою группу / нужна помощь</option>'+Object.entries(groups).filter(([,g])=>isRegistrationOpen(g)).map(([id,g])=>`<option value="${escape(id)}">${escape(g.name)} — старт ${dateLabel(g.starts_at)}</option>`).join(''); }
-    select?.addEventListener('change',()=>select.setCustomValidity(''));
-    form.addEventListener('submit',event=>{event.preventDefault(); const id=form.querySelector('select')?.value;if(id){let current=groups[id];try{const latest=JSON.parse(localStorage.getItem(key));current=latest?.groupOverrides?.[id]||latest?.customGroups?.[id]||current;}catch{}if(!isRegistrationOpen(current)){select.setCustomValidity('Приём заявок в эту группу закрыт. Выберите другую группу или помощь с выбором.');select.reportValidity();return;}}const row=state.requests[0];row.group=groups[id]?id:'';row.message=form.querySelector('textarea')?.value||'';row.status='pending';row.mail=false;save();location.href='waiting.html';});
+    form.addEventListener('submit',event=>{
+      event.preventDefault();
+      const program=(form.querySelector('[name="program_name"]')?.value||'').trim().replace(/\s+/g,' ');
+      const row=state.requests[0];
+      row.group='';
+      row.message=program?'Название программы: '+program:'';
+      row.status='pending';row.mail=false;save();location.href='waiting.html';
+    });
   });
   if(location.pathname.endsWith('waiting.html')){
     const row=state.requests[0];
     document.querySelectorAll('header a[href="courses.html"]').forEach(a=>a.href='waiting.html');
     const box=document.querySelector('.waiting-card');
     if(row.status==='approved') box.innerHTML=`<div><span class="badge">Доступ открыт</span><h2>Можно начинать обучение</h2><p>Администратор одобрил вашу демонстрационную заявку. Материалы группы доступны.</p><a class="btn" style="margin-top:20px" href="${groupLink(row.group,true)}">Перейти к обучению ↗</a></div><div><h3>${escape(groups[row.group]?.name)}</h3><p style="margin-top:12px">${row.mail?'Подготовлен пример письма об открытии доступа.':'Доступ открыт без письма.'} Реальные сообщения не отправлялись.</p></div>`;
-    if(row.status==='rejected') box.innerHTML='<div><span class="badge rejected">Заявка отклонена</span><h2>Уточним вашу группу</h2><p>В демонстрации администратор отклонил заявку. Вы можете выбрать другую группу и подать её повторно.</p><a class="btn" style="margin-top:20px" href="register.html">Повторить заявку ↗</a></div>';
+    if(row.status==='rejected') box.innerHTML='<div><span class="badge rejected">Заявка отклонена</span><h2>Уточним вашу группу</h2><p>В демонстрации администратор отклонил заявку. Вы можете уточнить название программы и подать заявку повторно.</p><a class="btn" style="margin-top:20px" href="register.html">Повторить заявку ↗</a></div>';
     const request=document.querySelector('.request-row');
-    if(request){ request.querySelector('h3').textContent=groups[row.group]?.name || 'Помощь с выбором группы';request.querySelector('small').textContent=groups[row.group]?.code || 'Обращение передано ответственным сотрудникам';const badge=request.querySelector('.badge');badge.className='badge '+badges[row.status];badge.textContent=labels[row.status]; }
+    if(request){ request.querySelector('h3').textContent=groups[row.group]?.name || 'Заявка на обучение';request.querySelector('small').textContent=groups[row.group]?.code || row.message || 'Группу назначает администратор';const badge=request.querySelector('.badge');badge.className='badge '+badges[row.status];badge.textContent=labels[row.status]; }
   }
   if(new URLSearchParams(location.search).get('student')==='waiting'){ document.querySelectorAll('.person .name').forEach(el=>el.textContent='Илья Морозов'); document.querySelectorAll('.person .avatar').forEach(el=>el.textContent='И'); document.querySelectorAll('a[href="courses.html"]').forEach(el=>el.href='waiting.html'); }
   const customId=new URLSearchParams(location.search).get('group');
@@ -313,3 +317,4 @@
   render();
   showPanel(query.get('panel')||'requests');if(programs[query.get('program_view')])open('program-view',query.get('program_view'));if(groups[query.get('group_view')])open('group-view',query.get('group_view'));if(query.get('panel')==='students'&&groups[query.get('group')])navigateStudents(query.get('group'));if(query.get('owner')&&names[query.get('owner')])navigateGroups(query.get('owner'));if(senior&&query.get('create')==='1')open('create',null);
 })();
+
