@@ -51,14 +51,6 @@ test('circular crop covers the entire 190px frame for extreme aspect ratios and 
     assert.ok(Math.abs(r.width/r.height-w/h)<.0001);
   }
 });
-test('imported project rejects external photos, invalid ranges and unavailable icons',async()=>{
-  const {initialProject,parseProject}=await load();
-  const p=initialProject();
-  assert.equal(parseProject(JSON.parse(JSON.stringify(p))).title,p.title);
-  for(const change of [{portrait:'https://example.test/photo.jpg'},{cutoutZoom:Infinity},{portraitX:-1},{motif:'missing'},{entity:'other'},{entity:'__proto__'},{speaker:'x'.repeat(81)}])assert.throws(()=>parseProject({...p,...change}));
-  assert.equal(parseProject({...p,cutoutTransparent:true}).cutoutTransparent,false);
-});
-
 test('short Russian words stay with the next word, including a manual break after a preposition',async()=>{
   const {protectShortWords,wrapText}=await load();
   assert.equal(protectShortWords('От идеи к результату'),'От\u00a0идеи к\u00a0результату');
@@ -70,18 +62,16 @@ test('short Russian words stay with the next word, including a manual break afte
   assert.equal(protectShortWords(protectShortWords('К цели и к росту')),protectShortWords('К цели и к росту'));
 });
 
-test('custom entities keep independent palettes and layout and survive draft round-trip; version 1 still opens',async()=>{
-  const {initialProject,parseProject,validateCustomEntities,entityTheme,textLayout,portraitBox,badgeInk}=await load();
+test('custom entities keep independent palettes and layout',async()=>{
+  const {initialProject,validateCustomEntities,entityTheme,textLayout,portraitBox,badgeInk}=await load();
   const item={id:'custom-12345678',base:'experience',name:'Встречи сообщества',background:'#f2f7fb',accent:'#8d1638',ink:'#18252a',avatar:'#f6f6f6'};
   const p={...initialProject(),entity:item.id,customEntities:validateCustomEntities([item])};
-  const restored=parseProject(JSON.parse(JSON.stringify(p))),theme=entityTheme(restored);
+  const restored=p,theme=entityTheme(restored);
   assert.equal(theme.name,item.name);assert.equal(theme.base,'experience');assert.equal(theme.accent,'#8D1638');assert.equal(theme.font,'DesignInter');
   assert.ok(textLayout(restored,'announcement',(s,f)=>s.length*Number(f.match(/([\d.]+)px/)[1])*.5));
   assert.deepEqual(portraitBox(restored),{x:51,y:434,width:190,height:190});
   assert.equal(badgeInk({...restored,customEntities:[{...p.customEntities[0],accent:'#FFFFFF'}]}),'#000000');
   assert.equal(badgeInk({...restored,customEntities:[{...p.customEntities[0],accent:'#000000'}]}),'#FFFFFF');
-  const legacy={...initialProject(),version:1};delete legacy.customEntities;
-  assert.equal(parseProject(legacy).version,2);assert.deepEqual(parseProject(legacy).customEntities,[]);
   for(const change of [{id:'expert'},{base:'__proto__'},{accent:'red'},{name:''},{name:'Эксперт ВЭШ'}])assert.throws(()=>validateCustomEntities([{...item,...change}]));
   assert.throws(()=>validateCustomEntities([item,item]));
 });
@@ -103,4 +93,36 @@ test('ZIP headers preserve UTF-8 names, exact bytes and a known CRC32',async()=>
   const nameLength=view.getUint16(26,true);assert.equal(new TextDecoder().decode(zip.slice(30,30+nameLength)),'анонс.png');
   assert.deepEqual(zip.slice(30+nameLength,35+nameLength),bytes);
   assert.equal(view.getUint32(zip.length-22,true),0x06054b50);assert.equal(view.getUint16(zip.length-12,true),2);
+});
+
+test('visible cutout bounds ignore transparent padding and reject empty pictures',async()=>{
+  const {alphaBounds}=await load(),w=8,h=10,rgba=new Uint8ClampedArray(w*h*4);
+  for(let y=2;y<=7;y++)for(let x=1;x<=5;x++)rgba[(y*w+x)*4+3]=255;
+  rgba[(9*w+7)*4+3]=3;
+  assert.deepEqual(alphaBounds(rgba,w,h),{x:1,y:2,width:5,height:6});
+  assert.equal(alphaBounds(new Uint8ClampedArray(4*4*4),4,4),null);
+  assert.throws(()=>alphaBounds(rgba,1,1));
+});
+
+test('all allowed announcement adjustments keep the visible image on the bottom without clipping or text overlap',async()=>{
+  const {announcementPhotoRect,CARD}=await load();
+  for(const base of ['expert','experience','partner'])for(const [w,h] of [[1,1000],[1000,1],[600,900],[900,600],[200,200]])for(const zoom of [.1,.8,.9,1,2])for(const shift of [-999,-100,0,100,999]){
+    const r=announcementPhotoRect(w,h,zoom,shift,base),left=base==='experience'?820:775;
+    assert.ok(Math.abs(r.y+r.height-CARD.height)<1e-8);
+    assert.ok(r.y>=112-1e-8);assert.ok(r.x>=left-1e-8);
+    assert.ok(r.x+r.width<=CARD.width-CARD.radius+1e-8);
+    assert.ok(Math.abs(r.width/r.height-w/h)<1e-7);
+  }
+  assert.throws(()=>announcementPhotoRect(0,100));
+});
+
+test('download filenames retain the masterclass title and are safe on Windows',async()=>{
+  const {cardFileName}=await load();
+  assert.equal(cardFileName('announcement','Как работать в\u00a0команде'),'Анонс МК Как работать в команде.png');
+  assert.equal(cardFileName('recording','План: A/B \u0022команда\u0022?'),'Запись МК План A B команда.png');
+  assert.equal(cardFileName('both','Тема'),'Карточки МК Тема.zip');
+  for(const title of ['<>:*?/\\|','тема.'.repeat(100),'CON','😀'.repeat(200)]){
+    const name=cardFileName('recording',title);assert.doesNotMatch(name,/[<>:"/\\|?*\u0000-\u001f]/);assert.ok(name.length<=240);assert.ok(name.endsWith('.png'));
+    assert.ok(cardFileName('both',title).length<=240);
+  }
 });

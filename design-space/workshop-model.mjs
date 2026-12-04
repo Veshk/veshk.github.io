@@ -1,4 +1,4 @@
-import {icons} from './data.mjs?v=20261204-2';
+import {icons} from './data.mjs?v=20261204-3';
 
 export const CARD={width:1197,height:657,avatar:190,radius:30};
 export const entities={
@@ -37,7 +37,7 @@ export function entityTheme(p) {
   return {...entities[custom.base],...custom};
 }
 export function initialProject() {
-  return {version:2,customEntities:[],entity:'expert',format:'announcement',title:protectShortWords('Как превращать идеи в результат'),subtitle:'',speaker:'Имя Фамилия',topic:'менеджмент',date:'2026-12-10',time:'12:00',motif:'auto',cutout:'',portrait:'',cutoutTransparent:false,cutoutZoom:1,cutoutX:0,cutoutY:0,portraitZoom:1,portraitX:50,portraitY:30};
+  return {customEntities:[],entity:'expert',format:'announcement',title:protectShortWords('Как превращать идеи в результат'),subtitle:'',speaker:'Имя Фамилия',topic:'менеджмент',date:'2026-12-10',time:'12:00',motif:'auto',cutout:'',portrait:'',cutoutTransparent:false,cutoutZoom:1,cutoutX:0,portraitZoom:1,portraitX:50,portraitY:30};
 }
 export function effectiveIcon(project) {return icons.find(i=>i.id===(project.motif==='auto'?entityTheme(project).motif:project.motif));}
 export function portraitBox(p) {const base=entityTheme(p).base;return {x:base==='expert'?40:base==='experience'?51:45,y:base==='expert'?414:434,width:190,height:190};}
@@ -45,6 +45,28 @@ export function badgeInk(p) {
   if(Object.hasOwn(entities,p.entity))return '#FFFFFF';
   const rgb=entityTheme(p).accent.slice(1).match(/../g).map(c=>parseInt(c,16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);
   return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722>.179?'#000000':'#FFFFFF';
+}
+// Fit the visible cutout into the photo column; every adjustment stays on the bottom edge.
+export function announcementPhotoRect(width,height,zoom=1,position=0,base='expert') {
+  if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)throw new TypeError('Некорректный размер фото');
+  const left=base==='experience'?820:775,right=CARD.width-CARD.radius,top=112;
+  const factor=Math.min((right-left)/width,(CARD.height-top)/height)*Math.min(1,Math.max(.8,Number.isFinite(zoom)?zoom:1));
+  const w=width*factor,h=height*factor,space=Math.max(0,right-left-w);
+  const x=Math.min(100,Math.max(-100,Number.isFinite(position)?position:0));
+  return {x:left+space*(x+100)/200,y:CARD.height-h,width:w,height:h,horizontalSpace:space};
+}
+export function alphaBounds(bytes,width,height) {
+  if(bytes.length!==width*height*4)throw new TypeError('Некорректные пиксели фото');
+  let left=width,top=height,right=-1,bottom=-1;
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(bytes[(y*width+x)*4+3]>=16){left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);}
+  return right<0?null:{x:left,y:top,width:right-left+1,height:bottom-top+1};
+}
+export function cardFileName(format,title) {
+  const labels={announcement:'Анонс МК',recording:'Запись МК',both:'Карточки МК'};
+  if(!Object.hasOwn(labels,format))throw new TypeError('Неизвестный формат карточки');
+  const clean=String(title).normalize('NFC').replace(/[<>:"/\\|?*\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/g,'');
+  const name=Array.from(clean).slice(0,110).join('').replace(/[. ]+$/g,'')||'Мастер-класс';
+  return labels[format]+' '+name+(format==='both'?'.zip':'.png');
 }
 export function formatDate(value) {
   if(!/^\d{4}-\d\d-\d\d$/.test(value))return '';
@@ -110,30 +132,6 @@ export function projectErrors(project,format,{photo=true,cutoutTransparent=proje
     else if(!cutoutTransparent)errors.push('У фото для анонса нет прозрачного фона. Загрузите готовую обтравку PNG или WebP.');
   }else if(!photo)errors.push('Загрузите фото для видеозаписи или используйте обтравку.');
   return errors;
-}
-export function parseProject(value) {
-  if(!value||![1,2].includes(value.version)||!['announcement','recording'].includes(value.format))throw new Error('Это не черновик карточек МК.');
-  const p=initialProject();
-  p.customEntities=validateCustomEntities(value.version===2?value.customEntities:[]);
-  if(!Object.hasOwn(entities,value.entity)&&!p.customEntities.some(t=>t.id===value.entity))throw new Error('Сущность черновика отсутствует.');
-  for(const [key,max] of Object.entries({title:240,subtitle:180,speaker:80,topic:64,date:10,time:5})) {
-    if(typeof value[key]!=='string'||value[key].length>max)throw new Error('Некорректное поле проекта: '+key);
-    p[key]=value[key];
-  }
-  p.title=protectShortWords(p.title);p.subtitle=protectShortWords(p.subtitle);p.entity=value.entity;p.format=value.format;
-  if(value.motif!=='auto'&&!icons.some(i=>i.id===value.motif))throw new Error('Иконка проекта отсутствует в библиотеке.');
-  p.motif=value.motif;
-  for(const key of ['cutout','portrait']) {
-    if(typeof value[key]!=='string'||value[key].length>18_000_000||(value[key]&&!/^data:image\/png;base64,[a-z\d+/=]+$/i.test(value[key])))throw new Error('Некорректное фото в проекте.');
-    p[key]=value[key];
-  }
-  for(const [key,min,max] of [['cutoutZoom',.6,1.8],['cutoutX',-180,180],['cutoutY',-180,180],['portraitZoom',1,3],['portraitX',0,100],['portraitY',0,100]]) {
-    if(!Number.isFinite(value[key])||value[key]<min||value[key]>max)throw new Error('Некорректное положение фото.');
-    p[key]=value[key];
-  }
-  // Transparency is rechecked from decoded pixels; never trust a flag in imported JSON.
-  p.cutoutTransparent=false;
-  return p;
 }
 
 function crc32(bytes) {
