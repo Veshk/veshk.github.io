@@ -61,7 +61,13 @@ function placeholder(ctx,box,theme,round=false) {
 async function motifImage(p) {
   const icon=effectiveIcon(p),theme=entities[p.entity];
   if(icon.file&&icon.id===theme.motif)return {image:await loadImage(icon.file),icon,original:true};
-  const svg=await resolveIconSvg(icon,theme.accent,Math.round(icon.native?.width||586));
+  let svg=await resolveIconSvg(icon,theme.accent,Math.round(icon.native?.width||586));
+  if(icon.native){
+    const document=new DOMParser().parseFromString(svg,'image/svg+xml');
+    document.documentElement.setAttribute('width',icon.native.width);
+    document.documentElement.setAttribute('height',icon.native.height);
+    svg=new XMLSerializer().serializeToString(document.documentElement);
+  }
   const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
   try{return {image:await loadImage(url),icon,original:false};}finally{URL.revokeObjectURL(url);images.delete(url);}
 }
