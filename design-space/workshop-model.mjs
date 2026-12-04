@@ -1,4 +1,4 @@
-import {icons} from './data.mjs?v=20261204';
+import {icons} from './data.mjs?v=20261204-2';
 
 export const CARD={width:1197,height:657,avatar:190,radius:30};
 export const entities={
@@ -6,10 +6,46 @@ export const entities={
   experience:{name:'Опыт из первых рук',background:'#F5FBFF',accent:'#226D8D',avatar:'#D7E5EB',ink:'#2F242E',font:'DesignInter',weight:600,size:50,lineHeight:59.5,opacity:.1,motif:'vesh-ribbons'},
   partner:{name:'Вебинар от партнеров',background:'#FFFCF4',accent:'#A87A08',avatar:'#ECE3CF',ink:'#2F242E',font:'DesignInter',weight:600,size:52,lineHeight:63.44,opacity:.1,motif:'vesh-rays'},
 };
-export function initialProject() {
-  return {version:1,entity:'expert',format:'announcement',title:'Как превращать идеи в результат',subtitle:'',speaker:'Имя Фамилия',topic:'менеджмент',date:'2026-12-10',time:'12:00',motif:'auto',cutout:'',portrait:'',cutoutTransparent:false,cutoutZoom:1,cutoutX:0,cutoutY:0,portraitZoom:1,portraitX:50,portraitY:30};
+const shortWords=new Set('а и но да не ни ли же бы в во на к ко с со у о об обо от до из из-за из-под за по под над для при про без перед через между после около'.split(' '));
+const isShort=word=>shortWords.has(word.replace(/^[«„“"'([{]+/u,'').toLocaleLowerCase('ru'));
+export function protectShortWords(text) {
+  return String(text).split(/\r?\n/).map(line=>{
+    const parts=line.split(/([ \t\u00a0]+)/);
+    for(let i=0;i<parts.length-2;i+=2)if(isShort(parts[i])&&parts[i+2])parts[i+1]=parts[i+1].replace(/[ \t]/g,'\u00a0');
+    return parts.join('');
+  }).join('\n');
 }
-export function effectiveIcon(project) {return icons.find(i=>i.id===(project.motif==='auto'?entities[project.entity].motif:project.motif));}
+export function validateCustomEntities(items=[]) {
+  if(!Array.isArray(items)||items.length>50)throw new Error('Можно сохранить до 50 своих сущностей.');
+  const ids=new Set(),names=new Set(Object.values(entities).map(t=>t.name.toLocaleLowerCase('ru')));
+  return items.map(item=>{
+    if(!item||!/^custom-[a-z0-9-]{8,64}$/i.test(item.id)||ids.has(item.id)||!Object.hasOwn(entities,item.base))throw new Error('Некорректная сущность.');
+    const name=typeof item.name==='string'?item.name.trim():'';
+    if(!name||name.length>48||names.has(name.toLocaleLowerCase('ru')))throw new Error('Укажите уникальное название сущности, до 48 знаков.');
+    const result={id:item.id,base:item.base,name,motif:entities[item.base].motif};
+    for(const key of ['background','accent','ink','avatar']){
+      if(typeof item[key]!=='string'||!/^#[a-f\d]{6}$/i.test(item[key]))throw new Error('Цвета сущности должны быть в формате #RRGGBB.');
+      result[key]=item[key].toUpperCase();
+    }
+    ids.add(item.id);names.add(name.toLocaleLowerCase('ru'));return result;
+  });
+}
+export function entityTheme(p) {
+  if(Object.hasOwn(entities,p.entity))return {...entities[p.entity],base:p.entity};
+  const custom=p.customEntities?.find(t=>t.id===p.entity);
+  if(!custom)throw new Error('Выберите доступную сущность.');
+  return {...entities[custom.base],...custom};
+}
+export function initialProject() {
+  return {version:2,customEntities:[],entity:'expert',format:'announcement',title:protectShortWords('Как превращать идеи в результат'),subtitle:'',speaker:'Имя Фамилия',topic:'менеджмент',date:'2026-12-10',time:'12:00',motif:'auto',cutout:'',portrait:'',cutoutTransparent:false,cutoutZoom:1,cutoutX:0,cutoutY:0,portraitZoom:1,portraitX:50,portraitY:30};
+}
+export function effectiveIcon(project) {return icons.find(i=>i.id===(project.motif==='auto'?entityTheme(project).motif:project.motif));}
+export function portraitBox(p) {const base=entityTheme(p).base;return {x:base==='expert'?40:base==='experience'?51:45,y:base==='expert'?414:434,width:190,height:190};}
+export function badgeInk(p) {
+  if(Object.hasOwn(entities,p.entity))return '#FFFFFF';
+  const rgb=entityTheme(p).accent.slice(1).match(/../g).map(c=>parseInt(c,16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);
+  return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722>.179?'#000000':'#FFFFFF';
+}
 export function formatDate(value) {
   if(!/^\d{4}-\d\d-\d\d$/.test(value))return '';
   const date=new Date(value+'T12:00:00Z');
@@ -18,9 +54,15 @@ export function formatDate(value) {
 }
 export function wrapText(text,measure,width) {
   const lines=[];
-  for(const paragraph of String(text).trim().split(/\r?\n/)) {
+  const paragraphs=protectShortWords(String(text).trim()).split(/\r?\n/);
+  for(let i=0;i<paragraphs.length-1;i++){
+    const groups=paragraphs[i].trim().split(/[ \t]+/),carry=[];
+    while(groups.length&&groups.at(-1).split('\u00a0').every(isShort))carry.unshift(groups.pop());
+    if(carry.length){paragraphs[i]=groups.join(' ');paragraphs[i+1]=protectShortWords(carry.join(' ')+' '+paragraphs[i+1].trim());}
+  }
+  for(const paragraph of paragraphs) {
     let line='';
-    for(const word of paragraph.trim().split(/\s+/).filter(Boolean)) {
+    for(const word of paragraph.trim().split(/[ \t]+/).filter(Boolean)) {
       if(measure(word)>width)return null;
       const next=line?line+' '+word:word;
       if(measure(next)>width){lines.push(line);line=word;}else line=next;
@@ -30,12 +72,13 @@ export function wrapText(text,measure,width) {
   return lines.length?lines:null;
 }
 export function textLayout(project,format,measure) {
-  const theme=entities[project.entity],recorded=format==='recording';
-  const x=recorded?(project.entity==='expert'?40:project.entity==='experience'?51:45):45;
-  const y=recorded?(project.entity==='expert'?209:project.entity==='experience'?211:240):(project.entity==='experience'?228:222);
-  const width=recorded?CARD.width-x-25:(project.entity==='expert'?711:project.entity==='experience'?765:707);
-  const bottom=recorded?(project.entity==='expert'?400:409):476;
-  const base=recorded&&project.entity==='experience'?51:theme.size;
+  const theme=entityTheme(project),recorded=format==='recording';
+  const entity=theme.base;
+  const x=recorded?(entity==='expert'?40:entity==='experience'?51:45):45;
+  const y=recorded?(entity==='expert'?209:entity==='experience'?211:240):(entity==='experience'?228:222);
+  const width=recorded?CARD.width-x-25:(entity==='expert'?711:entity==='experience'?765:707);
+  const bottom=recorded?(entity==='expert'?400:409):476;
+  const base=recorded&&entity==='experience'?51:theme.size;
   for(let size=base;size>=34;size-=1) {
     const font=`${theme.weight} ${size}px ${theme.font}`,lineHeight=theme.lineHeight*size/theme.size;
     const lines=wrapText(project.title.toLocaleUpperCase('ru'),t=>measure(t,font),width);
@@ -69,13 +112,15 @@ export function projectErrors(project,format,{photo=true,cutoutTransparent=proje
   return errors;
 }
 export function parseProject(value) {
-  if(!value||value.version!==1||!entities[value.entity]||!['announcement','recording'].includes(value.format))throw new Error('Это не проект карточек МК версии 1.');
+  if(!value||![1,2].includes(value.version)||!['announcement','recording'].includes(value.format))throw new Error('Это не черновик карточек МК.');
   const p=initialProject();
+  p.customEntities=validateCustomEntities(value.version===2?value.customEntities:[]);
+  if(!Object.hasOwn(entities,value.entity)&&!p.customEntities.some(t=>t.id===value.entity))throw new Error('Сущность черновика отсутствует.');
   for(const [key,max] of Object.entries({title:240,subtitle:180,speaker:80,topic:64,date:10,time:5})) {
     if(typeof value[key]!=='string'||value[key].length>max)throw new Error('Некорректное поле проекта: '+key);
     p[key]=value[key];
   }
-  p.entity=value.entity;p.format=value.format;
+  p.title=protectShortWords(p.title);p.subtitle=protectShortWords(p.subtitle);p.entity=value.entity;p.format=value.format;
   if(value.motif!=='auto'&&!icons.some(i=>i.id===value.motif))throw new Error('Иконка проекта отсутствует в библиотеке.');
   p.motif=value.motif;
   for(const key of ['cutout','portrait']) {

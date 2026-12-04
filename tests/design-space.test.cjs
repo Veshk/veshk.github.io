@@ -37,6 +37,9 @@ test('reference pages support stable deep links without breaking library search'
   const library=routeFromHash('#library/icons?q=%D1%83%D1%87%D1%91%D0%B1%D0%B0');
   assert.equal(library.type,'icons');
   assert.equal(library.query,'учёба');
+  assert.equal(routeFromHash('#workshop').tool,'');
+  assert.equal(routeFromHash('#workshop/masterclass').tool,'masterclass');
+  assert.equal(routeFromHash('#workshop/unknown').tool,'');
 });
 test('unbounded card titles are rejected rather than clipped in export',async()=>{
   const {wrapLines}=await import('../design-space/model.mjs');
@@ -52,6 +55,8 @@ test('public draft does not embed live integrations or personal sample fields',(
   for(const name of fs.readdirSync(root).filter(n=>/\.(?:html|mjs|css)$/.test(n))){
     const text=fs.readFileSync(path.join(root,name),'utf8');
     assert.doesNotMatch(text,/buildin\.ai|disk\.yandex\.|app\.asana\.|margarita@|angelina\.veshk@|token\.dpapi|token\.for-codex/i);
-    assert.doesNotMatch(text,/localStorage|api\.buildin|Authorization\s*:/);
+    assert.doesNotMatch(text,/api\.buildin|Authorization\s*:/);
+    if(name!=='workshop.mjs')assert.doesNotMatch(text,/localStorage/);
+    else assert.doesNotMatch(text,/localStorage\.setItem/);
   }
 });

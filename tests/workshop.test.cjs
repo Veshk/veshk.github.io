@@ -55,8 +55,46 @@ test('imported project rejects external photos, invalid ranges and unavailable i
   const {initialProject,parseProject}=await load();
   const p=initialProject();
   assert.equal(parseProject(JSON.parse(JSON.stringify(p))).title,p.title);
-  for(const change of [{portrait:'https://example.test/photo.jpg'},{cutoutZoom:Infinity},{portraitX:-1},{motif:'missing'},{entity:'other'},{speaker:'x'.repeat(81)}])assert.throws(()=>parseProject({...p,...change}));
+  for(const change of [{portrait:'https://example.test/photo.jpg'},{cutoutZoom:Infinity},{portraitX:-1},{motif:'missing'},{entity:'other'},{entity:'__proto__'},{speaker:'x'.repeat(81)}])assert.throws(()=>parseProject({...p,...change}));
   assert.equal(parseProject({...p,cutoutTransparent:true}).cutoutTransparent,false);
+});
+
+test('short Russian words stay with the next word, including a manual break after a preposition',async()=>{
+  const {protectShortWords,wrapText}=await load();
+  assert.equal(protectShortWords('От идеи к результату'),'От\u00a0идеи к\u00a0результату');
+  assert.equal(protectShortWords('И в новой команде'),'И\u00a0в\u00a0новой команде');
+  const lines=wrapText('Как говорить о\nновой системе',s=>s.length,18);
+  assert.deepEqual(lines,['Как говорить','о\u00a0новой системе']);
+  const result=wrapText('Работа в команде и с людьми',s=>s.length,12);
+  assert.ok(result.every(line=>!/(?:^| )[вис]$/i.test(line)));
+  assert.equal(protectShortWords(protectShortWords('К цели и к росту')),protectShortWords('К цели и к росту'));
+});
+
+test('custom entities keep independent palettes and layout and survive draft round-trip; version 1 still opens',async()=>{
+  const {initialProject,parseProject,validateCustomEntities,entityTheme,textLayout,portraitBox,badgeInk}=await load();
+  const item={id:'custom-12345678',base:'experience',name:'Встречи сообщества',background:'#f2f7fb',accent:'#8d1638',ink:'#18252a',avatar:'#f6f6f6'};
+  const p={...initialProject(),entity:item.id,customEntities:validateCustomEntities([item])};
+  const restored=parseProject(JSON.parse(JSON.stringify(p))),theme=entityTheme(restored);
+  assert.equal(theme.name,item.name);assert.equal(theme.base,'experience');assert.equal(theme.accent,'#8D1638');assert.equal(theme.font,'DesignInter');
+  assert.ok(textLayout(restored,'announcement',(s,f)=>s.length*Number(f.match(/([\d.]+)px/)[1])*.5));
+  assert.deepEqual(portraitBox(restored),{x:51,y:434,width:190,height:190});
+  assert.equal(badgeInk({...restored,customEntities:[{...p.customEntities[0],accent:'#FFFFFF'}]}),'#000000');
+  assert.equal(badgeInk({...restored,customEntities:[{...p.customEntities[0],accent:'#000000'}]}),'#FFFFFF');
+  const legacy={...initialProject(),version:1};delete legacy.customEntities;
+  assert.equal(parseProject(legacy).version,2);assert.deepEqual(parseProject(legacy).customEntities,[]);
+  for(const change of [{id:'expert'},{base:'__proto__'},{accent:'red'},{name:''},{name:'Эксперт ВЭШ'}])assert.throws(()=>validateCustomEntities([{...item,...change}]));
+  assert.throws(()=>validateCustomEntities([item,item]));
+});
+
+test('entity storage persists only validated definitions and tolerates blocked or corrupt browser storage',async()=>{
+  const {readEntityCatalog,writeEntityCatalog}=await import('../design-space/entity-store.mjs');
+  const {entities}=await load(),memory=new Map(),storage={getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)};
+  const item={...entities.expert,id:'custom-12345678',base:'expert',name:'Новая серия',photo:'private-photo',title:'private-title'};
+  assert.equal(writeEntityCatalog(storage,[item]),true);
+  const saved=[...memory.values()][0];assert.doesNotMatch(saved,/private-photo|private-title|photo|title/);
+  assert.equal(readEntityCatalog(storage)[0].name,'Новая серия');
+  assert.equal(writeEntityCatalog(null,[item]),false);assert.deepEqual(readEntityCatalog(null),[]);
+  memory.set([...memory.keys()][0],'{broken');assert.deepEqual(readEntityCatalog(storage),[]);
 });
 test('ZIP headers preserve UTF-8 names, exact bytes and a known CRC32',async()=>{
   const {zipFiles}=await load(),bytes=new TextEncoder().encode('hello'),zip=zipFiles([{name:'анонс.png',bytes},{name:'recording.png',bytes}]);

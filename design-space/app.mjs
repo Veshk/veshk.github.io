@@ -1,8 +1,8 @@
-import {palette,icons,logos,articles} from './data.mjs?v=20261204';
-import {escapeHtml as esc,iconSvg,matches,routeFromHash} from './model.mjs?v=20261204';
-import {aboutPage,technicalPage} from './guide.mjs?v=20261204';
-import {resolveIconSvg} from './icon-assets.mjs?v=20261204';
-import {workshopPage,mountWorkshop,unmountWorkshop} from './workshop.mjs?v=20261204';
+import {palette,icons,logos,articles} from './data.mjs?v=20261204-2';
+import {escapeHtml as esc,iconSvg,matches,routeFromHash} from './model.mjs?v=20261204-2';
+import {aboutPage,technicalPage} from './guide.mjs?v=20261204-2';
+import {resolveIconSvg} from './icon-assets.mjs?v=20261204-2';
+import {workshopPage,masterclassPage,mountWorkshop,unmountWorkshop} from './workshop.mjs?v=20261204-2';
 
 const main=document.querySelector('main'),dialog=document.querySelector('#dialog');
 let route=routeFromHash(location.hash),iconColor='#226D8D',toastTimer;
@@ -133,10 +133,10 @@ function render({focus=false}={}) {
   unmountWorkshop();
   route=routeFromHash(location.hash);
   document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===route.page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  main.innerHTML=({home:homePage,library:libraryPage,workshop:workshopPage,knowledge:knowledgePage,about:aboutPage,technical:technicalPage}[route.page])();
-  document.title=`${({home:'Дизайн-пространство',library:'Библиотека',workshop:'Мастерская',knowledge:'База знаний',about:'О пространстве',technical:'Технический раздел'})[route.page]} — ВЭШ`;
+  main.innerHTML=({home:homePage,library:libraryPage,workshop:()=>route.tool==='masterclass'?masterclassPage():workshopPage(),knowledge:knowledgePage,about:aboutPage,technical:technicalPage}[route.page])();
+  document.title=`${route.tool==='masterclass'?'Карточки для МК':({home:'Дизайн-пространство',library:'Библиотека',workshop:'Мастерская',knowledge:'База знаний',about:'О пространстве',technical:'Технический раздел'})[route.page]} — ВЭШ`;
   if(route.page==='library')renderLibraryResults();
-  if(route.page==='workshop')mountWorkshop(notify);
+  if(route.page==='workshop'&&route.tool==='masterclass')mountWorkshop(notify);
   hydrateIconTiles();
   if(focus){main.focus({preventScroll:true});window.scrollTo(0,0);}
   if(route.topic)document.getElementById(route.topic)?.scrollIntoView({block:'start'});
