@@ -1,4 +1,4 @@
-import {iconSvg,validHex} from './model.mjs?v=20261204-3';
+import {iconSvg,validHex} from './model.mjs?v=20261204-4';
 
 const sources=new Map();
 async function source(icon) {

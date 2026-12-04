@@ -1,4 +1,4 @@
-import {icons} from './data.mjs?v=20261204-3';
+import {icons} from './data.mjs?v=20261204-4';
 
 export const CARD={width:1197,height:657,avatar:190,radius:30};
 export const entities={
@@ -37,23 +37,28 @@ export function entityTheme(p) {
   return {...entities[custom.base],...custom};
 }
 export function initialProject() {
-  return {customEntities:[],entity:'expert',format:'announcement',title:protectShortWords('Как превращать идеи в результат'),subtitle:'',speaker:'Имя Фамилия',topic:'менеджмент',date:'2026-12-10',time:'12:00',motif:'auto',cutout:'',portrait:'',cutoutTransparent:false,cutoutZoom:1,cutoutX:0,portraitZoom:1,portraitX:50,portraitY:30};
+  return {customEntities:[],entity:'expert',format:'announcement',title:protectShortWords('Как превращать идеи в результат'),subtitle:'',speaker:'Имя Фамилия',topic:'менеджмент',date:'2026-12-10',time:'12:00',motif:'auto',cutout:'',portrait:'',cutoutTransparent:false,cutoutZoom:1.2,cutoutX:0,photoMirrored:false,portraitZoom:1,portraitX:50,portraitY:0};
 }
 export function effectiveIcon(project) {return icons.find(i=>i.id===(project.motif==='auto'?entityTheme(project).motif:project.motif));}
-export function portraitBox(p) {const base=entityTheme(p).base;return {x:base==='expert'?40:base==='experience'?51:45,y:base==='expert'?414:434,width:190,height:190};}
+export function portraitBox() {return {x:40,y:414,width:190,height:190};}
 export function badgeInk(p) {
   if(Object.hasOwn(entities,p.entity))return '#FFFFFF';
   const rgb=entityTheme(p).accent.slice(1).match(/../g).map(c=>parseInt(c,16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);
   return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722>.179?'#000000':'#FFFFFF';
 }
-// Fit the visible cutout into the photo column; every adjustment stays on the bottom edge.
-export function announcementPhotoRect(width,height,zoom=1,position=0,base='expert') {
+// Shared composition for every palette. The bottom is fixed; the right edge may crop.
+export function announcementPhotoRect(width,height,zoom=1.2,position=0) {
   if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)throw new TypeError('Некорректный размер фото');
-  const left=base==='experience'?820:775,right=CARD.width-CARD.radius,top=112;
-  const factor=Math.min((right-left)/width,(CARD.height-top)/height)*Math.min(1,Math.max(.8,Number.isFinite(zoom)?zoom:1));
-  const w=width*factor,h=height*factor,space=Math.max(0,right-left-w);
-  const x=Math.min(100,Math.max(-100,Number.isFinite(position)?position:0));
-  return {x:left+space*(x+100)/200,y:CARD.height-h,width:w,height:h,horizontalSpace:space};
+  const left=775,right=CARD.width-CARD.radius;
+  const factor=Math.min(392/width,440/height)*Math.min(1.4,Math.max(.8,Number.isFinite(zoom)?zoom:1.2));
+  const w=width*factor,h=height*factor;
+  const center=Math.max(left,(left+right-w)/2),end=Math.max(center,CARD.width-Math.min(300,w*.55));
+  const shift=Math.min(100,Math.max(-100,Number.isFinite(position)?position:0));
+  const x=shift<0?center+(center-left)*shift/100:center+(end-center)*shift/100;
+  return {x,y:CARD.height-h,width:w,height:h,horizontalSpace:end-left};
+}
+export function dateTimeLayout(dateWidth,gap=22) {
+  return {dateX:45,separatorX:45+dateWidth+gap,timeX:45+dateWidth+gap*2,y:142,height:41.6};
 }
 export function alphaBounds(bytes,width,height) {
   if(bytes.length!==width*height*4)throw new TypeError('Некорректные пиксели фото');
@@ -95,14 +100,10 @@ export function wrapText(text,measure,width) {
 }
 export function textLayout(project,format,measure) {
   const theme=entityTheme(project),recorded=format==='recording';
-  const entity=theme.base;
-  const x=recorded?(entity==='expert'?40:entity==='experience'?51:45):45;
-  const y=recorded?(entity==='expert'?209:entity==='experience'?211:240):(entity==='experience'?228:222);
-  const width=recorded?CARD.width-x-25:(entity==='expert'?711:entity==='experience'?765:707);
-  const bottom=recorded?(entity==='expert'?400:409):476;
-  const base=recorded&&entity==='experience'?51:theme.size;
+  const x=recorded?40:45,y=recorded?209:222;
+  const width=recorded?CARD.width-x-25:711,bottom=recorded?400:476,base=50;
   for(let size=base;size>=34;size-=1) {
-    const font=`${theme.weight} ${size}px ${theme.font}`,lineHeight=theme.lineHeight*size/theme.size;
+    const font=`700 ${size}px Lato`,lineHeight=63.5*size/base;
     const lines=wrapText(project.title.toLocaleUpperCase('ru'),t=>measure(t,font),width);
     if(!lines)continue;
     const subtitleSize=52*size/base,subtitleFont=`400 ${subtitleSize}px DesignInter`,subtitleLineHeight=63.5*size/base;
@@ -122,7 +123,7 @@ export function coverRect(width,height,box,zoom=1,x=50,y=50) {
 export function projectErrors(project,format,{photo=true,cutoutTransparent=project.cutoutTransparent,layout=true}={}) {
   const errors=[];
   if(!project.title.trim())errors.push('Добавьте название мастер-класса.');
-  else if(!layout)errors.push(`Название не помещается ${format==='announcement'?'в анонс':'в обложку видеозаписи'}. Сократите текст или дополнение.`);
+  else if(!layout)errors.push(`Название не помещается ${format==='announcement'?'в анонс':'в обложку видеозаписи'}. Сократите название или подзаголовок.`);
   if(!project.speaker.trim())errors.push('Добавьте имя и фамилию ведущего.');
   if(!project.topic.replace(/^#+/,'').trim())errors.push('Добавьте тему.');
   if(format==='announcement') {

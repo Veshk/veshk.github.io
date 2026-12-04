@@ -1,11 +1,11 @@
-import {icons} from './data.mjs?v=20261204-3';
-import {escapeHtml as esc,matches} from './model.mjs?v=20261204-3';
-import {resolveIconSvg} from './icon-assets.mjs?v=20261204-3';
-import {CARD,entities,entityTheme,validateCustomEntities,protectShortWords,portraitBox,badgeInk,initialProject,effectiveIcon,formatDate,textLayout,coverRect,projectErrors,announcementPhotoRect,alphaBounds,cardFileName,zipFiles} from './workshop-model.mjs?v=20261204-3';
+import {icons} from './data.mjs?v=20261204-4';
+import {escapeHtml as esc,matches} from './model.mjs?v=20261204-4';
+import {resolveIconSvg} from './icon-assets.mjs?v=20261204-4';
+import {CARD,entities,entityTheme,validateCustomEntities,protectShortWords,portraitBox,badgeInk,initialProject,effectiveIcon,formatDate,textLayout,coverRect,projectErrors,announcementPhotoRect,alphaBounds,dateTimeLayout,cardFileName,zipFiles} from './workshop-model.mjs?v=20261204-4';
 
 let project=initialProject(),lifecycle,version=0,cutoutImage=null,portraitImage=null;
 let catalogLoaded=false;
-import {readEntityCatalog,writeEntityCatalog} from './entity-store.mjs?v=20261204-3';
+import {readEntityCatalog,writeEntityCatalog} from './entity-store.mjs?v=20261204-4';
 const formatNames={announcement:'Анонс МК',recording:'Запись МК'};
 function localCatalog(){try{return window.localStorage;}catch{return null;}}
 function loadCatalog(){if(!catalogLoaded){project.customEntities=readEntityCatalog(localCatalog());catalogLoaded=true;}}
@@ -35,14 +35,14 @@ export function workshopPage() {
 }
 export function masterclassPage() {
   loadCatalog();
-  return `<a class="text-action mk-back" href="#workshop">Все инструменты Мастерской</a><section class="page-intro"><p class="eyebrow">МАСТЕРСКАЯ</p><h1>Карточки для МК</h1><p class="lead">Один мастер-класс — две карточки 1197 × 657 px.</p></section>
-    <div class="mk-toolbar"><div><h2>Анонс и запись</h2><p>Шаблоны из Figma · фото и текст остаются у вас</p></div></div>
+  return `<a class="text-action mk-back" href="#workshop">Все инструменты Мастерской</a><div class="mk-intro-row"><section class="page-intro"><p class="eyebrow">МАСТЕРСКАЯ</p><h1>Карточки для МК</h1><p class="lead">Один мастер-класс — две карточки 1197 × 657 px.</p></section>
+    <div class="mk-toolbar"><div><h2>Анонс и запись</h2><p>Шаблоны из Figma · фото и текст остаются у вас</p></div></div></div>
     <div id="mk-studio" class="mk-layout">
       <form id="mk-form" class="mk-form">
         <fieldset class="mk-entities"><legend>Сущность</legend><div id="mk-entities">${entityButtons()}</div></fieldset>
         <button type="button" class="text-action mk-add-entity" data-entity-open>Добавить сущность</button>
         <section class="mk-form-section"><h3>Содержание</h3><label for="mk-title">Название мастер-класса</label><textarea id="mk-title" data-field="title" maxlength="240" rows="3">${esc(project.title)}</textarea><p class="mk-hint">Встроен типограф — защита от висячих предлогов.</p>
-          <details class="mk-subtitle" ${project.subtitle?'open':''}><summary>Дополнение к названию</summary><label for="mk-subtitle">Дополнительная строка (необязательно)</label><textarea id="mk-subtitle" data-field="subtitle" maxlength="180" rows="2">${esc(project.subtitle)}</textarea></details>
+          <details class="mk-subtitle" ${project.subtitle?'open':''}><summary>Подзаголовок (при наличии)</summary><label for="mk-subtitle">Подзаголовок — необязательное поле</label><textarea id="mk-subtitle" data-field="subtitle" maxlength="180" rows="2">${esc(project.subtitle)}</textarea></details>
           ${field('speaker','Имя и фамилия ведущего')}${field('topic','Тема',{max:64})}<p class="mk-hint">Знак # добавится автоматически.</p>
           <div class="mk-date-fields"><div>${field('date','Дата',{type:'date',max:10})}</div><div>${field('time','Время',{type:'time',max:5})}</div></div><p class="mk-hint">Дата и время нужны только для анонса. Время — по Москве.</p>
         </section>
@@ -88,8 +88,8 @@ async function motifImage(p) {
   const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
   try{return {image:await loadImage(url),icon,original:false};}finally{URL.revokeObjectURL(url);images.delete(url);}
 }
-async function drawOutput(canvas,p,format,{cutout=cutoutImage,portrait=portraitImage}={}) {
-  await readyFonts();const motif=await motifImage(p),separator=await loadImage('assets/workshop/date-separator.svg');
+export async function drawOutput(canvas,p,format,{cutout=cutoutImage,portrait=portraitImage}={}) {
+  await readyFonts();const motif=await motifImage(p);
   const ctx=canvas.getContext('2d'),theme=entityTheme(p),entity=theme.base,recorded=format==='recording';
   canvas.width=CARD.width;canvas.height=CARD.height;
   ctx.save();ctx.beginPath();ctx.roundRect(0,0,CARD.width,CARD.height,CARD.radius);ctx.clip();ctx.fillStyle=theme.background;ctx.fillRect(0,0,CARD.width,CARD.height);
@@ -98,7 +98,7 @@ async function drawOutput(canvas,p,format,{cutout=cutoutImage,portrait=portraitI
   if(motif.icon.native){const n=motif.icon.native;if(n.rotation){ctx.translate(n.x,n.y);ctx.rotate(n.rotation*Math.PI/180);ctx.drawImage(motif.image,-n.width/2,-n.height/2,n.width,n.height);}else ctx.drawImage(motif.image,n.x,n.y,n.width,n.height);}
   else ctx.drawImage(motif.image,730,70,586,586);
   ctx.restore();
-  const badgeX=entity==='expert'?-92:-47,badgeW=entity==='expert'?497:506;
+  const badgeX=-47,badgeW=506;
   ctx.fillStyle=theme.accent;ctx.beginPath();ctx.roundRect(badgeX,40,badgeW,61,20);ctx.fill();const badgeFont=singleFont(ctx,theme.name,30,badgeW-70,'DesignInter',600,18);
   if(badgeFont)line(ctx,theme.name,badgeX+badgeW/2,50,badgeFont,40.5,badgeInk(p),{center:true});
   const plan=textLayout(p,format,(text,font)=>{ctx.font=font;return ctx.measureText(text).width;});
@@ -106,26 +106,32 @@ async function drawOutput(canvas,p,format,{cutout=cutoutImage,portrait=portraitI
   if(!badgeFont)errors.push('Сократите название сущности.');
   if(plan){plan.lines.forEach((text,i)=>line(ctx,text,plan.x,plan.y+i*plan.lineHeight,plan.font,plan.lineHeight,theme.ink));plan.subtitle.forEach((text,i)=>line(ctx,text,plan.x,plan.subtitleY+i*plan.subtitleLineHeight,plan.subtitleFont,plan.subtitleLineHeight,'#000000'));}
   else line(ctx,'Название не помещается',45,240,'400 40px Lato',55,'#8D1638');
-  const topic='#'+p.topic.replace(/^#+/,'').trim(),topicSize=recorded&&entity==='expert'?44.627:40,topicX=recorded?(entity==='expert'?40:entity==='experience'?51:45):45;
-  const topicFont=singleFont(ctx,topic,topicSize,recorded?1120:660);
-  if(topicFont)line(ctx,topic,topicX,recorded?(entity==='expert'?127:130):557,topicFont,recorded&&entity==='expert'?70.846:63.5,entity==='expert'&&recorded?'#38383866':'#76767666');else errors.push('Сократите тему.');
-  const authorX=recorded?268:45,authorY=recorded?(entity==='expert'?488:512):509,authorFont=singleFont(ctx,p.speaker,38,recorded?880:650);
+  const topic='#'+p.topic.replace(/^#+/,'').trim(),topicFont=singleFont(ctx,topic,recorded?44.627:40,recorded?1120:660);
+  if(topicFont)line(ctx,topic,recorded?40:45,recorded?127:557,topicFont,recorded?70.846:63.5,recorded?'#38383866':'#76767666');else errors.push('Сократите тему.');
+  const authorX=recorded?268:45,authorY=recorded?488:509,authorFont=singleFont(ctx,p.speaker,38,recorded?880:650);
   if(authorFont)line(ctx,p.speaker,authorX,authorY,authorFont,39.52,'#333333');else errors.push('Сократите имя и фамилию ведущего.');
   if(!recorded){
-    const dateY=entity==='partner'?134:entity==='expert'?142:144;
-    const date=formatDate(p.date),font=singleFont(ctx,date,40,205)||'400 28px Lato';
-    line(ctx,date||'Дата',45,dateY,font,41.6,'#000000');line(ctx,(p.time||'Время')+' по мск',292,entity==='partner'?134:144,'400 40px Lato',41.6,'#000000');
-    ctx.save();ctx.translate(262,entity==='partner'?145:155);ctx.rotate(Math.PI/2);ctx.drawImage(separator,0,0,19,1);ctx.restore();
-    if(cutout){const r=announcementPhotoRect(cutout.width,cutout.height,p.cutoutZoom,p.cutoutX,entity);ctx.drawImage(cutout,r.x,r.y,r.width,r.height);}
+    const date=formatDate(p.date)||'Дата',font=singleFont(ctx,date,40,245)||'400 28px Lato';
+    ctx.font=font;const row=dateTimeLayout(ctx.measureText(date).width);
+    line(ctx,date,row.dateX,row.y,font,row.height,'#000000');
+    line(ctx,(p.time||'Время')+' по мск',row.timeX,row.y,'400 40px Lato',row.height,'#000000');
+    ctx.fillStyle='#000000';ctx.fillRect(row.separatorX-1,row.y+(row.height-30)/2,2,30);
+    if(cutout){const r=announcementPhotoRect(cutout.width,cutout.height,p.cutoutZoom,p.cutoutX,entity);drawPhoto(ctx,cutout,r,p.photoMirrored);}
     else placeholder(ctx,announcementPhotoRect(500,700,1,0,entity),theme);
 
   }else {
     const box=portraitBox(p),photo=portrait||cutout;
     ctx.save();ctx.beginPath();ctx.arc(box.x+95,box.y+95,95,0,Math.PI*2);ctx.fillStyle=theme.avatar;ctx.fill();ctx.clip();
-    if(photo){const r=coverRect(photo.width,photo.height,box,p.portraitZoom,p.portraitX,p.portraitY);ctx.drawImage(photo,r.x,r.y,r.width,r.height);}else placeholder(ctx,box,theme,true);
+    if(photo){const r=coverRect(photo.width,photo.height,box,p.portraitZoom,p.portraitX,p.portraitY);drawPhoto(ctx,photo,r,p.photoMirrored);}else placeholder(ctx,box,theme,true);
     ctx.restore();
   }
   ctx.restore();return {errors,plan};
+}
+function drawPhoto(ctx,photo,r,mirrored) {
+  ctx.save();
+  if(mirrored){ctx.translate(r.x+r.width,r.y);ctx.scale(-1,1);ctx.drawImage(photo,0,0,r.width,r.height);}
+  else ctx.drawImage(photo,r.x,r.y,r.width,r.height);
+  ctx.restore();
 }
 function transparent(image) {
   const c=document.createElement('canvas');c.width=image.width;c.height=image.height;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);const bytes=ctx.getImageData(0,0,c.width,c.height).data;
@@ -138,7 +144,7 @@ async function readPhoto(file,kind) {
   const url=URL.createObjectURL(file);let image;
   try{image=await loadImage(url);}finally{URL.revokeObjectURL(url);images.delete(url);}
   if(image.width*image.height>40_000_000)throw new Error('Фото слишком большое. Уменьшите его до 40 мегапикселей.');
-  const ratio=Math.min(1,1800/Math.max(image.width,image.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(image.width*ratio));c.height=Math.max(1,Math.round(image.height*ratio));c.getContext('2d').drawImage(image,0,0,c.width,c.height);
+  const ratio=Math.min(1,4096/Math.max(image.width,image.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(image.width*ratio));c.height=Math.max(1,Math.round(image.height*ratio));c.getContext('2d').drawImage(image,0,0,c.width,c.height);
   let output=c;
   if(kind==='cutout'){
     const bounds=alphaBounds(c.getContext('2d').getImageData(0,0,c.width,c.height).data,c.width,c.height);
@@ -185,7 +191,7 @@ export function mountWorkshop(notify) {
       warning.innerHTML=errors.length?`<p>Перед скачиванием ${formatNames[p.format]}:</p><ul>${errors.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`:setExport.disabled?'<p>Эта карточка готова. Для второй проверьте её поля и фото.</p>':'<p>Обе карточки готовы. Скачивайте каждую отдельно или одним архивом.</p>';
       root.querySelectorAll('[data-remove-photo]').forEach(b=>b.hidden=!project[b.dataset.removePhoto]);
       root.querySelectorAll('[data-range-value]').forEach(o=>{o.value=rangeLabel(o.dataset.rangeValue);root.querySelector('#mk-'+o.dataset.rangeValue)?.setAttribute('aria-valuetext',o.value);});
-      if(editor.open&&editorKind==='cutout'&&cutoutImage){const r=announcementPhotoRect(cutoutImage.width,cutoutImage.height,p.cutoutZoom,p.cutoutX,entityTheme(p).base);root.querySelector('#mk-cutoutX').disabled=r.horizontalSpace<1;root.querySelector('#mk-fit-note').hidden=r.horizontalSpace>=1;}
+
     }catch(error){if(!signal.aborted)root.querySelector('#mk-validation').textContent='Не удалось подготовить карточку. '+error.message;}
   }
   async function renderGrid(query='') {
@@ -200,8 +206,9 @@ export function mountWorkshop(notify) {
   function openEditor(kind) {
     editorKind=kind;project.format=kind==='cutout'?'announcement':'recording';
     root.querySelector('#mk-photo-editor-title').textContent='Фото для '+(kind==='cutout'?'Анонса МК':'Записи МК');
-    root.querySelector('#mk-adjust-controls').innerHTML=kind==='cutout'?`${slider('cutoutZoom','Масштаб',.8,1,.01)}${slider('cutoutX','По горизонтали',-100,100,1)}<p class="mk-fit-note" id="mk-fit-note" hidden>На этом масштабе фото занимает всю ширину. Уменьшите масштаб, чтобы сдвинуть его в сторону.</p>`:`${slider('portraitZoom','Масштаб',1,3,.01)}${slider('portraitX','По горизонтали',0,100,1)}${slider('portraitY','По вертикали',0,100,1)}`;
-    root.querySelector('.mk-editor-header p').textContent=kind==='cutout'?'Фото закреплено по нижнему краю. Меняйте масштаб и положение по горизонтали.':'Меняйте кадрирование — результат виден сразу.';
+    root.querySelector('#mk-adjust-controls').innerHTML=kind==='cutout'?`${slider('cutoutZoom','Масштаб',.8,1.4,.01)}${slider('cutoutX','По горизонтали',-100,100,1)}<p class="mk-fit-note">Фото закреплено снизу. При сдвиге вправо край фото может выходить за карточку.</p>`:`${slider('portraitZoom','Масштаб',1,3,.01)}${slider('portraitX','По горизонтали',0,100,1)}${slider('portraitY','По вертикали',0,100,1)}`;
+    root.querySelector('#mk-adjust-controls').insertAdjacentHTML('beforeend',`<button type="button" class="secondary mk-mirror" data-mirror aria-pressed="${project.photoMirrored}">Отразить фото</button><p class="mk-mirror-hint">Зеркально слева направо, для обеих карточек.</p>`);
+    root.querySelector('.mk-editor-header p').textContent=kind==='cutout'?'Фото закреплено снизу. Результат виден сразу.':'Меняйте кадрирование — результат виден сразу.';
     editor.showModal();render();
   }
   listen(form,'submit',event=>event.preventDefault());
@@ -219,6 +226,7 @@ export function mountWorkshop(notify) {
   });
   listen(root,'click',async event=>{
     const button=event.target.closest('button');if(!button)return;
+    if(button.hasAttribute('data-mirror')){project.photoMirrored=!project.photoMirrored;button.setAttribute('aria-pressed',String(project.photoMirrored));render();}
     if(button.dataset.format){project.format=button.dataset.format;render();}
     if(button.dataset.iconPick){project.motif=button.dataset.iconPick;renderGrid(root.querySelector('#mk-icon-search').value);render();}
     if(button.dataset.upload)root.querySelector(`#mk-${button.dataset.upload}-file`).click();
@@ -247,7 +255,7 @@ export function mountWorkshop(notify) {
   listen(root.querySelector('#mk-icons-more'),'click',()=>{iconLimit+=48;renderGrid(root.querySelector('#mk-icon-search').value);});
   for(const kind of ['cutout','portrait'])listen(root.querySelector(`#mk-${kind}-file`),'change',async event=>{
     const file=event.target.files[0];if(!file)return;assetPending=true;disableExports();
-    try{const result=await readPhoto(file,kind);images.delete(project[kind]);project[kind]=result.data;if(kind==='cutout'){cutoutImage=result.image;project.cutoutTransparent=result.alpha;project.cutoutZoom=1;project.cutoutX=0;}else portraitImage=result.image;notify('Фото загружено. Настройте его на предпросмотре.');if(!signal.aborted)openEditor(kind);}
+    try{const result=await readPhoto(file,kind);images.delete(project[kind]);project[kind]=result.data;if(kind==='cutout'){cutoutImage=result.image;project.cutoutTransparent=result.alpha;project.cutoutZoom=1.2;project.cutoutX=0;if(!portraitImage){project.portraitZoom=1;project.portraitX=50;project.portraitY=0;}}else {portraitImage=result.image;project.portraitZoom=1;project.portraitX=50;project.portraitY=0;}notify('Фото загружено. Настройте его на предпросмотре.');if(!signal.aborted)openEditor(kind);}
     catch(error){notify(error.message);}finally{assetPending=false;event.target.value='';if(!signal.aborted)render();}
   });
   async function exportCards(format) {

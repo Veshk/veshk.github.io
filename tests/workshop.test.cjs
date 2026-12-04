@@ -69,7 +69,7 @@ test('custom entities keep independent palettes and layout',async()=>{
   const restored=p,theme=entityTheme(restored);
   assert.equal(theme.name,item.name);assert.equal(theme.base,'experience');assert.equal(theme.accent,'#8D1638');assert.equal(theme.font,'DesignInter');
   assert.ok(textLayout(restored,'announcement',(s,f)=>s.length*Number(f.match(/([\d.]+)px/)[1])*.5));
-  assert.deepEqual(portraitBox(restored),{x:51,y:434,width:190,height:190});
+  assert.deepEqual(portraitBox(restored),{x:40,y:414,width:190,height:190});
   assert.equal(badgeInk({...restored,customEntities:[{...p.customEntities[0],accent:'#FFFFFF'}]}),'#000000');
   assert.equal(badgeInk({...restored,customEntities:[{...p.customEntities[0],accent:'#000000'}]}),'#FFFFFF');
   for(const change of [{id:'expert'},{base:'__proto__'},{accent:'red'},{name:''},{name:'Эксперт ВЭШ'}])assert.throws(()=>validateCustomEntities([{...item,...change}]));
@@ -104,16 +104,37 @@ test('visible cutout bounds ignore transparent padding and reject empty pictures
   assert.throws(()=>alphaBounds(rgba,1,1));
 });
 
-test('all allowed announcement adjustments keep the visible image on the bottom without clipping or text overlap',async()=>{
+test('announcement zoom reaches 140%, stays on the bottom and can crop to the right',async()=>{
   const {announcementPhotoRect,CARD}=await load();
-  for(const base of ['expert','experience','partner'])for(const [w,h] of [[1,1000],[1000,1],[600,900],[900,600],[200,200]])for(const zoom of [.1,.8,.9,1,2])for(const shift of [-999,-100,0,100,999]){
-    const r=announcementPhotoRect(w,h,zoom,shift,base),left=base==='experience'?820:775;
+  for(const [w,h] of [[1,1000],[1000,1],[600,900],[900,600],[200,200]])for(const zoom of [.1,.8,.9,1,1.2,1.4,2])for(const shift of [-999,-100,0,100,999]){
+    const r=announcementPhotoRect(w,h,zoom,shift);
     assert.ok(Math.abs(r.y+r.height-CARD.height)<1e-8);
-    assert.ok(r.y>=112-1e-8);assert.ok(r.x>=left-1e-8);
-    assert.ok(r.x+r.width<=CARD.width-CARD.radius+1e-8);
+    assert.ok(r.y>=40-1e-8);assert.ok(r.x>=775-1e-8);
+    assert.ok(r.x<CARD.width);assert.ok(r.x+r.width>775);
     assert.ok(Math.abs(r.width/r.height-w/h)<1e-7);
   }
+  const small=announcementPhotoRect(600,900,1),large=announcementPhotoRect(600,900,1.4);
+  assert.ok(Math.abs(large.height/small.height-1.4)<1e-7);
+  assert.ok(announcementPhotoRect(600,900,1.4,100).x>large.x);
   assert.throws(()=>announcementPhotoRect(0,100));
+});
+
+test('changing entity palettes preserves all title and portrait geometry',async()=>{
+  const {initialProject,entities,textLayout,portraitBox}=await load();
+  const measure=(text,font)=>text.length*Number(font.match(/([\d.]+)px/)[1])*.53;
+  for(const format of ['announcement','recording']){
+    const layouts=Object.keys(entities).map(entity=>textLayout({...initialProject(),entity},format,measure));
+    for(const layout of layouts)assert.deepEqual(layout,layouts[0]);
+  }
+  for(const entity of Object.keys(entities))assert.deepEqual(portraitBox({...initialProject(),entity}),{x:40,y:414,width:190,height:190});
+});
+
+test('new portrait takes the upper centered square and date divider has equal gaps',async()=>{
+  const {initialProject,coverRect,dateTimeLayout}=await load(),p=initialProject(),box={x:0,y:0,width:190,height:190};
+  assert.equal(p.portraitY,0);assert.equal(p.portraitX,50);assert.equal(p.photoMirrored,false);
+  const crop=coverRect(400,700,box,p.portraitZoom,p.portraitX,p.portraitY);
+  assert.equal(crop.y,0);assert.equal(crop.width,190);assert.equal(crop.height,332.5);
+  for(const width of [80,150,205,245]){const r=dateTimeLayout(width);assert.equal(r.separatorX-(r.dateX+width),r.timeX-r.separatorX);}
 });
 
 test('download filenames retain the masterclass title and are safe on Windows',async()=>{
