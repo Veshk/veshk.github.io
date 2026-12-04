@@ -2,11 +2,18 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
+const {pathToFileURL}=require('node:url');
 const load=()=>import('../design-space/workshop-model.mjs');
 
 test('all entities use one library catalog and their Figma backgrounds exist locally',async()=>{
   const {entities,initialProject,effectiveIcon,CARD}=await load();
-  const {icons}=await import('../design-space/data.mjs');
+  const modelUrl=pathToFileURL(path.join(__dirname,'../design-space/workshop-model.mjs'));
+  const catalogImport=fs.readFileSync(modelUrl,'utf8').match(/from '([^']+data\.mjs[^']*)'/)[1];
+  const {icons}=await import(new URL(catalogImport,modelUrl));
+  for(const file of ['app.mjs','workshop.mjs']){
+    const source=fs.readFileSync(path.join(__dirname,'../design-space',file),'utf8');
+    assert.equal(source.match(/from '([^']+data\.mjs[^']*)'/)[1],catalogImport);
+  }
   assert.equal(CARD.width,1197);assert.equal(CARD.height,657);assert.equal(CARD.avatar,190);
   for(const entity of Object.keys(entities)){
     const icon=effectiveIcon({...initialProject(),entity});

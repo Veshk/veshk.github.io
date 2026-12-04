@@ -88,7 +88,7 @@ export function technicalPage() {
             <tr><th scope="row"><code>guide.mjs</code></th><td>Эта справка, описание продукта и план развития.</td></tr>
             <tr><th scope="row"><code>assets/</code></th><td>Открытые изображения, шрифты и их лицензии.</td></tr>
           </tbody></table></div>
-          <p>Навигация использует адреса с <code>#</code>, например <a href="#library/icons"><code>#library/icons</code></a>. Перезагрузка такой страницы не требует отдельного серверного маршрута. Все ресурсы раздела подключаются относительными ссылками.</p>
+          <p>Навигация использует адреса с <code>#</code>, например <a href="#library/icons"><code>#library/icons</code></a>. Перезагрузка такой страницы не требует отдельного серверного маршрута. Все ресурсы раздела подключаются относительными ссылками. JavaScript-модули и стили Мастерской используют параметр версии <code>?v=20261204</code>, чтобы после выпуска браузер не смешивал новый код со старым каталогом из кеша. При следующем изменении модулей обновляйте версию согласованно в <code>index.html</code> и цепочке импортов.</p>
           <p><a class="text-action" href="https://github.com/Veshk/veshk.github.io/tree/main/design-space" target="_blank" rel="noopener noreferrer">Открыть исходники в GitHub</a></p>
         </section>
         <section id="catalog" class="guide-section">

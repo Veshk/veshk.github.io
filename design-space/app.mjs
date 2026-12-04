@@ -1,8 +1,8 @@
-import {palette,icons,logos,articles} from './data.mjs';
-import {escapeHtml as esc,iconSvg,matches,routeFromHash} from './model.mjs';
-import {aboutPage,technicalPage} from './guide.mjs';
-import {resolveIconSvg} from './icon-assets.mjs';
-import {workshopPage,mountWorkshop,unmountWorkshop} from './workshop.mjs';
+import {palette,icons,logos,articles} from './data.mjs?v=20261204';
+import {escapeHtml as esc,iconSvg,matches,routeFromHash} from './model.mjs?v=20261204';
+import {aboutPage,technicalPage} from './guide.mjs?v=20261204';
+import {resolveIconSvg} from './icon-assets.mjs?v=20261204';
+import {workshopPage,mountWorkshop,unmountWorkshop} from './workshop.mjs?v=20261204';
 
 const main=document.querySelector('main'),dialog=document.querySelector('#dialog');
 let route=routeFromHash(location.hash),iconColor='#226D8D',toastTimer;

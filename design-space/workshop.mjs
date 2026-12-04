@@ -1,7 +1,7 @@
-import {icons} from './data.mjs';
-import {escapeHtml as esc,matches} from './model.mjs';
-import {resolveIconSvg} from './icon-assets.mjs';
-import {CARD,entities,initialProject,effectiveIcon,formatDate,textLayout,coverRect,projectErrors,parseProject,zipFiles} from './workshop-model.mjs';
+import {icons} from './data.mjs?v=20261204';
+import {escapeHtml as esc,matches} from './model.mjs?v=20261204';
+import {resolveIconSvg} from './icon-assets.mjs?v=20261204';
+import {CARD,entities,initialProject,effectiveIcon,formatDate,textLayout,coverRect,projectErrors,parseProject,zipFiles} from './workshop-model.mjs?v=20261204';
 
 let project=initialProject(),lifecycle,version=0,cutoutImage=null,portraitImage=null;
 const images=new Map();
