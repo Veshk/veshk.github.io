@@ -1,10 +1,11 @@
 import {palette,icons,logos,articles} from './data.mjs';
-import {escapeHtml as esc,iconSvg,matches,routeFromHash,wrapLines} from './model.mjs';
+import {escapeHtml as esc,iconSvg,matches,routeFromHash} from './model.mjs';
 import {aboutPage,technicalPage} from './guide.mjs';
+import {resolveIconSvg} from './icon-assets.mjs';
+import {workshopPage,mountWorkshop,unmountWorkshop} from './workshop.mjs';
 
 const main=document.querySelector('main'),dialog=document.querySelector('#dialog');
 let route=routeFromHash(location.hash),iconColor='#226D8D',toastTimer;
-const workshop={title:'Как превращать идеи в проекты',label:'Открытый мастер-класс',date:'2026-12-16',theme:'light'};
 const labels={all:'Все материалы',icons:'Иконки',colors:'Цвета',logos:'Логотипы',fonts:'Шрифты'};
 const searchGlyph='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>';
 const downloadGlyph='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>';
@@ -38,7 +39,7 @@ function colorPicker() {
   return `<div class="color-picker" role="group" aria-label="Цвет иконок"><span>Цвет иконок</span><div class="swatches">${palette.filter(c=>c.id!=='paper').map(c=>`<button type="button" class="swatch" style="--swatch:${c.hex}" data-select-color="${c.hex}" aria-label="Выбрать ${c.name}" aria-pressed="${iconColor===c.hex}"></button>`).join('')}</div><output class="selected-color">${iconColor}</output></div>`;
 }
 function iconTiles(items) {
-  return `<div class="icon-grid">${items.map(icon=>`<article class="icon-tile"><button type="button" class="icon-copy" data-copy-icon="${icon.id}" aria-label="Скопировать SVG: ${icon.name}"><span class="icon-art" data-icon="${icon.id}" aria-hidden="true">${iconSvg(icon,iconColor,56)}</span><span>${icon.name}</span><small>Скопировать SVG</small></button><button type="button" class="icon-save" data-save-icon="${icon.id}" aria-label="Скачать ${icon.name} в SVG или PNG">${downloadGlyph}</button></article>`).join('')}</div>`;
+  return `<div class="icon-grid">${items.map(icon=>`<article class="icon-tile"><button type="button" class="icon-copy" data-copy-icon="${icon.id}" aria-label="Скопировать SVG: ${icon.name}"><span class="icon-art" data-icon="${icon.id}" aria-hidden="true">${icon.body?iconSvg(icon,iconColor,56):'<span class="icon-loading">SVG</span>'}</span><span>${icon.name}</span><small>Скопировать SVG</small></button><button type="button" class="icon-save" data-save-icon="${icon.id}" aria-label="Скачать ${icon.name} в SVG или PNG">${downloadGlyph}</button></article>`).join('')}</div>`;
 }
 function logoTiles(items=logos) {
   return `<div class="logo-grid">${items.map(logo=>`<article class="logo-tile"><a class="logo-stage" href="${logo.file}" download="ВЭШ-${logo.id}.png" aria-label="Скачать ${logo.name} в PNG"><img src="${logo.file}" alt="${logo.name}" loading="lazy"></a><div class="logo-caption"><div><h3>${logo.name}</h3><p>${logo.usage}</p></div><a class="text-action" href="${logo.file}" download="ВЭШ-${logo.id}.png">Скачать PNG</a></div></article>`).join('')}</div>`;
@@ -81,6 +82,7 @@ function renderLibraryResults() {
     const html=fontTiles(q);if(html)blocks.push(`<section class="library-section"><div class="section-heading"><div><h2>Шрифты</h2><p>Гарнитуры и их роль в композиции.</p></div><span class="meta">Описание гарнитур</span></div>${html}</section>`);
   }
   target.innerHTML=blocks.length?blocks.join(''):`<section class="empty-state"><span aria-hidden="true">${searchGlyph}</span><h2>Пока ничего не найдено</h2><p>Попробуйте другое слово или выберите все материалы.</p><button class="secondary" data-reset-search>Сбросить поиск</button></section>`;
+  hydrateIconTiles();
 }
 function knowledgePage() {
   return `<section class="page-intro"><p class="eyebrow">ПОНЯТЬ И ВДОХНОВИТЬСЯ</p><h1>База знаний</h1><p class="lead">Визуальный язык становится понятнее на примерах.</p></section><div class="knowledge-grid">${articles.map(a=>`<button class="article-card" data-article="${a.id}" type="button"><span class="article-cover ${a.className}" aria-hidden="true">${a.id==='color'?'<i></i><i></i><i></i>':a.id==='logo'?'<img src="assets/logo.svg" alt="">':'<strong>Аа</strong><small>Смысл начинается<br>с ясности.</small>'}</span><span class="article-label">${a.label}</span><h2>${a.name}</h2><p>${a.description}</p><span class="text-action">Посмотреть примеры</span></button>`).join('')}</div><div class="knowledge-next"><div><h2>История бренда и концепции продуктов</h2><p>Этот раздел будет развиваться: характер ВЭШ, образы, ассоциации и визуальные решения образовательных продуктов.</p></div><span class="quiet-label">Наполнение впереди</span></div><p class="section-note">В драфте показан пример подачи материалов. Позиционирование и архетип компании здесь пока не описаны.</p>`;
@@ -94,45 +96,11 @@ function article(id) {
   const a=articles.find(x=>x.id===id);if(!a)return;
   showDialog(`<p class="eyebrow">ПРИМЕР ПОДАЧИ ЗНАНИЙ</p><h2 id="dialog-title">${a.name}</h2>${content[id]}`);
 }
-function workshopPage() {
-  return `<section class="page-intro"><p class="eyebrow">СОЗДАТЬ СВОЁ</p><h1>Мастерская</h1><p class="lead">Ваше содержание в готовом дизайне.</p></section><div class="workshop-heading"><div><h2>Обложка мастер-класса</h2><p>Демонстрационный шаблон · 1600 × 900 px</p></div><span class="quiet-label">Пробный инструмент</span></div><div class="workshop-layout"><form id="card-form" class="card-form"><label for="card-title">Название мастер-класса</label><textarea id="card-title" maxlength="90" rows="3" required>${esc(workshop.title)}</textarea><label for="card-label">Надпись над заголовком</label><input id="card-label" maxlength="40" value="${esc(workshop.label)}"><label for="card-date">Дата</label><input id="card-date" type="date" value="${workshop.date}"><fieldset><legend>Оформление</legend><div class="theme-options">${[{id:'light',name:'Светлое',color:'#F2F7FB'},{id:'dark',name:'Тёмное',color:'#0E394B'},{id:'burgundy',name:'Бордовое',color:'#8D1638'}].map(t=>`<label><input type="radio" name="theme" value="${t.id}" ${workshop.theme===t.id?'checked':''}><span><i style="--swatch:${t.color}"></i>${t.name}</span></label>`).join('')}</div></fieldset><p id="card-error" class="field-error" role="status" hidden></p><button class="primary" id="export-card" type="submit">Скачать PNG</button><p class="form-note">Текст обрабатывается только в браузере. Изменения не отправляются на сервер.</p></form><div class="preview-column"><div class="card-preview"><canvas id="card-canvas" width="1600" height="900" role="img" aria-label="Предпросмотр обложки мастер-класса"></canvas></div><div class="preview-note"><span>Предпросмотр</span><span>Готово для презентации или анонса</span></div><div class="tool-note"><strong>Шаблон держит композицию</strong><p>Меняйте текст и оформление — отступы, пропорции и визуальная иерархия уже заданы.</p></div></div></div>`;
-}
 const imageCache=new Map();
 function loadImage(url) {if(!imageCache.has(url))imageCache.set(url,new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=url;}));return imageCache.get(url);}
-let renderVersion=0;
-async function drawCard() {
-  const canvas=document.querySelector('#card-canvas');if(!canvas)return false;
-  const version=++renderVersion;
-  await document.fonts.ready;
-  const logo=await loadImage('assets/logo-full.png');if(version!==renderVersion||!canvas.isConnected)return false;
-  const ctx=canvas.getContext('2d'),dark=workshop.theme!=='light';
-  const bg=workshop.theme==='dark'?'#0E394B':workshop.theme==='burgundy'?'#8D1638':'#F2F7FB';
-  const ink=dark?'#FFFFFF':'#0E394B';
-  ctx.fillStyle=bg;ctx.fillRect(0,0,1600,900);
-  ctx.fillStyle=dark?'#FFFFFF10':'#6BA6C023';ctx.beginPath();ctx.arc(1570,470,380,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle=dark?'#FFFFFF16':'#226D8D12';ctx.beginPath();ctx.arc(1520,490,220,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#FFFFFF';ctx.fillRect(65,47,270,130);ctx.drawImage(logo,86,66,225,94);
-  ctx.fillStyle=dark?'#FFFFFFCC':'#226D8D';ctx.font='400 28px Lato, Arial';ctx.fillText(workshop.label,80,250);
-  ctx.font='700 88px Qanelas, DesignInter, Arial';ctx.fillStyle=ink;
-  const lines=wrapLines(workshop.title,text=>ctx.measureText(text).width,1170,4);
-  const error=document.querySelector('#card-error'),button=document.querySelector('#export-card');
-  if(!lines) {
-    error.textContent=workshop.title.trim()?'Название не помещается. Сократите его или разбейте длинное слово.':'Добавьте название мастер-класса.';error.hidden=false;button.disabled=true;
-    ctx.globalAlpha=.5;ctx.fillText('Название мастер-класса',80,390);ctx.globalAlpha=1;
-  } else {
-    error.hidden=true;button.disabled=false;
-    lines.forEach((line,i)=>ctx.fillText(line,80,365+i*105));
-  }
-  if(workshop.date) {
-    const date=new Date(workshop.date+'T12:00:00');
-    if(!Number.isNaN(date.getTime())) {ctx.font='400 32px Lato, Arial';ctx.fillStyle=ink;ctx.fillText(new Intl.DateTimeFormat('ru',{day:'numeric',month:'long',year:'numeric'}).format(date),80,805);}
-  }
-  ctx.fillStyle=dark?'#FFFFFFCC':'#5F7286';ctx.font='400 23px Lato, Arial';ctx.fillText('ДЕМОНСТРАЦИОННАЯ ОБЛОЖКА',80,853);
-  return Boolean(lines);
-}
 async function saveIcon(id,format) {
   const icon=icons.find(i=>i.id===id);if(!icon)return;
-  const svg=iconSvg(icon,iconColor,512);
+  const svg=await resolveIconSvg(icon,iconColor,512);
   if(format==='svg')download(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}),`ВЭШ-${icon.id}.svg`);
   else {
     const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
@@ -143,23 +111,33 @@ async function saveIcon(id,format) {
   }
   notify(`Файл ${format.toUpperCase()} подготовлен`);
 }
-function iconDialog(id,{copyFailed=false}={}) {
+async function iconDialog(id,{copyFailed=false}={}) {
   const icon=icons.find(i=>i.id===id);if(!icon)return;
-  showDialog(`<p class="eyebrow">ДЕМОНСТРАЦИОННАЯ ИКОНКА</p><h2 id="dialog-title">${icon.name}</h2><div class="large-icon">${iconSvg(icon,iconColor,96)}</div><p>${copyFailed?'Браузер не разрешил копирование. Можно скачать SVG или скопировать код вручную.':'SVG — для редактирования. PNG с прозрачным фоном — для документов и презентаций.'}</p><div class="dialog-actions"><button class="primary" data-download-icon="${id}" data-format="svg">Скачать SVG</button><button class="secondary" data-download-icon="${id}" data-format="png">Скачать PNG</button></div>${copyFailed?`<label class="code-label" for="manual-svg">Код SVG</label><textarea class="manual-code" id="manual-svg" readonly>${esc(iconSvg(icon,iconColor,64))}</textarea>`:''}`);
+  showDialog(`<p class="eyebrow">ДЕМОНСТРАЦИОННАЯ ИКОНКА</p><h2 id="dialog-title">${icon.name}</h2><div class="large-icon">${await resolveIconSvg(icon,iconColor,96)}</div><p>${copyFailed?'Браузер не разрешил копирование. Можно скачать SVG или скопировать код вручную.':'SVG — для редактирования. PNG с прозрачным фоном — для документов и презентаций.'}</p><div class="dialog-actions"><button class="primary" data-download-icon="${id}" data-format="svg">Скачать SVG</button><button class="secondary" data-download-icon="${id}" data-format="png">Скачать PNG</button></div>${copyFailed?`<label class="code-label" for="manual-svg">Код SVG</label><textarea class="manual-code" id="manual-svg" readonly>${esc(await resolveIconSvg(icon,iconColor,64))}</textarea>`:''}`);
+}
+async function hydrateIconTiles() {
+  const color=iconColor;
+  await Promise.all([...document.querySelectorAll('[data-icon]')].map(async el=>{
+    const icon=icons.find(i=>i.id===el.dataset.icon);if(!icon?.file)return;
+    try{const svg=await resolveIconSvg(icon,color,56);if(el.isConnected&&iconColor===color)el.innerHTML=svg;}catch{if(el.isConnected)el.textContent='SVG';}
+  }));
 }
 function selectColor(color) {
   iconColor=color;
   document.querySelectorAll('[data-select-color]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.selectColor===color)));
   document.querySelectorAll('.selected-color').forEach(el=>el.textContent=color);
-  document.querySelectorAll('[data-icon]').forEach(el=>{const icon=icons.find(i=>i.id===el.dataset.icon);el.innerHTML=iconSvg(icon,color,56);});
+  document.querySelectorAll('[data-icon]').forEach(el=>{const icon=icons.find(i=>i.id===el.dataset.icon);if(icon.body)el.innerHTML=iconSvg(icon,color,56);});
+  hydrateIconTiles();
 }
 function render({focus=false}={}) {
+  unmountWorkshop();
   route=routeFromHash(location.hash);
   document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===route.page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   main.innerHTML=({home:homePage,library:libraryPage,workshop:workshopPage,knowledge:knowledgePage,about:aboutPage,technical:technicalPage}[route.page])();
   document.title=`${({home:'Дизайн-пространство',library:'Библиотека',workshop:'Мастерская',knowledge:'База знаний',about:'О пространстве',technical:'Технический раздел'})[route.page]} — ВЭШ`;
   if(route.page==='library')renderLibraryResults();
-  if(route.page==='workshop')drawCard().catch(()=>notify('Не удалось загрузить предпросмотр. Обновите страницу.'));
+  if(route.page==='workshop')mountWorkshop(notify);
+  hydrateIconTiles();
   if(focus){main.focus({preventScroll:true});window.scrollTo(0,0);}
   if(route.topic)document.getElementById(route.topic)?.scrollIntoView({block:'start'});
 }
@@ -167,6 +145,7 @@ document.addEventListener('click',async event=>{
   const target=event.target.closest('button,a');if(!target)return;
   if(target.classList.contains('skip')){event.preventDefault();main.focus();return;}
   if(target.matches('[data-close]'))dialog.close();
+  try {
   if(target.dataset.copyColor) {
     if(await copy(target.dataset.copyColor))notify(`Скопировано ${target.dataset.copyColor}`);
     else showDialog(`<h2 id="dialog-title">Код цвета</h2><p>Выделите и скопируйте код:</p><input class="manual-code" readonly value="${target.dataset.copyColor}" aria-label="HEX-код">`);
@@ -174,14 +153,15 @@ document.addEventListener('click',async event=>{
   if(target.dataset.selectColor)selectColor(target.dataset.selectColor);
   if(target.dataset.copyIcon) {
     const icon=icons.find(i=>i.id===target.dataset.copyIcon);
-    if(await copy(iconSvg(icon,iconColor,64),{svg:true}))notify(`SVG «${icon.name}» скопирован`);
-    else iconDialog(icon.id,{copyFailed:true});
+    if(await copy(await resolveIconSvg(icon,iconColor,64),{svg:true}))notify(`SVG «${icon.name}» скопирован`);
+    else await iconDialog(icon.id,{copyFailed:true});
   }
-  if(target.dataset.saveIcon)iconDialog(target.dataset.saveIcon);
+  if(target.dataset.saveIcon)await iconDialog(target.dataset.saveIcon);
   if(target.dataset.downloadIcon)await saveIcon(target.dataset.downloadIcon,target.dataset.format);
   if(target.dataset.copyText)notify(await copy(target.dataset.copyText)?`Скопировано ${target.dataset.copyText}`:'Копирование недоступно в этом браузере');
   if(target.dataset.article)article(target.dataset.article);
   if(target.matches('[data-reset-search]')){location.hash='#library';if(route.type==='all'&&!route.query){route.query='';document.querySelector('#library-search').value='';renderLibraryResults();}}
+  } catch {notify('Не удалось загрузить материал. Попробуйте ещё раз.');}
 });
 document.querySelector('.close-button').addEventListener('click',()=>dialog.close());
 dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();});
@@ -193,20 +173,11 @@ document.addEventListener('input',event=>{
     document.querySelectorAll('[data-filter]').forEach(a=>{const type=a.dataset.filter;a.href='#library'+(type==='all'?'':'/'+type)+(route.query?'?q='+encodeURIComponent(route.query):'');});
     renderLibraryResults();
   }
-  if(event.target.closest('#card-form')) {
-    workshop.title=document.querySelector('#card-title').value;workshop.label=document.querySelector('#card-label').value;workshop.date=document.querySelector('#card-date').value;workshop.theme=document.querySelector('[name="theme"]:checked').value;
-    document.querySelector('#export-card').disabled=true;
-    drawCard().catch(()=>notify('Не удалось обновить обложку.'));
-  }
+
 });
 document.addEventListener('submit',async event=>{
   if(event.target.matches('[data-search-form]')){event.preventDefault();const q=document.querySelector('#home-search').value.trim();location.hash='#library'+(q?'?q='+encodeURIComponent(q):'');}
-  if(event.target.id==='card-form') {
-    event.preventDefault();if(!await drawCard())return;
-    const canvas=document.querySelector('#card-canvas');
-    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-    if(blob){download(blob,'ВЭШ-обложка-мастер-класса.png');notify('Обложка PNG подготовлена');}else notify('Не удалось подготовить PNG. Попробуйте ещё раз.');
-  }
+
 });
 document.addEventListener('keydown',event=>{
   if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k') {

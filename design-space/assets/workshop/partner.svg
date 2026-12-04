@@ -1,0 +1,20 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="765" height="724.825" viewBox="0 0 765 724.825" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 110" filter="url(#filter0_f_0_5)">
+<path id="Vector" d="M315.564 14H446.062L382.792 361.996L315.564 14Z" fill="#A87A08" fill-opacity="0.1"/>
+<path id="Vector_2" d="M565.95 54.7644L665.54 135.666L382.789 361.996L565.95 54.7644Z" fill="#A87A08" fill-opacity="0.1"/>
+<path id="Vector_3" d="M729.571 241.131L751 364.609L382.789 361.996L729.571 241.131Z" fill="#A87A08" fill-opacity="0.1"/>
+<path id="Vector_4" d="M728.809 484.774L661.98 592.295L382.789 361.992L728.809 484.774Z" fill="#A87A08" fill-opacity="0.1"/>
+<path id="Vector_5" d="M564.062 670.235L440.611 710.825L382.789 361.992L564.062 670.235Z" fill="#A87A08" fill-opacity="0.1"/>
+<path id="Vector_6" d="M313.416 709.571L191.853 663.998L382.786 361.992L313.416 709.571Z" fill="#A87A08" fill-opacity="0.1"/>
+<path id="Vector_7" d="M95.6411 584.176L33.6067 474.043L382.786 361.992L95.6411 584.176Z" fill="#A87A08" fill-opacity="0.1"/>
+<path id="Vector_8" d="M14 353.46L40.8404 230.958L382.792 361.997L14 353.46Z" fill="#A87A08" fill-opacity="0.1"/>
+<path id="Vector_9" d="M107.127 126.781L210.166 49.9907L382.794 361.996L107.127 126.781Z" fill="#A87A08" fill-opacity="0.1"/>
+</g>
+<defs>
+<filter id="filter0_f_0_5" x="0" y="0" width="765" height="724.825" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="7" result="effect1_foregroundBlur_0_5"/>
+</filter>
+</defs>
+</svg>

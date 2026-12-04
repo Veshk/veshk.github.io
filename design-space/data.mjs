@@ -20,6 +20,9 @@ export const icons = [
   {id:'check',name:'Готово',tags:['галочка','проверка','согласование','успех'],body:'<circle cx="12" cy="12" r="9"/><path d="m7 12 3 3 7-7"/>'},
   {id:'briefcase',name:'Практика',tags:['работа','портфель','проект','бизнес'],body:'<rect x="3" y="7" width="18" height="14" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12c6 3 12 3 18 0m-9 0v4"/>'},
   {id:'star',name:'Избранное',tags:['звезда','качество','важное','оценка'],body:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/>'},
+  {id:'vesh-arcs',name:'Дуги ВЭШ',tags:['мотив','фон','эксперт','дуги'],file:'assets/workshop/expert.svg',native:{width:614.198,height:614.198,x:715.9,y:55.9,rotation:0},sourceOpacity:.05},
+  {id:'vesh-ribbons',name:'Ленты ВЭШ',tags:['мотив','фон','опыт','ленты'],file:'assets/workshop/experience.svg',native:{width:691.608,height:451.605,x:1041.8025,y:325.196,rotation:-90},sourceOpacity:.1},
+  {id:'vesh-rays',name:'Лучи ВЭШ',tags:['мотив','фон','партнеры','лучи'],file:'assets/workshop/partner.svg',native:{width:765,height:724.825,x:699,y:-14,rotation:0},sourceOpacity:.1},
 ];
 export const logos = [
   {id:'full',name:'Горизонтальный с подписью',file:'assets/logo-full.png',format:'PNG',usage:'Для презентаций, документов и обложек.',tags:['логотип','лого','горизонтальный','подпись','документ']},

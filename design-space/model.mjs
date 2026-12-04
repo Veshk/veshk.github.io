@@ -6,6 +6,7 @@ export function matches(item, query) {
   return normalize(query).split(/\s+/).filter(Boolean).every(word=>haystack.includes(word));
 }
 export function iconSvg(icon,color='#226D8D',size=24) {
+  if(!icon.body)throw new TypeError('Для файловой иконки используйте resolveIconSvg');
   if (!validHex(color)) throw new TypeError('Некорректный цвет');
   if (!Number.isInteger(size)||size<1||size>4096) throw new TypeError('Некорректный размер');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color.toUpperCase()}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${icon.body}</svg>`;

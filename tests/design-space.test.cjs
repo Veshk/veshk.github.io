@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,'../design-space');
 test('copied icons carry explicit selected color and remain self-contained SVG',async()=>{
   const {icons,palette}=await import('../design-space/data.mjs');
   const {iconSvg}=await import('../design-space/model.mjs');
-  for(const icon of icons)for(const color of palette){
+  for(const icon of icons.filter(i=>i.body))for(const color of palette){
     const svg=iconSvg(icon,color.hex,512);
     assert.match(svg,/xmlns="http:\/\/www.w3.org\/2000\/svg"/);
     assert.ok(svg.includes(`stroke="${color.hex}"`));
