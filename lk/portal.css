@@ -5,3 +5,8 @@
 /* Keep long user-provided titles inside their grid and flex tracks. */
 .hero-layout > *, .section-title > *, .cards > *, .tile-bottom > *, .material .details { min-width: 0; }
 .hero-layout h1, .section-title h2, .page-heading h1, .tile-cover h2, .material .details, .request-row h3 { overflow-wrap: anywhere; }
+
+/* Skip repeated navigation while keeping the link visible on keyboard focus. */
+.portal-skip-link{position:fixed;top:12px;left:12px;z-index:2000;padding:12px 18px;max-width:calc(100vw - 24px);background:var(--navy);color:#fff;border-radius:4px;transform:translateY(calc(-100% - 24px));font-size:14px;line-height:1.5}
+.portal-skip-link:focus{transform:none;outline:3px solid var(--blue);outline-offset:3px}
+#portal-content{scroll-margin-top:calc(var(--student-preview-height,0px) + 12px)}

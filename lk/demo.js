@@ -1,5 +1,15 @@
 'use strict';
 (() => {
+  const mainContent = document.querySelector('main');
+  if (mainContent && !document.querySelector('.portal-skip-link')) {
+    mainContent.id ||= 'portal-content';
+    mainContent.tabIndex = -1;
+    const skip = document.createElement('a');
+    skip.className = 'portal-skip-link';
+    skip.href = '#' + mainContent.id;
+    skip.textContent = 'К основному содержимому';
+    document.body.prepend(skip);
+  }
   const key = 'vesh-portal-demo-public-v2';
   const initial = () => ({requests:[{id:1,name:'Илья Морозов',email:'waiting@vesh.test',group:'mba',status:'pending',message:'Учусь в ноябрьской группе. Договор оформлен.',mail:false},{id:2,name:'Наталья Соколова',email:'unknown@vesh.test',group:'',status:'pending',message:'Поступила на программу по управлению. Не помню номер группы.',mail:false},{id:3,name:'Олег Крылов',email:'other@vesh.test',group:'excel',status:'pending',message:'Корпоративная группа, онлайн.',mail:false}],reviewers:['admin','senior'],days:30,customGroups:{},programs:null,groupOverrides:{}});
   let state = initial();
