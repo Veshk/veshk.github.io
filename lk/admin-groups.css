@@ -67,3 +67,5 @@
 
 .student-pending-group{display:grid;gap:6px;margin-top:10px}.student-pending-group .group-status{justify-self:start}.student-pending-group .group-name{white-space:normal}
 #student-dialog > h3{font-weight:700;color:var(--navy)}
+
+@media (max-width:767px), (pointer:coarse){.group-grid .btn,.group-grid button,.group-grid .text-button{min-height:44px;min-width:44px;font-size:13px}.group-grid td{font-size:14px}.group-grid small,.group-grid th{font-size:12px}}
