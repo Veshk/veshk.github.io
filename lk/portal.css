@@ -10,6 +10,3 @@
 .portal-skip-link{position:fixed;top:12px;left:12px;z-index:2000;padding:12px 18px;max-width:calc(100vw - 24px);background:var(--navy);color:#fff;border-radius:4px;transform:translateY(calc(-100% - 24px));font-size:14px;line-height:1.5}
 .portal-skip-link:focus{transform:none;outline:3px solid var(--blue);outline-offset:3px}
 #portal-content{scroll-margin-top:calc(var(--student-preview-height,0px) + 12px)}
-
-/* Search keeps the original list available when JavaScript is unavailable. */
-.learning-search{margin:0 0 24px;max-width:640px}.learning-search label{display:block;font-weight:600;margin-bottom:8px}.learning-search-controls{display:flex;gap:12px}.learning-search input{min-width:0;flex:1;min-height:44px;padding:10px 12px;border:1px solid #718189;border-radius:4px;font:inherit;color:#18262b;background:#fff}.learning-search input:focus-visible{outline:2px solid #226d8d;outline-offset:3px}.learning-search [role=status]{margin-top:8px;color:#596e77;font-size:13px}.learning-home .course-tile[hidden]{display:none}
