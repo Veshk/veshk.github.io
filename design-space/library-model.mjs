@@ -1,4 +1,4 @@
-import {matches} from './model.mjs?v=20261207';
+import {matches} from './model.mjs?v=20261207-2';
 export const fontSample='Идеи обретают форму';
 export const fonts=[
  {id:'lato',name:'Lato',role:'Основной текст',className:'lato',body:'Основная гарнитура для текста. Regular и Bold.',download:'https://fonts.google.com/specimen/Lato'},
@@ -16,3 +16,9 @@ export function iconPacks(items){return [...new Set(items.map(packName))];}
 export function iconThemes(items,pack=''){return [...new Set(items.filter(i=>!pack||packName(i)===pack).flatMap(iconTopics))];}
 
 export function logoVariant(logo,{color='color',signature='signed'}={}){return logo.variants?.[color+'-'+signature]||logo.variants?.['color-signed'];}
+
+export function logoRasterSize(viewBox,scale=2){
+ const values=String(viewBox).trim().split(/[ ,]+/).map(Number),[,,w,h]=values;
+ if(values.length!==4||!values.every(Number.isFinite)||w<=0||h<=0||!Number.isFinite(scale)||scale<=0)throw new TypeError('Некорректные размеры логотипа');
+ const ratio=Math.min(scale,4096/w,4096/h);return {width:Math.max(1,Math.round(w*ratio)),height:Math.max(1,Math.round(h*ratio))};
+}

@@ -62,3 +62,12 @@ test('font specimens share text; unavailable licensed files are not linked',asyn
  assert.ok(fonts.slice(0,2).every(f=>f.download.startsWith('https://fonts.google.com/specimen/')));
  assert.equal(fonts[2].download,null);assert.equal(fonts[3].download,null);assert.equal(fonts[3].example,true);
 });
+
+test('PNG logo sizes retain viewBox proportions and cap large exports',async()=>{
+ const {logoRasterSize}=await import('../design-space/library-model.mjs');
+ assert.deepEqual(logoRasterSize('0 0 1090 456'),{width:2180,height:912});
+ assert.deepEqual(logoRasterSize('0 0 582.89 340'),{width:1166,height:680});
+ const size=logoRasterSize('-10 0 8000 4000');assert.deepEqual(size,{width:4096,height:2048});
+ for(const box of ['','0 0 0 4','0 0 -2 3','0 0 Infinity 5','0 0 10','0 0 2 3 4'])assert.throws(()=>logoRasterSize(box));
+ assert.throws(()=>logoRasterSize('0 0 4 3',0));
+});

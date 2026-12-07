@@ -1,4 +1,4 @@
-import {icons} from './data.mjs?v=20261207';
+import {icons} from './data.mjs?v=20261207-2';
 
 export const CARD={width:1197,height:657,avatar:190,radius:30};
 export const entities={

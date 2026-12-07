@@ -1,11 +1,11 @@
-import {icons} from './data.mjs?v=20261207';
-import {escapeHtml as esc,matches} from './model.mjs?v=20261207';
-import {resolveIconSvg} from './icon-assets.mjs?v=20261207';
-import {CARD,entities,entityTheme,validateCustomEntities,protectShortWords,portraitBox,badgeInk,initialProject,effectiveIcon,formatDate,textLayout,coverRect,projectErrors,announcementPhotoRect,alphaBounds,dateTimeLayout,cardFileName,zipFiles} from './workshop-model.mjs?v=20261207';
+import {icons} from './data.mjs?v=20261207-2';
+import {escapeHtml as esc,matches} from './model.mjs?v=20261207-2';
+import {resolveIconSvg} from './icon-assets.mjs?v=20261207-2';
+import {CARD,entities,entityTheme,validateCustomEntities,protectShortWords,portraitBox,badgeInk,initialProject,effectiveIcon,formatDate,textLayout,coverRect,projectErrors,announcementPhotoRect,alphaBounds,dateTimeLayout,cardFileName,zipFiles} from './workshop-model.mjs?v=20261207-2';
 
 let project=initialProject(),lifecycle,version=0,cutoutImage=null,portraitImage=null;
 let catalogLoaded=false;
-import {readEntityCatalog,writeEntityCatalog} from './entity-store.mjs?v=20261207';
+import {readEntityCatalog,writeEntityCatalog} from './entity-store.mjs?v=20261207-2';
 const formatNames={announcement:'Анонс МК',recording:'Запись МК'};
 function localCatalog(){try{return window.localStorage;}catch{return null;}}
 function loadCatalog(){if(!catalogLoaded){project.customEntities=readEntityCatalog(localCatalog());catalogLoaded=true;}}

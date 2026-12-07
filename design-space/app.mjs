@@ -1,9 +1,10 @@
-import {fonts,fontSample,groupedPalette,colorGroup,filterIcons,iconPacks,iconThemes,logoVariant} from './library-model.mjs?v=20261207';
-import {palette,icons,logos,articles} from './data.mjs?v=20261207';
-import {escapeHtml as esc,iconSvg,matches,routeFromHash} from './model.mjs?v=20261207';
-import {aboutPage,technicalPage} from './guide.mjs?v=20261207';
-import {resolveIconSvg} from './icon-assets.mjs?v=20261207';
-import {workshopPage,masterclassPage,mountWorkshop,unmountWorkshop} from './workshop.mjs?v=20261207';
+import {resolveLogoSource,logoPng} from './logo-assets.mjs?v=20261207-2';
+import {fonts,fontSample,groupedPalette,colorGroup,filterIcons,iconPacks,iconThemes,logoVariant} from './library-model.mjs?v=20261207-2';
+import {palette,icons,logos,articles} from './data.mjs?v=20261207-2';
+import {escapeHtml as esc,iconSvg,matches,routeFromHash} from './model.mjs?v=20261207-2';
+import {aboutPage,technicalPage} from './guide.mjs?v=20261207-2';
+import {resolveIconSvg} from './icon-assets.mjs?v=20261207-2';
+import {workshopPage,masterclassPage,mountWorkshop,unmountWorkshop} from './workshop.mjs?v=20261207-2';
 
 const main=document.querySelector('main'),dialog=document.querySelector('#dialog');
 let route=routeFromHash(location.hash),iconColor='#226D8D',toastTimer;
@@ -37,7 +38,7 @@ function download(blob,name) {
 }
 function showDialog(html) {document.querySelector('#dialog-content').innerHTML=html;dialog.showModal();}
 function colorTiles(items=palette) {
-  return `<div class="palette-grid">${items.map(c=>`<button class="color-tile" type="button" data-copy-color="${c.hex}" aria-label="Скопировать HEX ${c.hex}, ${c.name}"><span class="color-sample" style="--swatch:${c.hex}"><span class="copy-mark" aria-hidden="true">Копировать</span></span><span class="color-info"><strong>${c.name}</strong><span>${c.hex}</span>${c.usage?`<small>${esc(c.usage)}</small>`:''}</span></button>`).join('')}</div>`;
+  return `<div class="palette-grid">${items.map(c=>`<button class="color-tile" type="button" data-copy-color="${c.hex}" aria-label="Скопировать HEX ${c.hex}, ${c.name}"><span class="color-sample" style="--swatch:${c.hex}"><span class="copy-mark" aria-hidden="true">Копировать</span></span><span class="color-info"><strong>${c.name}</strong><span>${c.hex}</span><small class="color-usage" ${c.usage?'':'aria-hidden="true"'}>${c.usage?esc(c.usage):'&nbsp;'}</small></span></button>`).join('')}</div>`;
 }
 function colorPicker() {
   return `<div class="color-picker" role="group" aria-label="Цвет иконок"><span>Цвет иконок</span><div class="swatches">${palette.filter(c=>c.recolor!==false).map(c=>`<button type="button" class="swatch" style="--swatch:${c.hex}" data-select-color="${c.hex}" aria-label="Выбрать ${c.name}" aria-pressed="${iconColor===c.hex}"></button>`).join('')}</div><output class="selected-color">${iconColor}</output></div>`;
@@ -45,19 +46,29 @@ function colorPicker() {
 function iconTiles(items) {
   return `<div class="icon-grid">${items.map(icon=>`<article class="icon-tile"><button type="button" class="icon-copy" data-copy-icon="${icon.id}" aria-label="Скопировать SVG: ${icon.name}"><span class="icon-art" data-icon="${icon.id}" aria-hidden="true">${icon.body?iconSvg(icon,iconColor,56):'<span class="icon-loading">SVG</span>'}</span><span>${icon.name}</span><small>Скопировать SVG</small></button><button type="button" class="icon-save" data-save-icon="${icon.id}" aria-label="Скачать ${icon.name} в SVG или PNG">${downloadGlyph}</button></article>`).join('')}</div>`;
 }
-function logoTiles(items=logos) {
-  return '<div class="logo-grid">'+items.map(logo=>{
-    const choice=logoChoices.get(logo.id)||{color:'color',signature:'signed'},file=logoVariant(logo,choice);
-    const title=logo.name+' · '+(choice.color==='white'?'белый':'цветной')+' · '+(choice.signature==='signed'?'с подписью':'без подписи');
-    const options=(field,values,label)=>'<div class="logo-options" role="group" aria-label="'+label+' · '+logo.name+'">'+values.map(([value,name])=>'<button type="button" data-logo="'+logo.id+'" data-logo-field="'+field+'" data-logo-value="'+value+'" aria-pressed="'+(choice[field]===value)+'">'+name+'</button>').join('')+'</div>';
-    return '<article class="logo-tile"><div class="logo-controls"><h3>'+logo.name+'</h3>'+options('color',[['color','Цветное'],['white','Белое']],'Цвет')+options('signature',[['signed','С подписью'],['plain','Без подписи']],'Подпись')+'</div><a class="logo-stage '+(choice.color==='white'?'logo-stage-dark':'')+'" href="'+file+'" download="ВЭШ-'+logo.id+'-'+choice.color+'-'+choice.signature+'.svg" aria-label="Скачать '+title+' в SVG"><img src="'+file+'" alt="'+title+'" loading="lazy"></a><div class="logo-caption"><p>'+logo.usage+'</p><a class="text-action" href="'+file+'" download="ВЭШ-'+logo.id+'-'+choice.color+'-'+choice.signature+'.svg">Скачать SVG</a></div></article>';
-  }).join('')+'</div>';
+function logoChoice(id){return logoChoices.get(id)||{color:'color',signature:'signed'};}
+function logoDownloads(logo,choice){const file=logoVariant(logo,choice),name='ВЭШ-'+logo.id+'-'+choice.color+'-'+choice.signature;return '<div class="download-actions"><a class="download-action" href="'+file+'" download="'+name+'.svg">'+downloadGlyph+'Скачать SVG</a><button type="button" class="download-action" data-save-logo="'+logo.id+'">'+downloadGlyph+'Скачать PNG</button></div>';}
+function logoTile(logo){
+ const choice=logoChoice(logo.id),file=logoVariant(logo,choice),title=logo.name+' · '+(choice.color==='white'?'белый':'цветной')+' · '+(choice.signature==='signed'?'с подписью':'без подписи');
+ const options=(field,values,label)=>'<div class="logo-options" role="group" aria-label="'+label+' · '+logo.name+'">'+values.map(([value,name])=>'<button type="button" data-logo="'+logo.id+'" data-logo-field="'+field+'" data-logo-value="'+value+'" aria-pressed="'+(choice[field]===value)+'">'+name+'</button>').join('')+'</div>';
+ return '<article class="logo-tile" data-logo-card="'+logo.id+'"><div class="logo-controls"><div class="logo-heading"><h3>'+logo.name.replace(/ логотип$/,'')+'</h3><p>'+logo.usage+'</p></div><div class="logo-switches">'+options('color',[['color','Цветное'],['white','Белое']],'Цвет')+options('signature',[['signed','С подписью'],['plain','Без подписи']],'Подпись')+'</div></div><button type="button" class="logo-stage '+(choice.color==='white'?'logo-stage-dark':'')+'" data-copy-logo="'+logo.id+'" aria-label="Скопировать SVG: '+title+'"><img src="'+file+'" alt="" loading="lazy"><span class="copy-mark" aria-hidden="true">Скопировать SVG</span></button><div class="logo-caption">'+logoDownloads(logo,choice)+'</div></article>';
+}
+function logoTiles(items=logos){return '<div class="logo-grid">'+items.map(logoTile).join('')+'</div>';}
+async function copyLogo(id){
+ const logo=logos.find(l=>l.id===id);if(!logo)return;const choice=logoChoice(id),source=await resolveLogoSource(logo,choice);
+ if(await copy(source.text,{svg:true})){notify('SVG «'+logo.name+'» скопирован');return;}
+ showDialog('<h2 id="dialog-title">Скопировать логотип</h2><p>Браузер ограничил буфер. Выделите код SVG или скачайте файл.</p><label class="code-label" for="manual-svg">Код SVG</label><textarea class="manual-code" id="manual-svg" readonly>'+esc(source.text)+'</textarea>'+logoDownloads(logo,choice));
+}
+async function saveLogo(id,button){
+ const logo=logos.find(l=>l.id===id);if(!logo)return;const choice=logoChoice(id);button.disabled=true;
+ try{const result=await logoPng(logo,choice);download(result.blob,'ВЭШ-'+id+'-'+choice.color+'-'+choice.signature+'.png');notify('PNG подготовлен · '+result.width+' × '+result.height+' px');}
+ finally{button.disabled=false;}
 }
 function fontTiles(query='') {
   const items=fonts.filter(f=>matches({...f,description:f.body},query));
-  return items.length?'<div class="font-grid">'+items.map(f=>'<article class="font-tile"><div class="font-top"><h3>'+esc(f.name)+'</h3><span>'+esc(f.role)+'</span></div><p class="font-example '+f.className+'">'+fontSample+'</p><p>'+esc(f.body)+'</p><div class="font-actions">'+(f.download?'<a class="secondary" href="'+f.download+'" target="_blank" rel="noopener noreferrer">Скачать · Google Fonts</a>':'<button class="secondary" type="button" disabled>Скачать шрифт</button>')+'<button type="button" class="text-action" data-copy-text="'+esc(f.name)+'">Скопировать название</button></div>'+(!f.download?'<p class="font-availability">Файл пока не добавлен.'+(f.example?' Лицензионная гарнитура появится во внутренней версии.':'')+'</p>':'')+'</article>').join('')+'</div>':'';
+  return items.length?'<div class="font-grid">'+items.map(f=>'<article class="font-tile"><div class="font-top"><h3>'+esc(f.name)+'</h3><span>'+esc(f.role)+'</span></div><p class="font-example '+f.className+'">'+fontSample+'</p><p>'+esc(f.body)+'</p><div class="font-actions">'+(f.download?'<a class="download-action" href="'+f.download+'" target="_blank" rel="noopener noreferrer" title="Открыть Google Fonts">'+downloadGlyph+'Скачать шрифт</a>':'<button class="download-action" type="button" disabled>'+downloadGlyph+'Скачать шрифт</button>')+'<button type="button" class="text-action" data-copy-text="'+esc(f.name)+'">Скопировать название</button></div>'+(!f.download?'<p class="font-availability">Файл пока не добавлен.'+(f.example?' Лицензионная гарнитура появится во внутренней версии.':'')+'</p>':'')+'</article>').join('')+'</div>':'';
 }
-function paletteGroups(items){return groupedPalette(items).map(g=>'<section class="palette-group"><div class="palette-group-heading"><h3>'+esc(g.name)+'</h3><p>'+esc(g.description)+'</p><span>'+g.items.length+'</span></div>'+colorTiles(g.items)+'</section>').join('');}
+function paletteGroups(items){return '<div class="palette-groups">'+groupedPalette(items).map(g=>'<section class="palette-group"><div class="palette-group-heading"><h3>'+esc(g.name)+'</h3><p>'+esc(g.description)+'</p><span>'+g.items.length+'</span></div>'+colorTiles(g.items)+'</section>').join('')+'</div>';} 
 function iconFilters(){return '<div class="icon-catalog-filters"><label>Пак<select id="icon-pack" aria-label="Пак"><option value="">Все паки</option>'+iconPacks(libraryIcons).map(p=>'<option value="'+esc(p)+'" '+(iconPackFilter===p?'selected':'')+'>'+esc(p)+'</option>').join('')+'</select></label><label>Тематика<select id="icon-topic" aria-label="Тематика"><option value="">Все тематики</option>'+iconThemes(libraryIcons,iconPackFilter).map(t=>'<option value="'+esc(t)+'" '+(iconTopicFilter===t?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select></label><button type="button" class="text-action" data-reset-icon-filters>Сбросить фильтры</button></div>';}
 function homePage() {
   return `<section class="home-intro"><div><p class="eyebrow">ВИЗУАЛЬНЫЙ ЯЗЫК ВЭШ</p><h1>Дизайн-пространство<br>ВЭШ</h1><p class="lead">Находите, используйте и создавайте<br class="desktop-only"> фирменные материалы.</p></div><form class="hero-search" data-search-form><label for="home-search">С чего начнём?</label><div class="search-field">${searchGlyph}<input id="home-search" name="search" type="search" placeholder="Иконка, цвет, логотип…" autocomplete="off"><kbd>Ctrl K</kbd></div><p>Например: «обучение», «календарь» или «синий»</p></form></section>
@@ -68,11 +79,13 @@ function homePage() {
   </section>
   <section class="quick-tools" aria-labelledby="quick-tools-title"><div class="quick-tools-intro"><h2 id="quick-tools-title">Быстрые инструменты</h2><p>Самое нужное — прямо здесь.<br> Без перехода в библиотеку.</p></div>
   <section class="working-section"><div class="section-heading"><div><h3>Палитра под рукой</h3><p>Нажмите на цвет, чтобы скопировать его код.</p></div><a href="#library/colors" class="text-action">О применении цветов</a></div>${colorTiles()}</section>
-  <section class="working-section icons-section"><div class="section-heading"><div><h3>Иконка в нужном цвете</h3><p>Выберите цвет и нажмите на иконку — SVG скопируется.</p></div><a href="#library/icons" class="text-action">Все иконки</a></div>${colorPicker()}${iconTiles(libraryIcons.slice(0,6))}<p class="section-note">Фирменные иконки ВЭШ. Для Word и PowerPoint также доступно скачивание PNG.</p></section></section>
+  <section class="working-section home-logos"><div class="section-heading"><div><h3>Логотипы под рукой</h3><p>Выберите вариант и нажмите на знак — SVG скопируется.</p></div><a href="#library/logos" class="text-action">Все варианты</a></div>${logoTiles()}</section>
+  <section class="working-section home-icon-showcase"><div class="section-heading"><div><h3>Коллекции иконок</h3><p>Выберите коллекцию — внутри поиск, цвет и скачивание.</p></div><a href="#library/icons" class="text-action">Все иконки</a></div>${iconShowcase()}</section></section>
   <section class="bottom-callout"><span class="callout-mark" aria-hidden="true">ВЭШ</span><div><h2>Один визуальный язык.<br>Много возможностей.</h2><p>Короткие объяснения и примеры помогут использовать материалы уверенно.</p></div><a class="secondary" href="#knowledge">Изучить принципы</a></section>`;
 }
-function libraryPage() {
-  return `<section class="page-intro"><p class="eyebrow">НАЙТИ И ИСПОЛЬЗОВАТЬ</p><h1>Библиотека</h1><p class="lead">Визуальные материалы для повседневной работы.</p></section><div class="library-toolbar"><div class="filter-tabs" role="group" aria-label="Тип материала">${Object.entries(labels).map(([key,label])=>`<a href="#library${key==='all'?'':'/'+key}${route.query?'?q='+encodeURIComponent(route.query):''}" data-filter="${key}" ${route.type===key?'aria-current="page"':''}>${label}</a>`).join('')}</div><div class="search-field library-search">${searchGlyph}<input id="library-search" type="search" aria-label="Поиск по библиотеке" placeholder="Найти материал" value="${esc(route.query)}" autocomplete="off"></div></div><div id="library-results"></div>`;
+function iconShowcase(){return '<div class="icon-showcase-grid">'+iconPacks(libraryIcons).map(pack=>{const items=libraryIcons.filter(i=>i.pack===pack),sample=Array.from({length:Math.min(8,items.length)},(_,i)=>items[Math.round(i*(items.length-1)/Math.max(1,Math.min(8,items.length)-1))]);return '<a class="icon-collection" href="#library/icons" data-open-pack="'+esc(pack)+'"><div class="collection-heading"><h4>'+esc(pack)+'</h4><span>'+items.length+' иконок</span></div><span class="collection-preview" aria-hidden="true">'+sample.map(i=>'<span class="icon-art" data-icon="'+i.id+'">'+(i.body?iconSvg(i,iconColor,32):'')+'</span>').join('')+'</span><span class="collection-open">Открыть коллекцию <span aria-hidden="true">↗</span></span></a>';}).join('')+'</div>';}
+function libraryPage(){
+ return '<section class="page-intro"><p class="eyebrow">НАЙТИ И ИСПОЛЬЗОВАТЬ</p><h1>Библиотека</h1><p class="lead">Визуальные материалы для повседневной работы.</p></section><div class="library-layout"><aside class="library-sidebar"><nav class="library-menu" aria-label="Тип материала"><span class="library-menu-label">Материалы</span>'+Object.entries(labels).map(([key,label])=>'<a href="#library'+(key==='all'?'':'/'+key)+(route.query?'?q='+encodeURIComponent(route.query):'')+'" data-filter="'+key+'" '+(route.type===key?'aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav></aside><div class="library-content"><div class="library-content-tools"><div class="search-field library-search">'+searchGlyph+'<input id="library-search" type="search" aria-label="Поиск по библиотеке" placeholder="Найти материал" value="'+esc(route.query)+'" autocomplete="off"></div></div><div id="library-results"></div></div></div>';
 }
 function renderLibraryResults() {
   const target=document.querySelector('#library-results');if(!target)return;
@@ -87,7 +100,7 @@ function renderLibraryResults() {
   }
   if(selected==='all'||selected==='logos') {
     const items=logos.filter(logo=>matches(logo,q));
-    if(items.length)blocks.push(`<section class="library-section"><div class="section-heading"><div><h2>Логотипы</h2><p>Сохраняйте исходные цвета и пропорции.</p></div><span class="meta">Открытые брендовые материалы</span></div>${logoTiles(items)}</section>`);
+    if(items.length)blocks.push(`<section class="library-section"><div class="section-heading"><div><h2>Логотипы</h2><p>Выберите вариант и нажмите на знак, чтобы скопировать SVG.</p></div><span class="meta">Открытые брендовые материалы</span></div>${logoTiles(items)}</section>`);
   }
   if(selected==='all'||selected==='fonts') {
     const html=fontTiles(q);if(html)blocks.push(`<section class="library-section"><div class="section-heading"><div><h2>Шрифты</h2><p>Гарнитуры и их роль в композиции.</p></div><span class="meta">Описание гарнитур</span></div>${html}</section>`);
@@ -124,7 +137,7 @@ async function saveIcon(id,format) {
 }
 async function iconDialog(id,{copyFailed=false}={}) {
   const icon=icons.find(i=>i.id===id);if(!icon)return;
-  showDialog(`<p class="eyebrow">ИКОНКА · SVG / PNG</p><h2 id="dialog-title">${icon.name}</h2><div class="large-icon">${await resolveIconSvg(icon,iconColor,96)}</div><p>${copyFailed?'Браузер не разрешил копирование. Можно скачать SVG или скопировать код вручную.':'SVG — для редактирования. PNG с прозрачным фоном — для документов и презентаций.'}</p><div class="dialog-actions"><button class="primary" data-download-icon="${id}" data-format="svg">Скачать SVG</button><button class="secondary" data-download-icon="${id}" data-format="png">Скачать PNG</button></div>${copyFailed?`<label class="code-label" for="manual-svg">Код SVG</label><textarea class="manual-code" id="manual-svg" readonly>${esc(await resolveIconSvg(icon,iconColor,64))}</textarea>`:''}`);
+  showDialog(`<p class="eyebrow">ИКОНКА · SVG / PNG</p><h2 id="dialog-title">${icon.name}</h2><div class="large-icon">${await resolveIconSvg(icon,iconColor,96)}</div><p>${copyFailed?'Браузер не разрешил копирование. Можно скачать SVG или скопировать код вручную.':'SVG — для редактирования. PNG с прозрачным фоном — для документов и презентаций.'}</p><div class="dialog-actions"><button class="download-action" data-download-icon="${id}" data-format="svg">Скачать SVG</button><button class="download-action" data-download-icon="${id}" data-format="png">Скачать PNG</button></div>${copyFailed?`<label class="code-label" for="manual-svg">Код SVG</label><textarea class="manual-code" id="manual-svg" readonly>${esc(await resolveIconSvg(icon,iconColor,64))}</textarea>`:''}`);
 }
 async function hydrateIconTiles() {
   const color=iconColor;
@@ -165,10 +178,14 @@ document.addEventListener('click',async event=>{
     const id=target.dataset.logo,field=target.dataset.logoField,value=target.dataset.logoValue;
     const logo=logos.find(l=>l.id===id);
     if(logo&&((field==='color'&&['color','white'].includes(value))||(field==='signature'&&['signed','plain'].includes(value)))){
-      logoChoices.set(id,{...(logoChoices.get(id)||{color:'color',signature:'signed'}),[field]:value});renderLibraryResults();
+      logoChoices.set(id,{...logoChoice(id),[field]:value});
+      document.querySelectorAll('[data-logo-card="'+id+'"]').forEach(card=>card.outerHTML=logoTile(logo));
       document.querySelector('[data-logo="'+id+'"][data-logo-field="'+field+'"][data-logo-value="'+value+'"]').focus({preventScroll:true});
     }
   }
+  if(target.dataset.openPack){iconPackFilter=target.dataset.openPack;iconTopicFilter='';}
+  if(target.dataset.copyLogo)await copyLogo(target.dataset.copyLogo);
+  if(target.dataset.saveLogo)await saveLogo(target.dataset.saveLogo,target);
   if(target.hasAttribute('data-reset-icon-filters')){iconPackFilter='';iconTopicFilter='';renderLibraryResults();}
   if(target.dataset.selectColor)selectColor(target.dataset.selectColor);
   if(target.dataset.copyIcon) {
