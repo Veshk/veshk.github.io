@@ -1,11 +1,15 @@
-import {palette,icons,logos,articles} from './data.mjs?v=20261204-4';
-import {escapeHtml as esc,iconSvg,matches,routeFromHash} from './model.mjs?v=20261204-4';
-import {aboutPage,technicalPage} from './guide.mjs?v=20261204-4';
-import {resolveIconSvg} from './icon-assets.mjs?v=20261204-4';
-import {workshopPage,masterclassPage,mountWorkshop,unmountWorkshop} from './workshop.mjs?v=20261204-4';
+import {fonts,fontSample,groupedPalette,colorGroup,filterIcons,iconPacks,iconThemes,logoVariant} from './library-model.mjs?v=20261207';
+import {palette,icons,logos,articles} from './data.mjs?v=20261207';
+import {escapeHtml as esc,iconSvg,matches,routeFromHash} from './model.mjs?v=20261207';
+import {aboutPage,technicalPage} from './guide.mjs?v=20261207';
+import {resolveIconSvg} from './icon-assets.mjs?v=20261207';
+import {workshopPage,masterclassPage,mountWorkshop,unmountWorkshop} from './workshop.mjs?v=20261207';
 
 const main=document.querySelector('main'),dialog=document.querySelector('#dialog');
 let route=routeFromHash(location.hash),iconColor='#226D8D',toastTimer;
+let iconPackFilter='',iconTopicFilter='';
+const libraryIcons=icons.filter(i=>!i.workshopOnly);
+const logoChoices=new Map();
 const labels={all:'Все материалы',icons:'Иконки',colors:'Цвета',logos:'Логотипы',fonts:'Шрифты'};
 const searchGlyph='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>';
 const downloadGlyph='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>';
@@ -33,21 +37,28 @@ function download(blob,name) {
 }
 function showDialog(html) {document.querySelector('#dialog-content').innerHTML=html;dialog.showModal();}
 function colorTiles(items=palette) {
-  return `<div class="palette-grid">${items.map(c=>`<button class="color-tile" type="button" data-copy-color="${c.hex}" aria-label="Скопировать HEX ${c.hex}, ${c.name}"><span class="color-sample" style="--swatch:${c.hex}"><span class="copy-mark" aria-hidden="true">Копировать</span></span><span class="color-info"><strong>${c.name}</strong><span>${c.hex}</span></span></button>`).join('')}</div>`;
+  return `<div class="palette-grid">${items.map(c=>`<button class="color-tile" type="button" data-copy-color="${c.hex}" aria-label="Скопировать HEX ${c.hex}, ${c.name}"><span class="color-sample" style="--swatch:${c.hex}"><span class="copy-mark" aria-hidden="true">Копировать</span></span><span class="color-info"><strong>${c.name}</strong><span>${c.hex}</span>${c.usage?`<small>${esc(c.usage)}</small>`:''}</span></button>`).join('')}</div>`;
 }
 function colorPicker() {
-  return `<div class="color-picker" role="group" aria-label="Цвет иконок"><span>Цвет иконок</span><div class="swatches">${palette.filter(c=>c.id!=='paper').map(c=>`<button type="button" class="swatch" style="--swatch:${c.hex}" data-select-color="${c.hex}" aria-label="Выбрать ${c.name}" aria-pressed="${iconColor===c.hex}"></button>`).join('')}</div><output class="selected-color">${iconColor}</output></div>`;
+  return `<div class="color-picker" role="group" aria-label="Цвет иконок"><span>Цвет иконок</span><div class="swatches">${palette.filter(c=>c.recolor!==false).map(c=>`<button type="button" class="swatch" style="--swatch:${c.hex}" data-select-color="${c.hex}" aria-label="Выбрать ${c.name}" aria-pressed="${iconColor===c.hex}"></button>`).join('')}</div><output class="selected-color">${iconColor}</output></div>`;
 }
 function iconTiles(items) {
   return `<div class="icon-grid">${items.map(icon=>`<article class="icon-tile"><button type="button" class="icon-copy" data-copy-icon="${icon.id}" aria-label="Скопировать SVG: ${icon.name}"><span class="icon-art" data-icon="${icon.id}" aria-hidden="true">${icon.body?iconSvg(icon,iconColor,56):'<span class="icon-loading">SVG</span>'}</span><span>${icon.name}</span><small>Скопировать SVG</small></button><button type="button" class="icon-save" data-save-icon="${icon.id}" aria-label="Скачать ${icon.name} в SVG или PNG">${downloadGlyph}</button></article>`).join('')}</div>`;
 }
 function logoTiles(items=logos) {
-  return `<div class="logo-grid">${items.map(logo=>`<article class="logo-tile"><a class="logo-stage" href="${logo.file}" download="ВЭШ-${logo.id}.png" aria-label="Скачать ${logo.name} в PNG"><img src="${logo.file}" alt="${logo.name}" loading="lazy"></a><div class="logo-caption"><div><h3>${logo.name}</h3><p>${logo.usage}</p></div><a class="text-action" href="${logo.file}" download="ВЭШ-${logo.id}.png">Скачать PNG</a></div></article>`).join('')}</div>`;
+  return '<div class="logo-grid">'+items.map(logo=>{
+    const choice=logoChoices.get(logo.id)||{color:'color',signature:'signed'},file=logoVariant(logo,choice);
+    const title=logo.name+' · '+(choice.color==='white'?'белый':'цветной')+' · '+(choice.signature==='signed'?'с подписью':'без подписи');
+    const options=(field,values,label)=>'<div class="logo-options" role="group" aria-label="'+label+' · '+logo.name+'">'+values.map(([value,name])=>'<button type="button" data-logo="'+logo.id+'" data-logo-field="'+field+'" data-logo-value="'+value+'" aria-pressed="'+(choice[field]===value)+'">'+name+'</button>').join('')+'</div>';
+    return '<article class="logo-tile"><div class="logo-controls"><h3>'+logo.name+'</h3>'+options('color',[['color','Цветное'],['white','Белое']],'Цвет')+options('signature',[['signed','С подписью'],['plain','Без подписи']],'Подпись')+'</div><a class="logo-stage '+(choice.color==='white'?'logo-stage-dark':'')+'" href="'+file+'" download="ВЭШ-'+logo.id+'-'+choice.color+'-'+choice.signature+'.svg" aria-label="Скачать '+title+' в SVG"><img src="'+file+'" alt="'+title+'" loading="lazy"></a><div class="logo-caption"><p>'+logo.usage+'</p><a class="text-action" href="'+file+'" download="ВЭШ-'+logo.id+'-'+choice.color+'-'+choice.signature+'.svg">Скачать SVG</a></div></article>';
+  }).join('')+'</div>';
 }
 function fontTiles(query='') {
-  const fonts=[{name:'Qanelas',role:'Выразительные заголовки',className:'qanelas',example:'Идеи обретают форму',body:'Bold, ExtraBold и Heavy. Для заголовков и коротких смысловых акцентов.'},{name:'Lato',role:'Основной текст',className:'lato',example:'Хороший дизайн помогает понять главное.',body:'Regular для основного текста, Bold для выделений. Для документов, презентаций и интерфейсов.'}].filter(f=>matches(f,query));
-  return fonts.length?`<div class="font-grid">${fonts.map(f=>`<article class="font-tile"><div class="font-top"><h3>${f.name}</h3><span>${f.role}</span></div><p class="font-example ${f.className}">${f.example}</p><p>${f.body}</p><button type="button" class="text-action" data-copy-text="${f.name}">Скопировать название</button></article>`).join('')}</div><p class="section-note">Файлы для установки пока не добавлены. Если гарнитура уже установлена, выберите её по названию в своём редакторе.</p>`:'';
+  const items=fonts.filter(f=>matches({...f,description:f.body},query));
+  return items.length?'<div class="font-grid">'+items.map(f=>'<article class="font-tile"><div class="font-top"><h3>'+esc(f.name)+'</h3><span>'+esc(f.role)+'</span></div><p class="font-example '+f.className+'">'+fontSample+'</p><p>'+esc(f.body)+'</p><div class="font-actions">'+(f.download?'<a class="secondary" href="'+f.download+'" target="_blank" rel="noopener noreferrer">Скачать · Google Fonts</a>':'<button class="secondary" type="button" disabled>Скачать шрифт</button>')+'<button type="button" class="text-action" data-copy-text="'+esc(f.name)+'">Скопировать название</button></div>'+(!f.download?'<p class="font-availability">Файл пока не добавлен.'+(f.example?' Лицензионная гарнитура появится во внутренней версии.':'')+'</p>':'')+'</article>').join('')+'</div>':'';
 }
+function paletteGroups(items){return groupedPalette(items).map(g=>'<section class="palette-group"><div class="palette-group-heading"><h3>'+esc(g.name)+'</h3><p>'+esc(g.description)+'</p><span>'+g.items.length+'</span></div>'+colorTiles(g.items)+'</section>').join('');}
+function iconFilters(){return '<div class="icon-catalog-filters"><label>Пак<select id="icon-pack" aria-label="Пак"><option value="">Все паки</option>'+iconPacks(libraryIcons).map(p=>'<option value="'+esc(p)+'" '+(iconPackFilter===p?'selected':'')+'>'+esc(p)+'</option>').join('')+'</select></label><label>Тематика<select id="icon-topic" aria-label="Тематика"><option value="">Все тематики</option>'+iconThemes(libraryIcons,iconPackFilter).map(t=>'<option value="'+esc(t)+'" '+(iconTopicFilter===t?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select></label><button type="button" class="text-action" data-reset-icon-filters>Сбросить фильтры</button></div>';}
 function homePage() {
   return `<section class="home-intro"><div><p class="eyebrow">ВИЗУАЛЬНЫЙ ЯЗЫК ВЭШ</p><h1>Дизайн-пространство<br>ВЭШ</h1><p class="lead">Находите, используйте и создавайте<br class="desktop-only"> фирменные материалы.</p></div><form class="hero-search" data-search-form><label for="home-search">С чего начнём?</label><div class="search-field">${searchGlyph}<input id="home-search" name="search" type="search" placeholder="Иконка, цвет, логотип…" autocomplete="off"><kbd>Ctrl K</kbd></div><p>Например: «обучение», «календарь» или «синий»</p></form></section>
   <section class="spaces-grid" aria-label="Пространства платформы">
@@ -57,7 +68,7 @@ function homePage() {
   </section>
   <section class="quick-tools" aria-labelledby="quick-tools-title"><div class="quick-tools-intro"><h2 id="quick-tools-title">Быстрые инструменты</h2><p>Самое нужное — прямо здесь.<br> Без перехода в библиотеку.</p></div>
   <section class="working-section"><div class="section-heading"><div><h3>Палитра под рукой</h3><p>Нажмите на цвет, чтобы скопировать его код.</p></div><a href="#library/colors" class="text-action">О применении цветов</a></div>${colorTiles()}</section>
-  <section class="working-section icons-section"><div class="section-heading"><div><h3>Иконка в нужном цвете</h3><p>Выберите цвет и нажмите на иконку — SVG скопируется.</p></div><a href="#library/icons" class="text-action">Все иконки</a></div>${colorPicker()}${iconTiles(icons.slice(0,6))}<p class="section-note">Демонстрационная подборка. Для Word и PowerPoint также доступно скачивание PNG.</p></section></section>
+  <section class="working-section icons-section"><div class="section-heading"><div><h3>Иконка в нужном цвете</h3><p>Выберите цвет и нажмите на иконку — SVG скопируется.</p></div><a href="#library/icons" class="text-action">Все иконки</a></div>${colorPicker()}${iconTiles(libraryIcons.slice(0,6))}<p class="section-note">Фирменные иконки ВЭШ. Для Word и PowerPoint также доступно скачивание PNG.</p></section></section>
   <section class="bottom-callout"><span class="callout-mark" aria-hidden="true">ВЭШ</span><div><h2>Один визуальный язык.<br>Много возможностей.</h2><p>Короткие объяснения и примеры помогут использовать материалы уверенно.</p></div><a class="secondary" href="#knowledge">Изучить принципы</a></section>`;
 }
 function libraryPage() {
@@ -68,11 +79,11 @@ function renderLibraryResults() {
   const q=route.query,selected=route.type,blocks=[];
   if(selected==='all'||selected==='colors') {
     const items=palette.filter(p=>matches(p,q));
-    if(items.length) blocks.push(`<section class="library-section"><div class="section-heading"><div><h2>Цвета</h2><p>Нажатие на образец копирует HEX.</p></div><span class="meta">${items.length} цветов</span></div>${colorTiles(items)}${selected==='colors'?`<div class="color-guides">${items.map(c=>`<article><span class="small-dot" style="--swatch:${c.hex}"></span><div><h3>${c.name}</h3><p>${c.usage}</p></div></article>`).join('')}</div><p class="section-note">Палитра драфта собрана по открытым исходникам фирменного стиля. Цвета логотипа сохраняются в оригинале.</p>`:''}</section>`);
+    if(items.length) blocks.push(`<section class="library-section"><div class="section-heading"><div><h2>Цвета</h2><p>Нажатие на образец копирует HEX.</p></div><span class="meta">${items.length} цветов</span></div>${paletteGroups(items)}<p class="section-note">Показаны опубликованные цвета. Для копирования нажмите на образец; применение указано в карточке, если оно заполнено.</p></section>`);
   }
   if(selected==='all'||selected==='icons') {
-    const items=icons.filter(icon=>matches(icon,q));
-    if(items.length) blocks.push(`<section class="library-section"><div class="section-heading"><div><h2>Иконки</h2><p>Выберите цвет. Нажмите на иконку, чтобы скопировать SVG.</p></div><span class="meta">${items.length} в подборке</span></div>${colorPicker()}${iconTiles(items)}<p class="section-note">SVG подходит для редактирования в совместимых приложениях. Для документа или презентации можно скачать PNG через значок загрузки.</p></section>`);
+    const items=filterIcons(libraryIcons,{query:q,pack:iconPackFilter,topic:iconTopicFilter});
+    if(items.length||selected==='icons') blocks.push(`<section class="library-section"><div class="section-heading"><div><h2>Иконки</h2><p>Выберите цвет. Нажмите на иконку, чтобы скопировать SVG.</p></div><span class="meta">${items.length} в подборке</span></div>${iconFilters()}<p class="section-note catalog-note">Фирменные ВЭШ — оригинальная коллекция. «Бизнес · пример» показывает, как будут работать новые паки и тематики.</p>${colorPicker()}${items.length?iconTiles(items):'<p class="section-note">Нет иконок с такими параметрами. Измените поиск или сбросьте фильтры.</p>'}<p class="section-note">SVG подходит для редактирования в совместимых приложениях. Для документа или презентации можно скачать PNG через значок загрузки.</p></section>`);
   }
   if(selected==='all'||selected==='logos') {
     const items=logos.filter(logo=>matches(logo,q));
@@ -89,8 +100,8 @@ function knowledgePage() {
 }
 function article(id) {
   const content={
-    color:`<p>Цвет помогает заметить главное. Начните со светлого фона и тёмного текста, а затем добавьте один смысловой акцент.</p><div class="visual-example color-example"><span>МАСТЕР-КЛАСС</span><h3>Главное должно<br>быть заметно.</h3><i></i></div><h3>Как применить</h3><p>Используйте тёмную основу для заголовка, синий — для связей и графики, бордовый — для небольшого акцента. Светлые оттенки оставляйте подложкам, а не мелкому тексту.</p><a class="secondary" href="#library/colors" data-close>Открыть палитру</a>`,
-    logo:`<p>Знак уже содержит собственные пропорции и цвета. Используйте оригинальный файл и оставляйте вокруг него свободное пространство.</p><div class="visual-example logo-example"><img src="assets/logo.svg" alt="Оригинальный логотип ВЭШ со свободным полем"></div><h3>Как применить</h3><p>Не растягивайте знак по одной оси и не перекрашивайте отдельные части. На тёмном фоне размещайте цветной оригинал на белой подложке.</p><a class="secondary" href="#library/logos" data-close>Выбрать логотип</a>`,
+    color:`<p>Цвет помогает заметить главное. Начните со светлого фона и тёмного текста, а затем добавьте один смысловой акцент.</p><div class="visual-example color-example"><span>МАСТЕР-КЛАСС</span><h3>Главное должно<br>быть заметно.</h3><i></i></div><h3>Как применить</h3><p>Используйте тёмную основу для заголовка, синий — для связей и графики, красный — для небольшого акцента. Светлые оттенки оставляйте подложкам, а не мелкому тексту.</p><a class="secondary" href="#library/colors" data-close>Открыть палитру</a>`,
+    logo:`<p>Знак уже содержит собственные пропорции и цвета. Используйте оригинальный файл и оставляйте вокруг него свободное пространство.</p><div class="visual-example logo-example"><img src="assets/logo.svg" alt="Оригинальный логотип ВЭШ со свободным полем"></div><h3>Как применить</h3><p>Не растягивайте знак по одной оси и не перекрашивайте отдельные части. Для тёмного фона выберите белую версию логотипа.</p><a class="secondary" href="#library/logos" data-close>Выбрать логотип</a>`,
     type:`<p>Читатель сначала замечает заголовок, затем пояснение и детали. Разница в размере и свободное пространство помогают ориентироваться.</p><div class="visual-example type-example"><small>ЗАГОЛОВОК И ТЕКСТ</small><h3>Место для<br>главной мысли.</h3><p>Короткое пояснение раскрывает смысл.<br>Воздух между блоками даёт паузу.</p></div><h3>Как применить</h3><p>Qanelas — для выразительного заголовка, Lato — для спокойного основного текста. Ограничьте число размеров и выделений внутри одной композиции.</p><a class="secondary" href="#library/fonts" data-close>Посмотреть гарнитуры</a>`,
   };
   const a=articles.find(x=>x.id===id);if(!a)return;
@@ -113,7 +124,7 @@ async function saveIcon(id,format) {
 }
 async function iconDialog(id,{copyFailed=false}={}) {
   const icon=icons.find(i=>i.id===id);if(!icon)return;
-  showDialog(`<p class="eyebrow">ДЕМОНСТРАЦИОННАЯ ИКОНКА</p><h2 id="dialog-title">${icon.name}</h2><div class="large-icon">${await resolveIconSvg(icon,iconColor,96)}</div><p>${copyFailed?'Браузер не разрешил копирование. Можно скачать SVG или скопировать код вручную.':'SVG — для редактирования. PNG с прозрачным фоном — для документов и презентаций.'}</p><div class="dialog-actions"><button class="primary" data-download-icon="${id}" data-format="svg">Скачать SVG</button><button class="secondary" data-download-icon="${id}" data-format="png">Скачать PNG</button></div>${copyFailed?`<label class="code-label" for="manual-svg">Код SVG</label><textarea class="manual-code" id="manual-svg" readonly>${esc(await resolveIconSvg(icon,iconColor,64))}</textarea>`:''}`);
+  showDialog(`<p class="eyebrow">ИКОНКА · SVG / PNG</p><h2 id="dialog-title">${icon.name}</h2><div class="large-icon">${await resolveIconSvg(icon,iconColor,96)}</div><p>${copyFailed?'Браузер не разрешил копирование. Можно скачать SVG или скопировать код вручную.':'SVG — для редактирования. PNG с прозрачным фоном — для документов и презентаций.'}</p><div class="dialog-actions"><button class="primary" data-download-icon="${id}" data-format="svg">Скачать SVG</button><button class="secondary" data-download-icon="${id}" data-format="png">Скачать PNG</button></div>${copyFailed?`<label class="code-label" for="manual-svg">Код SVG</label><textarea class="manual-code" id="manual-svg" readonly>${esc(await resolveIconSvg(icon,iconColor,64))}</textarea>`:''}`);
 }
 async function hydrateIconTiles() {
   const color=iconColor;
@@ -150,6 +161,15 @@ document.addEventListener('click',async event=>{
     if(await copy(target.dataset.copyColor))notify(`Скопировано ${target.dataset.copyColor}`);
     else showDialog(`<h2 id="dialog-title">Код цвета</h2><p>Выделите и скопируйте код:</p><input class="manual-code" readonly value="${target.dataset.copyColor}" aria-label="HEX-код">`);
   }
+  if(target.dataset.logo){
+    const id=target.dataset.logo,field=target.dataset.logoField,value=target.dataset.logoValue;
+    const logo=logos.find(l=>l.id===id);
+    if(logo&&((field==='color'&&['color','white'].includes(value))||(field==='signature'&&['signed','plain'].includes(value)))){
+      logoChoices.set(id,{...(logoChoices.get(id)||{color:'color',signature:'signed'}),[field]:value});renderLibraryResults();
+      document.querySelector('[data-logo="'+id+'"][data-logo-field="'+field+'"][data-logo-value="'+value+'"]').focus({preventScroll:true});
+    }
+  }
+  if(target.hasAttribute('data-reset-icon-filters')){iconPackFilter='';iconTopicFilter='';renderLibraryResults();}
   if(target.dataset.selectColor)selectColor(target.dataset.selectColor);
   if(target.dataset.copyIcon) {
     const icon=icons.find(i=>i.id===target.dataset.copyIcon);
@@ -165,6 +185,7 @@ document.addEventListener('click',async event=>{
 });
 document.querySelector('.close-button').addEventListener('click',()=>dialog.close());
 dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();});
+document.addEventListener('change',event=>{if(event.target.id==='icon-pack'){iconPackFilter=event.target.value;iconTopicFilter='';renderLibraryResults();}if(event.target.id==='icon-topic'){iconTopicFilter=event.target.value;renderLibraryResults();}});
 document.addEventListener('input',event=>{
   if(event.target.id==='library-search') {
     route.query=event.target.value;

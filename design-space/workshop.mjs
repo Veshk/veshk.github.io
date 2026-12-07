@@ -1,11 +1,11 @@
-import {icons} from './data.mjs?v=20261204-4';
-import {escapeHtml as esc,matches} from './model.mjs?v=20261204-4';
-import {resolveIconSvg} from './icon-assets.mjs?v=20261204-4';
-import {CARD,entities,entityTheme,validateCustomEntities,protectShortWords,portraitBox,badgeInk,initialProject,effectiveIcon,formatDate,textLayout,coverRect,projectErrors,announcementPhotoRect,alphaBounds,dateTimeLayout,cardFileName,zipFiles} from './workshop-model.mjs?v=20261204-4';
+import {icons} from './data.mjs?v=20261207';
+import {escapeHtml as esc,matches} from './model.mjs?v=20261207';
+import {resolveIconSvg} from './icon-assets.mjs?v=20261207';
+import {CARD,entities,entityTheme,validateCustomEntities,protectShortWords,portraitBox,badgeInk,initialProject,effectiveIcon,formatDate,textLayout,coverRect,projectErrors,announcementPhotoRect,alphaBounds,dateTimeLayout,cardFileName,zipFiles} from './workshop-model.mjs?v=20261207';
 
 let project=initialProject(),lifecycle,version=0,cutoutImage=null,portraitImage=null;
 let catalogLoaded=false;
-import {readEntityCatalog,writeEntityCatalog} from './entity-store.mjs?v=20261204-4';
+import {readEntityCatalog,writeEntityCatalog} from './entity-store.mjs?v=20261207';
 const formatNames={announcement:'Анонс МК',recording:'Запись МК'};
 function localCatalog(){try{return window.localStorage;}catch{return null;}}
 function loadCatalog(){if(!catalogLoaded){project.customEntities=readEntityCatalog(localCatalog());catalogLoaded=true;}}
@@ -105,7 +105,7 @@ export async function drawOutput(canvas,p,format,{cutout=cutoutImage,portrait=po
   const errors=projectErrors(p,format,{photo:recorded?Boolean(portrait||cutout):Boolean(cutout),layout:Boolean(plan)});
   if(!badgeFont)errors.push('Сократите название сущности.');
   if(plan){plan.lines.forEach((text,i)=>line(ctx,text,plan.x,plan.y+i*plan.lineHeight,plan.font,plan.lineHeight,theme.ink));plan.subtitle.forEach((text,i)=>line(ctx,text,plan.x,plan.subtitleY+i*plan.subtitleLineHeight,plan.subtitleFont,plan.subtitleLineHeight,'#000000'));}
-  else line(ctx,'Название не помещается',45,240,'400 40px Lato',55,'#8D1638');
+  else line(ctx,'Название не помещается',45,240,'400 40px Lato',55,'#B3282A');
   const topic='#'+p.topic.replace(/^#+/,'').trim(),topicFont=singleFont(ctx,topic,recorded?44.627:40,recorded?1120:660);
   if(topicFont)line(ctx,topic,recorded?40:45,recorded?127:557,topicFont,recorded?70.846:63.5,recorded?'#38383866':'#76767666');else errors.push('Сократите тему.');
   const authorX=recorded?268:45,authorY=recorded?488:509,authorFont=singleFont(ctx,p.speaker,38,recorded?880:650);

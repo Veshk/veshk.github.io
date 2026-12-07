@@ -1,4 +1,4 @@
-import {iconSvg,validHex} from './model.mjs?v=20261204-4';
+import {iconSvg,validHex} from './model.mjs?v=20261207';
 
 const sources=new Map();
 async function source(icon) {
@@ -19,6 +19,7 @@ export async function resolveIconSvg(icon,color,size=64) {
   root.querySelectorAll('defs,filter').forEach(e=>e.remove());
   for(const node of [root,...root.querySelectorAll('*')]) {
     node.removeAttribute('filter');
+    if(icon.recolor===false)continue;
     for(const attr of ['fill-opacity','stroke-opacity','opacity'])if(node.hasAttribute(attr))node.setAttribute(attr,'1');
     for(const attr of ['fill','stroke'])if(node.hasAttribute(attr)&&node.getAttribute(attr)!=='none')node.setAttribute(attr,color.toUpperCase());
   }

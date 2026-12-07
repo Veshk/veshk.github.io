@@ -2,7 +2,7 @@ export function validHex(value) { return /^#[\da-f]{6}$/i.test(value); }
 export function escapeHtml(value='') { return String(value).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 export function normalize(value='') { return String(value).toLocaleLowerCase('ru').replace(/ё/g,'е').trim(); }
 export function matches(item, query) {
-  const haystack=normalize([item.name,item.hex,item.usage,item.description,...(item.tags||[])].filter(Boolean).join(' '));
+  const haystack=normalize([item.name,item.hex,item.usage,item.description,item.group,item.pack,...(item.topics||[]),...(item.tags||[])].filter(Boolean).join(' '));
   return normalize(query).split(/\s+/).filter(Boolean).every(word=>haystack.includes(word));
 }
 export function iconSvg(icon,color='#226D8D',size=24) {
