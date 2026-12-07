@@ -1,8 +1,10 @@
+import {catalogDate} from './catalog-meta.mjs?v=20261207-4';
+import {proposalForms,prepareProposal} from './material-proposals.mjs?v=20261207-4';
 import {resolveLogoSource,logoPng} from './logo-assets.mjs?v=20261207-2';
 import {fonts,fontSample,groupedPalette,colorGroup,filterIcons,iconPacks,iconThemes,logoVariant} from './library-model.mjs?v=20261207-2';
 import {palette,icons,logos,articles} from './data.mjs?v=20261207-2';
 import {escapeHtml as esc,iconSvg,matches,routeFromHash} from './model.mjs?v=20261207-2';
-import {aboutPage,technicalPage} from './guide.mjs?v=20261207-2';
+import {aboutPage,technicalPage} from './guide.mjs?v=20261207-4';
 import {resolveIconSvg} from './icon-assets.mjs?v=20261207-2';
 import {workshopPage,masterclassPage,mountWorkshop,unmountWorkshop} from './workshop.mjs?v=20261207-2';
 
@@ -37,6 +39,31 @@ function download(blob,name) {
   setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 function showDialog(html) {document.querySelector('#dialog-content').innerHTML=html;dialog.showModal();}
+function sectionTools(type,meta=''){
+ const date=catalogDate(type);
+ return '<div class="section-tools"><span class="catalog-updated">'+(meta?esc(meta)+' · ':'')+(date?'Обновление от <time datetime="'+date.iso+'">'+date.label+'</time>':'')+'</span><button type="button" class="propose-action" data-propose="'+type+'"><span aria-hidden="true">＋</span> Предложить материал</button></div>';
+}
+function proposalDialog(type){
+ if(!Object.hasOwn(proposalForms,type)){
+  showDialog('<h2 id="dialog-title">Предложить материал</h2><p>Выберите раздел для предложения.</p><div class="proposal-types">'+Object.entries(proposalForms).map(([id,f])=>'<button type="button" class="secondary" data-propose="'+id+'">'+f.label+'</button>').join('')+'</div>');return;
+ }
+ const schema=proposalForms[type];
+ const fields=schema.fields.map(f=>{
+  if(f.kind==='checkbox')return '<label class="proposal-checkbox"><input type="checkbox" name="'+f.key+'"><span>'+esc(f.label)+'</span></label>';
+  const id='proposal-'+f.key,label='<span>'+esc(f.label)+(!f.required?' <small>необязательно</small>':'')+'</span>',attrs='id="'+id+'" name="'+f.key+'" aria-label="'+esc(f.label)+'"'+(f.required?' required':'')+(f.max?' maxlength="'+f.max+'"':'');
+  const control=f.kind==='select'?'<select '+attrs+'><option value="">Выберите</option>'+f.options.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select>':f.kind==='textarea'?'<textarea '+attrs+' rows="3" placeholder="'+esc(f.placeholder||'')+'"></textarea>':'<input type="text" '+attrs+' placeholder="'+esc(f.placeholder||'')+'" autocomplete="off"'+(f.key==='hex'?' spellcheck="false"':'')+'>';
+  return '<label class="proposal-field '+(f.kind==='textarea'?'proposal-wide':'')+'" for="'+id+'">'+label+control+'</label>';
+ }).join('');
+ showDialog('<p class="eyebrow">'+schema.label+'</p><h2 id="dialog-title">Предложить материал</h2><p class="proposal-note">Пока доступно копирование предложения. Канал отправки определим позже.</p><form class="proposal-form" data-proposal-form="'+type+'" method="dialog" novalidate><div class="proposal-fields">'+fields+'</div><div class="proposal-errors" role="alert" hidden></div><div class="proposal-footer"><button type="submit" class="primary">Скопировать предложение</button><span>Данные остаются в этой вкладке.</span></div><div class="proposal-result" hidden><label class="code-label" for="proposal-summary">Текст предложения</label><textarea id="proposal-summary" class="proposal-summary" readonly rows="7"></textarea><p role="status" class="proposal-status"></p></div></form>');
+}
+async function copyProposal(form){
+ const result=prepareProposal(form.dataset.proposalForm,Object.fromEntries(new FormData(form))),error=form.querySelector('.proposal-errors');
+ if(!result.ok){error.textContent=result.errors.join(' ');error.hidden=false;form.querySelector('.proposal-result').hidden=true;return;}
+ error.hidden=true;form.querySelector('.proposal-result').hidden=false;
+ const summary=form.querySelector('.proposal-summary');summary.value=result.text;
+ const ok=await copy(result.text);form.querySelector('.proposal-status').textContent=ok?'Предложение скопировано. Оно никуда не отправлено.':'Выделите текст предложения и скопируйте вручную.';
+ if(!ok){summary.focus();summary.select();}
+}
 function colorTiles(items=palette) {
   return `<div class="palette-grid">${items.map(c=>`<button class="color-tile" type="button" data-copy-color="${c.hex}" aria-label="Скопировать HEX ${c.hex}, ${c.name}"><span class="color-sample" style="--swatch:${c.hex}"><span class="copy-mark" aria-hidden="true">Копировать</span></span><span class="color-info"><strong>${c.name}</strong><span>${c.hex}</span><small class="color-usage" ${c.usage?'':'aria-hidden="true"'}>${c.usage?esc(c.usage):'&nbsp;'}</small></span></button>`).join('')}</div>`;
 }
@@ -92,20 +119,20 @@ function renderLibraryResults() {
   const q=route.query,selected=route.type,blocks=[];
   if(selected==='all'||selected==='colors') {
     const items=palette.filter(p=>matches(p,q));
-    if(items.length) blocks.push(`<section class="library-section"><div class="section-heading"><div><h2>Цвета</h2><p>Нажатие на образец копирует HEX.</p></div><span class="meta">${items.length} цветов</span></div>${paletteGroups(items)}<p class="section-note">Показаны опубликованные цвета. Для копирования нажмите на образец; применение указано в карточке, если оно заполнено.</p></section>`);
+    if(items.length||selected==='colors') blocks.push(`<section class="library-section"><div class="section-heading"><div><h2>Цвета</h2><p>Нажатие на образец копирует HEX.</p></div>${sectionTools('colors',items.length+' цветов')}</div>${items.length?paletteGroups(items):'<p class="section-note">По этому запросу цвета не найдены. Измените поиск.</p>'}<p class="section-note">Показаны опубликованные цвета. Для копирования нажмите на образец; применение указано в карточке, если оно заполнено.</p></section>`);
   }
   if(selected==='all'||selected==='icons') {
     const items=filterIcons(libraryIcons,{query:q,pack:iconPackFilter,topic:iconTopicFilter});
-    if(items.length||selected==='icons') blocks.push(`<section class="library-section"><div class="section-heading"><div><h2>Иконки</h2><p>Выберите цвет. Нажмите на иконку, чтобы скопировать SVG.</p></div><span class="meta">${items.length} в подборке</span></div>${iconFilters()}<p class="section-note catalog-note">Фирменные ВЭШ — оригинальная коллекция. «Бизнес · пример» показывает, как будут работать новые паки и тематики.</p>${colorPicker()}${items.length?iconTiles(items):'<p class="section-note">Нет иконок с такими параметрами. Измените поиск или сбросьте фильтры.</p>'}<p class="section-note">SVG подходит для редактирования в совместимых приложениях. Для документа или презентации можно скачать PNG через значок загрузки.</p></section>`);
+    if(items.length||selected==='icons') blocks.push(`<section class="library-section"><div class="section-heading"><div><h2>Иконки</h2><p>Выберите цвет. Нажмите на иконку, чтобы скопировать SVG.</p></div>${sectionTools('icons',items.length+' в подборке')}</div>${iconFilters()}<p class="section-note catalog-note">Фирменные ВЭШ — оригинальная коллекция. «Бизнес · пример» показывает, как будут работать новые паки и тематики.</p>${colorPicker()}${items.length?iconTiles(items):'<p class="section-note">Нет иконок с такими параметрами. Измените поиск или сбросьте фильтры.</p>'}<p class="section-note">SVG подходит для редактирования в совместимых приложениях. Для документа или презентации можно скачать PNG через значок загрузки.</p></section>`);
   }
   if(selected==='all'||selected==='logos') {
     const items=logos.filter(logo=>matches(logo,q));
-    if(items.length)blocks.push(`<section class="library-section"><div class="section-heading"><div><h2>Логотипы</h2><p>Выберите вариант и нажмите на знак, чтобы скопировать SVG.</p></div><span class="meta">Открытые брендовые материалы</span></div>${logoTiles(items)}</section>`);
+    if(items.length||selected==='logos')blocks.push(`<section class="library-section"><div class="section-heading"><div><h2>Логотипы</h2><p>Выберите вариант и нажмите на знак, чтобы скопировать SVG.</p></div>${sectionTools('logos')}</div>${items.length?logoTiles(items):'<p class="section-note">По этому запросу логотипы не найдены. Измените поиск.</p>'}</section>`);
   }
   if(selected==='all'||selected==='fonts') {
-    const html=fontTiles(q);if(html)blocks.push(`<section class="library-section"><div class="section-heading"><div><h2>Шрифты</h2><p>Гарнитуры и их роль в композиции.</p></div><span class="meta">Описание гарнитур</span></div>${html}</section>`);
+    const html=fontTiles(q);if(html||selected==='fonts')blocks.push(`<section class="library-section"><div class="section-heading"><div><h2>Шрифты</h2><p>Гарнитуры и их роль в композиции.</p></div>${sectionTools('fonts')}</div>${html||'<p class="section-note">По этому запросу шрифты не найдены. Измените поиск.</p>'}</section>`);
   }
-  target.innerHTML=blocks.length?blocks.join(''):`<section class="empty-state"><span aria-hidden="true">${searchGlyph}</span><h2>Пока ничего не найдено</h2><p>Попробуйте другое слово или выберите все материалы.</p><button class="secondary" data-reset-search>Сбросить поиск</button></section>`;
+  target.innerHTML=blocks.length?blocks.join(''):`<section class="empty-state"><span aria-hidden="true">${searchGlyph}</span><h2>Пока ничего не найдено</h2><p>Попробуйте другое слово или выберите все материалы.</p><div class="empty-actions"><button class="secondary" data-reset-search>Сбросить поиск</button><button class="secondary" data-propose="${selected}">Предложить материал</button></div></section>`;
   hydrateIconTiles();
 }
 function knowledgePage() {
@@ -170,6 +197,7 @@ document.addEventListener('click',async event=>{
   if(target.classList.contains('skip')){event.preventDefault();main.focus();return;}
   if(target.matches('[data-close]'))dialog.close();
   try {
+  if(target.hasAttribute('data-propose')){if(dialog.open)dialog.close();proposalDialog(target.dataset.propose);}
   if(target.dataset.copyColor) {
     if(await copy(target.dataset.copyColor))notify(`Скопировано ${target.dataset.copyColor}`);
     else showDialog(`<h2 id="dialog-title">Код цвета</h2><p>Выделите и скопируйте код:</p><input class="manual-code" readonly value="${target.dataset.copyColor}" aria-label="HEX-код">`);
@@ -204,6 +232,7 @@ document.querySelector('.close-button').addEventListener('click',()=>dialog.clos
 dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();});
 document.addEventListener('change',event=>{if(event.target.id==='icon-pack'){iconPackFilter=event.target.value;iconTopicFilter='';renderLibraryResults();}if(event.target.id==='icon-topic'){iconTopicFilter=event.target.value;renderLibraryResults();}});
 document.addEventListener('input',event=>{
+  const proposal=event.target.closest('[data-proposal-form]');if(proposal){proposal.querySelector('.proposal-result').hidden=true;proposal.querySelector('.proposal-errors').hidden=true;}
   if(event.target.id==='library-search') {
     route.query=event.target.value;
     const base='#library'+(route.type==='all'?'':'/'+route.type);
@@ -214,6 +243,7 @@ document.addEventListener('input',event=>{
 
 });
 document.addEventListener('submit',async event=>{
+  if(event.target.matches('[data-proposal-form]')){event.preventDefault();await copyProposal(event.target);return;}
   if(event.target.matches('[data-search-form]')){event.preventDefault();const q=document.querySelector('#home-search').value.trim();location.hash='#library'+(q?'?q='+encodeURIComponent(q):'');}
 
 });
