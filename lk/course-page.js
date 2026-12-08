@@ -36,7 +36,8 @@ window.CoursePages = (() => {
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const url=value=>{try{const u=new URL(value);return ['http:','https:'].includes(u.protocol)?u.href:'';}catch{return '';}};
   const link=(value,label,cls='btn outline')=>url(value)?`<a class="${cls}" href="${esc(url(value))}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`:'';
-  const chatDescription='Присоединяйтесь к чатам, чтобы быть на связи с группой и получать объявления.';
+  const chatDescription='Присоединяйтесь к чату, чтобы быть на связи с группой и получать объявления.';
+  const resolveChatDescription=text=>text==null||String(text).trim()==='Присоединяйтесь к чатам, чтобы быть на связи с группой и получать объявления.'?chatDescription:text;
   const contactDetails=(text,name)=>{
     const normalized=value=>String(value||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('ru');
     const token=/[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+|\+?\d[\d ()\u00a0.\-\u2010-\u2015]{7,}\d/gi;
@@ -101,7 +102,7 @@ window.CoursePages = (() => {
 <text x="137" y="86" text-anchor="middle" transform="rotate(7 135 120)" class="certificate-word">ВЭШ</text>
 <path d="M26 48 l-8-6 M31 33 l-2-11 M242 180 l9 6" fill="none" stroke="#b2272a" stroke-width="1.8" stroke-linecap="round"/>
 </svg></div>`;
-    if(b.type==='contacts')return `<div class="contact-panel"><div class="contact-person">${AdminTools.avatar(g.staffProfile||{name:g.owner})}<div class="contact-details"><div class="eyebrow muted">Администратор группы</div><h3>${esc(g.owner)}</h3><div class="contact-info">${contactDetails(d.text||g.staffProfile?.text||'Поможет с расписанием и организационными вопросами.',g.owner)}</div><button type="button" class="btn advisor-question-button" data-administrator-open>Написать администратору</button><p class="advisor-question-status" data-administrator-status role="status"></p></div></div><div class="contact-chats"><h3>Чаты группы</h3>${(d.chat_text??chatDescription)?`<p class="chat-description">${esc(d.chat_text??chatDescription)}</p>`:''}<div class="chat-links">${(d.chats?.length?d.chats:g.chat_url?[{label:'Чат группы',url:g.chat_url}]:[]).map(c=>link(c.url,c.label)).join('')||'<p class="muted">Ссылки на чаты скоро появятся.</p>'}</div></div></div>`;
+    if(b.type==='contacts')return `<div class="contact-panel"><div class="contact-person">${AdminTools.avatar(g.staffProfile||{name:g.owner})}<div class="contact-details"><div class="eyebrow muted">Администратор группы</div><h3>${esc(g.owner)}</h3><div class="contact-info">${contactDetails(d.text||g.staffProfile?.text||'Поможет с расписанием и организационными вопросами.',g.owner)}</div><button type="button" class="btn advisor-question-button" data-administrator-open>Написать администратору</button><p class="advisor-question-status" data-administrator-status role="status"></p></div></div><div class="contact-chats"><h3>Чат группы</h3>${(resolveChatDescription(d.chat_text))?`<p class="chat-description">${esc(resolveChatDescription(d.chat_text))}</p>`:''}<div class="chat-links">${(d.chats?.length?d.chats:g.chat_url?[{label:'Чат группы',url:g.chat_url}]:[]).map(c=>link(c.url,c.label)).join('')||'<p class="muted">Ссылка на чат скоро появится.</p>'}</div></div></div>`;
     if(b.type==='coursework'){
       const individual=d.mode==='individual',attendance=d.attendance_text||(individual?'Консультации проходят индивидуально по предварительной записи. Условия записи указаны в расписании консультаций.':'Можете приходить или не приходить. Администратор не записывает вас на восстановление.');
       return `<link rel="stylesheet" href="coursework.css?v=20261125-1"><div class="coursework-block">${d.intro?`<p class="coursework-intro block-text">${esc(d.intro)}</p>`:''}<details class="coursework-disclosure" open><summary>О консультациях</summary><div class="coursework-points"><article class="coursework-point">${consultationArt('users')}<div><h3>${individual?'Индивидуальные консультации по записи':'Свободное посещение'}</h3><p class="block-text">${esc(attendance)}</p></div></article>${(d.consultation_points||[]).map(p=>`<article class="coursework-point">${consultationArt(p.icon)}<div><h3>${esc(p.title)}</h3><p class="block-text">${esc(p.text)}</p></div></article>`).join('')}</div></details>${d.defense_steps?.length?`<details class="coursework-disclosure"><summary>Защита курсовой работы</summary><ol class="coursework-steps">${d.defense_steps.map((step,i)=>`<li><span aria-hidden="true">${i+1}</span><div><h3>${esc(step.title)}</h3><p class="block-text">${esc(step.text)}</p></div></li>`).join('')}</ol></details>`:''}</div>`;
@@ -130,6 +131,10 @@ window.CoursePages = (() => {
     }
     if(b.type==='materials'){
       const items=[...(d.url||d.text?[{title:'Папка вашей группы',url:d.url,icon:d.icon,text:d.text}]:[]),...(d.resources||[])];
+      if(title.trim().toLowerCase()==='папки студентов')return `<ul class="student-folder-list">${items.length?items.map(r=>{
+        const full=(r.title||'').trim()||'Папка студента',parts=full.split(/\s+/u),short=parts.length===3&&!full.includes('.')&&!full.startsWith('Папка ')?`${parts[0]} ${Array.from(parts[1])[0]}. ${Array.from(parts[2])[0]}.`:full,target=url(r.url);
+        return `<li>${target?`<a class="student-folder-row" href="${esc(target)}" target="_blank" rel="noopener noreferrer" aria-label="Открыть папку: ${esc(full)}">`:'<div class="student-folder-row">'}<span class="student-folder-icon" aria-hidden="true"><svg viewBox="0 0 48 40" fill="none"><path d="M4 14V5h15l5 5h19v6M4 15h40l-4 20H8L4 15Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span><span class="student-folder-name">${esc(short)}${r.text?`<small>${esc(r.text)}</small>`:''}${target?'':'<small>Ссылка скоро появится.</small>'}</span>${target?'<span class="student-folder-open" aria-hidden="true"><span>Открыть</span><svg viewBox="0 0 20 20" fill="none"><path d="m5 15 10-10M5 5h10v10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>':'</div>'}</li>`;
+      }).join(''):'<li class="empty">Папки студентов скоро появятся.</li>'}</ul>`;
       if(!items.length)items.push({});
       return `<div class="resource-grid">${items.map(r=>{
         const label=(r.title||'').trim();
@@ -240,7 +245,7 @@ window.CoursePages = (() => {
     const draw=()=>{
       const openBlocks=new Set([...list.querySelectorAll('.editor-block[open]')].map(el=>el.dataset.courseBlock));
       list.innerHTML=blocks.map((b,i)=>{const d=b.data;let fields='';
-        if(b.type==='contacts')fields=`<div class="alias-note">Фото и общие контакты меняются в профиле сотрудника. <a href="admin.html?role=${ctx.role}&panel=profiles" target="_blank" rel="noopener">Открыть «Администраторы и фото» ↗</a></div>`+field(i,'text','Описание',d.text,'textarea')+field(i,'contact_url','Ссылка для связи с администратором',d.contact_url,'url')+field(i,'chat_text','Описание чатов',d.chat_text??chatDescription,'textarea')+rows(d,'chats');
+        if(b.type==='contacts')fields=`<div class="alias-note">Фото и общие контакты меняются в профиле сотрудника. <a href="admin.html?role=${ctx.role}&panel=profiles" target="_blank" rel="noopener">Открыть «Администраторы и фото» ↗</a></div>`+field(i,'text','Описание',d.text,'textarea')+field(i,'contact_url','Ссылка для связи с администратором',d.contact_url,'url')+field(i,'chat_text','Описание чата',resolveChatDescription(d.chat_text),'textarea')+rows(d,'chats');
         else if(b.type==='alias'){
           const sources=Object.entries(ctx.groups).filter(([id])=>id!==gid&&(ctx.canEditGroup(id)||id===d.source_group));
           const source=ctx.groups[d.source_group],sourceBlocks=source?getBlocks(source).filter(x=>x.type!=='alias'):[];
@@ -314,4 +319,5 @@ window.CoursePages = (() => {
   };
   return {templates,template,getBlocks,initEditor,render,schedule};
 })();
+
 

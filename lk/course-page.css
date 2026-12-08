@@ -369,3 +369,74 @@
 .recording-editor>summary [data-preview-block]{grid-column:3;grid-row:1}
 .recording-editor>summary .lesson-editor-action{grid-column:4;grid-row:1/3}
 }
+
+
+/* Approved night package 20261209 */
+.learning-overview {
+    --overview-topic-font-size: 20px;
+    align-items: stretch;
+}
+
+.learning-overview .upcoming-day + .upcoming-day {
+    margin-top: 24px;
+}
+.learning-overview .upcoming-date {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #d7e5eb;
+}
+.learning-overview .upcoming-day .upcoming-lesson {
+    display: grid;
+    grid-template-columns: minmax(140px, max-content) minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+    padding: 18px 0;
+}
+.learning-overview .upcoming-day .upcoming-lesson + .upcoming-lesson {
+    border-top: 1px solid rgba(255,255,255,.18);
+}
+.learning-overview .upcoming-time {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 15px;
+    white-space: nowrap;
+}
+.learning-overview .upcoming-details {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.learning-overview .upcoming-details h3 {
+    margin-top: 0;
+}
+.learning-overview .upcoming-details > .lesson-comment {
+    margin: 0 0 12px;
+    color: #d4e0e4;
+    font-size: 13px;
+}
+.learning-overview .upcoming-day .upcoming-lesson.lesson-highlighted {
+    padding: 16px 18px;
+}
+.learning-overview .lesson-highlighted .upcoming-details > .lesson-comment {
+    color: #765318;
+}
+@media (max-width: 720px) {
+    .learning-overview .upcoming-day .upcoming-lesson {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+}
+
+.student-folder-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.student-folder-row { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border: 1px solid #dce9ef; border-radius: 7px; background: #edf5f8; color: #263f4c; text-decoration: none; }
+a.student-folder-row:hover { background: #e2eff5; }
+a.student-folder-row:focus-visible { outline: 2px solid #226d89; outline-offset: 3px; }
+.student-folder-icon { display: grid; place-items: center; flex: 0 0 48px; height: 44px; border-radius: 5px; background: #fff; color: #326c83; }
+.student-folder-icon svg { width: 34px; height: 30px; }
+.student-folder-name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
+.student-folder-name small { display: block; margin-top: 4px; font-size: 13px; font-weight: 400; color: #526977; white-space: pre-line; }
+.student-folder-open { display: flex; align-items: center; flex: 0 0 auto; gap: 8px; color: #226d89; font-size: 14px; }
+.student-folder-open svg { width: 20px; height: 20px; }
+@media (max-width: 520px) { .student-folder-row { padding: 12px; gap: 10px; } .student-folder-open > span { display: none; } }
