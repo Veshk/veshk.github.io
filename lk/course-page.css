@@ -382,10 +382,12 @@
 }
 .learning-overview .upcoming-date {
     display: block;
-    margin-bottom: 6px;
-    font-size: 15px;
-    font-weight: 500;
-    color: #d7e5eb;
+    margin-bottom: 10px;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    color: #fff;
 }
 .learning-overview .upcoming-day .upcoming-lesson {
     display: grid;
