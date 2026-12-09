@@ -9,7 +9,7 @@
 | Раздел | Адрес |
 | --- | --- |
 | Демонстрация личного кабинета | [/lk/](https://veshk.github.io/lk/) |
-| Макет «Моё обучение»: 2 программы и 4 курса | [/lk-learning-demo/](https://veshk.github.io/lk-learning-demo/) |
+| Макет «Моё обучение»: 2 программы и 2 бесплатных курса | [/lk-learning-demo/](https://veshk.github.io/lk-learning-demo/) |
 | Прототип курсов | [/lk/free-courses/](https://veshk.github.io/lk/free-courses/) |
 | Презентация личного кабинета | [/lk-presentation/](https://veshk.github.io/lk-presentation/) |
 | Студия ВЭШ — дизайн-центр | [/brand-studio/](https://veshk.github.io/brand-studio/) |
