@@ -1,5 +1,5 @@
-// Published catalog snapshot. Private source links and credentials are excluded.
-export const palette = [
+// Published public catalog. Private sources and full exports stay outside this directory.
+export const palette=[
   {
     "id": "blue",
     "name": "Синий основной",
@@ -47,18 +47,101 @@ export const palette = [
     "group": "Дополнительный",
     "usage": "",
     "recolor": true
+  },
+  {
+    "id": "color-f65da8fcd26a",
+    "name": "Менеджмент",
+    "hex": "#366EB6",
+    "group": "Цветовое кодирование",
+    "usage": "менеджмент и стратегия",
+    "recolor": false
+  },
+  {
+    "id": "color-90b18ac93927",
+    "name": "Управленческие навыки и личная эффективность",
+    "hex": "#4A87B7",
+    "group": "Цветовое кодирование",
+    "usage": "",
+    "recolor": false
+  },
+  {
+    "id": "color-8deac6ff5f8e",
+    "name": "Управление персоналом (HR)",
+    "hex": "#1AA492",
+    "group": "Цветовое кодирование",
+    "usage": "",
+    "recolor": false
+  },
+  {
+    "id": "color-1491d45a1990",
+    "name": "Производство",
+    "hex": "#946246",
+    "group": "Цветовое кодирование",
+    "usage": "",
+    "recolor": false
+  },
+  {
+    "id": "color-097a92827877",
+    "name": "Финансы",
+    "hex": "#146540",
+    "group": "Цветовое кодирование",
+    "usage": "",
+    "recolor": false
+  },
+  {
+    "id": "color-8da7c487a709",
+    "name": "Маркетинг",
+    "hex": "#F68638",
+    "group": "Цветовое кодирование",
+    "usage": "",
+    "recolor": false
+  },
+  {
+    "id": "color-54c33d177422",
+    "name": "Продажи",
+    "hex": "#B61B54",
+    "group": "Цветовое кодирование",
+    "usage": "",
+    "recolor": false
+  },
+  {
+    "id": "color-f67e01f1edc1",
+    "name": "Аналитика",
+    "hex": "#FCD65C",
+    "group": "Цветовое кодирование",
+    "usage": "",
+    "recolor": false
+  },
+  {
+    "id": "color-6bb20cc6db41",
+    "name": "Логистика",
+    "hex": "#778537",
+    "group": "Цветовое кодирование",
+    "usage": "",
+    "recolor": false
+  },
+  {
+    "id": "color-9e5dfa009ab2",
+    "name": "Психология",
+    "hex": "#78A550",
+    "group": "Цветовое кодирование",
+    "usage": "",
+    "recolor": false
   }
 ];
-export const icons = [
+
+export const icons=[
   {
     "id": "vesh-01",
     "name": "Иконка 01",
     "file": "assets/icons/vesh/icon-01.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -68,9 +151,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-02.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -80,9 +165,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-03.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -92,9 +179,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-04.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -104,9 +193,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-05.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -116,9 +207,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-06.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -128,9 +221,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-07.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -140,9 +235,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-08.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -152,9 +249,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-09.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -164,9 +263,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-10.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -176,9 +277,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-11.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -188,9 +291,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-12.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -200,9 +305,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-13.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -212,9 +319,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-14.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -224,9 +333,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-15.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -236,9 +347,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-16.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -248,9 +361,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-17.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -260,9 +375,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-18.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -272,9 +389,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-19.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -284,9 +403,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-20.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -296,9 +417,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-21.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -308,9 +431,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-22.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -320,9 +445,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-23.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -332,9 +459,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-24.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -344,9 +473,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-25.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -356,9 +487,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-26.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -368,9 +501,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-27.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -380,9 +515,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-28.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -392,9 +529,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-29.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -404,9 +543,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-30.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -416,9 +557,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-31.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -428,9 +571,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-32.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -440,9 +585,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-33.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -452,9 +599,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-34.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -464,9 +613,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-35.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -476,9 +627,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-36.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -488,9 +641,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-37.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -500,9 +655,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-38.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -512,9 +669,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-39.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -524,9 +683,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-40.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -536,9 +697,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-41.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -548,9 +711,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-42.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -560,9 +725,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-43.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -572,9 +739,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-44.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -584,9 +753,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-45.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -596,9 +767,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-46.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -608,9 +781,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-47.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -620,9 +795,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-48.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -632,9 +809,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-49.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -644,9 +823,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-50.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -656,9 +837,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-51.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -668,9 +851,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-52.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -680,9 +865,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-53.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -692,9 +879,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-54.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -704,9 +893,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-55.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -716,9 +907,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-56.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -728,9 +921,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-57.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -740,9 +935,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-58.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -752,9 +949,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-59.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -764,9 +963,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-60.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -776,9 +977,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-61.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -788,9 +991,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-62.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -800,9 +1005,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-63.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -812,9 +1019,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-65.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -824,9 +1033,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-66.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -836,9 +1047,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-67.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -848,9 +1061,11 @@ export const icons = [
     "file": "assets/icons/vesh/icon-68.svg",
     "pack": "Фирменные ВЭШ",
     "topics": [
-      "Фирменная графика"
+      "фирменная графика"
     ],
-    "tags": [],
+    "tags": [
+      "фирменная графика"
+    ],
     "usage": "",
     "recolor": true
   },
@@ -864,7 +1079,7 @@ export const icons = [
       "образование"
     ],
     "body": "<path d=\"M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Z\"/><path d=\"M12 6v14\"/>",
-    "pack": "Бизнес · пример",
+    "pack": "Бизнес (пример)",
     "topics": [
       "Обучение"
     ],
@@ -881,7 +1096,7 @@ export const icons = [
       "расписание"
     ],
     "body": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M7 3v4m10-4v4M3 11h18m-13 5h2m4 0h2\"/>",
-    "pack": "Бизнес · пример",
+    "pack": "Бизнес (пример)",
     "topics": [
       "Мероприятия"
     ],
@@ -898,7 +1113,7 @@ export const icons = [
       "свет"
     ],
     "body": "<path d=\"M8 15c-1-1-3-3-3-6a7 7 0 0 1 14 0c0 3-2 5-3 6v2H8v-2Zm1 6h6m-3-4v-5m-3-2 3 2 3-2\"/>",
-    "pack": "Бизнес · пример",
+    "pack": "Бизнес (пример)",
     "topics": [
       "Управление"
     ],
@@ -915,7 +1130,7 @@ export const icons = [
       "сообщение"
     ],
     "body": "<path d=\"M21 11a8 8 0 0 1-8 8H8l-5 3V11a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z\"/><path d=\"M8 10h8m-8 4h5\"/>",
-    "pack": "Бизнес · пример",
+    "pack": "Бизнес (пример)",
     "topics": [
       "Коммуникации"
     ],
@@ -932,7 +1147,7 @@ export const icons = [
       "фокус"
     ],
     "body": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/>",
-    "pack": "Бизнес · пример",
+    "pack": "Бизнес (пример)",
     "topics": [
       "Управление"
     ],
@@ -949,7 +1164,7 @@ export const icons = [
       "результат"
     ],
     "body": "<path d=\"M3 3v18h18M7 16l5-5 4 2 5-7m-5 0h5v5\"/>",
-    "pack": "Бизнес · пример",
+    "pack": "Бизнес (пример)",
     "topics": [
       "Аналитика"
     ],
@@ -966,7 +1181,7 @@ export const icons = [
       "библиотека"
     ],
     "body": "<path d=\"M3 8V5a2 2 0 0 1 2-2h5l3 4h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8Zm0 2h18\"/>",
-    "pack": "Бизнес · пример",
+    "pack": "Бизнес (пример)",
     "topics": [
       "Документы"
     ],
@@ -983,7 +1198,7 @@ export const icons = [
       "сотрудники"
     ],
     "body": "<circle cx=\"9\" cy=\"7\" r=\"3\"/><path d=\"M3 21v-3a6 6 0 0 1 12 0v3m1-17a3 3 0 0 1 0 6m2 4c2 1 3 3 3 5v2\"/>",
-    "pack": "Бизнес · пример",
+    "pack": "Бизнес (пример)",
     "topics": [
       "Коммуникации"
     ],
@@ -1000,7 +1215,7 @@ export const icons = [
       "запись"
     ],
     "body": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"5\"/><path d=\"m10 8 6 4-6 4V8Z\"/>",
-    "pack": "Бизнес · пример",
+    "pack": "Бизнес (пример)",
     "topics": [
       "Мероприятия"
     ],
@@ -1017,7 +1232,7 @@ export const icons = [
       "успех"
     ],
     "body": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m7 12 3 3 7-7\"/>",
-    "pack": "Бизнес · пример",
+    "pack": "Бизнес (пример)",
     "topics": [
       "Управление"
     ],
@@ -1034,7 +1249,7 @@ export const icons = [
       "бизнес"
     ],
     "body": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"14\" rx=\"3\"/><path d=\"M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12c6 3 12 3 18 0m-9 0v4\"/>",
-    "pack": "Бизнес · пример",
+    "pack": "Бизнес (пример)",
     "topics": [
       "Управление"
     ],
@@ -1051,7 +1266,7 @@ export const icons = [
       "оценка"
     ],
     "body": "<path d=\"m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z\"/>",
-    "pack": "Бизнес · пример",
+    "pack": "Бизнес (пример)",
     "topics": [
       "Управление"
     ],
@@ -1134,7 +1349,8 @@ export const icons = [
     "recolor": true
   }
 ];
-export const logos = [
+
+export const logos=[
   {
     "id": "full",
     "name": "Полный логотип",
@@ -1173,7 +1389,8 @@ export const logos = [
     }
   }
 ];
-export const articles = [
+
+export const articles=[
   {
     "id": "color",
     "name": "Цвет задаёт иерархию",

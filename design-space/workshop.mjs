@@ -1,11 +1,11 @@
-import {icons} from './data.mjs?v=20261207-2';
-import {escapeHtml as esc,matches} from './model.mjs?v=20261207-2';
-import {resolveIconSvg} from './icon-assets.mjs?v=20261207-2';
-import {CARD,entities,entityTheme,validateCustomEntities,protectShortWords,portraitBox,badgeInk,initialProject,effectiveIcon,formatDate,textLayout,coverRect,projectErrors,announcementPhotoRect,alphaBounds,dateTimeLayout,cardFileName,zipFiles} from './workshop-model.mjs?v=20261207-2';
+import {icons} from './data.mjs?v=20261209';
+import {escapeHtml as esc,matches} from './model.mjs?v=20261209';
+import {resolveIconSvg} from './icon-assets.mjs?v=20261209';
+import {CARD,entities,entityTheme,validateCustomEntities,protectShortWords,portraitBox,badgeInk,initialProject,effectiveIcon,formatDate,textLayout,coverRect,projectErrors,announcementPhotoRect,alphaBounds,dateTimeLayout,cardFileName,zipFiles} from './workshop-model.mjs?v=20261209';
 
 let project=initialProject(),lifecycle,version=0,cutoutImage=null,portraitImage=null;
 let catalogLoaded=false;
-import {readEntityCatalog,writeEntityCatalog} from './entity-store.mjs?v=20261207-2';
+import {readEntityCatalog,writeEntityCatalog} from './entity-store.mjs?v=20261209';
 const formatNames={announcement:'Анонс МК',recording:'Запись МК'};
 function localCatalog(){try{return window.localStorage;}catch{return null;}}
 function loadCatalog(){if(!catalogLoaded){project.customEntities=readEntityCatalog(localCatalog());catalogLoaded=true;}}
@@ -36,7 +36,7 @@ export function workshopPage() {
 export function masterclassPage() {
   loadCatalog();
   return `<a class="text-action mk-back" href="#workshop">Все инструменты Мастерской</a><div class="mk-intro-row"><section class="page-intro"><p class="eyebrow">МАСТЕРСКАЯ</p><h1>Карточки для МК</h1><p class="lead">Один мастер-класс — две карточки 1197 × 657 px.</p></section>
-    <div class="mk-toolbar"><div><h2>Анонс и запись</h2><p>Шаблоны из Figma · фото и текст остаются у вас</p></div></div></div>
+    <div class="mk-toolbar"><div><h2>Анонс и запись</h2><p>Шаблоны из Figma / фото и текст остаются у вас</p></div></div></div>
     <div id="mk-studio" class="mk-layout">
       <form id="mk-form" class="mk-form">
         <fieldset class="mk-entities"><legend>Сущность</legend><div id="mk-entities">${entityButtons()}</div></fieldset>
@@ -53,7 +53,7 @@ export function masterclassPage() {
       <div class="mk-preview-column"><div class="mk-sticky">
         <div class="mk-format-tabs" role="group" aria-label="Формат карточки">${Object.entries(formatNames).map(([id,name])=>`<button type="button" data-format="${id}" aria-pressed="${project.format===id}">${name}</button>`).join('')}</div>
         <div class="mk-canvas-stage"><canvas id="mk-canvas" width="1197" height="657" role="img" aria-label="Предпросмотр карточки мастер-класса 1197 на 657 пикселей"></canvas></div>
-        <div class="mk-preview-meta"><span id="mk-preview-label"></span><span>PNG · 1197 × 657 px</span></div>
+        <div class="mk-preview-meta"><span id="mk-preview-label"></span><span>PNG / 1197 × 657 px</span></div>
         <div class="mk-export-actions"><button type="button" class="primary" id="mk-export-announcement" disabled>Скачать Анонс МК</button><button type="button" class="secondary" id="mk-export-recording" disabled>Скачать Запись МК</button></div>
         <details class="mk-zip-option"><summary>Оба файла одним архивом</summary><button type="button" class="text-action" id="mk-export-set" disabled>Скачать ZIP</button></details>
         <div id="mk-validation" class="mk-validation" role="status" aria-live="polite"></div>
@@ -183,7 +183,7 @@ export function mountWorkshop(notify) {
         if(circle){const box=portraitBox(p);ctx.beginPath();ctx.arc(95,95,95,0,Math.PI*2);ctx.clip();ctx.drawImage(canvases.recording,box.x,box.y,190,190,0,0,190,190);}
         else ctx.drawImage(canvases.announcement,0,0);
       }
-      root.querySelector('#mk-preview-label').textContent=entityTheme(p).name+' · '+formatNames[p.format];
+      root.querySelector('#mk-preview-label').textContent=entityTheme(p).name+' / '+formatNames[p.format];
       root.querySelectorAll('[data-format]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.format===p.format)));
       for(const format of Object.keys(exports)){exports[format].disabled=Boolean(results[format].errors.length||assetPending||exporting);exports[format].title=cardFileName(format,p.title);}
       setExport.disabled=Boolean(Object.values(results).some(r=>r.errors.length)||assetPending||exporting);

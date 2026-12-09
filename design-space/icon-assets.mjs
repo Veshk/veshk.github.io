@@ -1,4 +1,4 @@
-import {iconSvg,validHex} from './model.mjs?v=20261207-2';
+import {iconSvg,validHex} from './model.mjs?v=20261209';
 
 const sources=new Map();
 async function source(icon) {
@@ -11,7 +11,7 @@ async function source(icon) {
 // Original Figma files stay unchanged; Library copies are recolored without the background effect.
 export async function resolveIconSvg(icon,color,size=64) {
   if(!validHex(color)||!Number.isInteger(size)||size<1||size>4096)throw new TypeError('Некорректные параметры SVG');
-  if(icon.body)return iconSvg(icon,color,size);
+  if(icon.body)return iconSvg(icon,icon.recolor===false?(icon.color||'#226D8D'):color,size);
   const document=new DOMParser().parseFromString(await source(icon),'image/svg+xml');
   if(document.querySelector('parsererror')||document.documentElement.localName!=='svg')throw new Error('Некорректный SVG');
   const root=document.documentElement;

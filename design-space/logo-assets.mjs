@@ -1,4 +1,4 @@
-import {logoVariant,logoRasterSize} from './library-model.mjs?v=20261207-2';
+import {logoVariant,logoRasterSize} from './library-model.mjs?v=20261209';
 const sources=new Map();
 export async function resolveLogoSource(logo,choice){
  const file=logoVariant(logo,choice);

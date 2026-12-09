@@ -1,4 +1,4 @@
-import {validateCustomEntities} from './workshop-model.mjs?v=20261207-2';
+import {validateCustomEntities} from './workshop-model.mjs?v=20261209';
 
 const key='vesh.design-space.entities.v1';
 // Only validated entity definitions are stored: never card text, photos or drafts.
