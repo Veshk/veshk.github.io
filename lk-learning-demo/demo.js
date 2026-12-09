@@ -5,6 +5,17 @@
   const programDialog = document.querySelector('#program-dialog');
   const list = document.querySelector('#lesson-list');
   let activeCourse = null;
+  const corporateForm = document.querySelector('#corporate-form');
+  const corporateSubmit = document.querySelector('#corporate-submit');
+  const corporateResult = document.querySelector('#corporate-result');
+  if (corporateForm && corporateSubmit && corporateResult) {
+    corporateSubmit.disabled = false;
+    corporateForm.addEventListener('submit', event => event.preventDefault());
+    corporateSubmit.addEventListener('click', () => {
+      if (corporateForm.reportValidity()) corporateResult.hidden = false;
+    });
+    corporateForm.addEventListener('input', () => { corporateResult.hidden = true; });
+  }
   document.querySelectorAll('[data-course]').forEach(card => {
     const total = Number(card.dataset.total);
     const initial = Number(card.dataset.completed);

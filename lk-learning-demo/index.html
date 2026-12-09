@@ -6,7 +6,7 @@
   <title>Моё обучение — демонстрация ЛК ВЭШ</title>
   <meta name="description" content="Макет страницы слушателя: две программы, два бесплатных курса и два курса в записи.">
   <link rel="icon" href="../lk/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=20261209-4"><script src="demo.js?v=20261209-1" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261209-5"><script src="demo.js?v=20261209-2" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Перейти к обучению</a>
@@ -17,7 +17,7 @@
 </div></header>
 <main class="shell" id="main">
   <div class="page-heading"><p class="eyebrow">Личный кабинет</p><h1>Моё обучение</h1><p class="intro">Ваши программы, курсы и учебные материалы.</p></div>
-  <nav class="jump-nav" aria-label="Разделы обучения"><a href="#programs">Программы обучения <span class="count">2</span></a><a href="#free-courses">Бесплатные курсы <span class="count">2</span></a><a href="#paid-courses">Курсы в записи <span class="count">2</span></a></nav>
+  <nav class="jump-nav" aria-label="Разделы обучения"><a href="#programs">Программы обучения <span class="count">2</span></a><a href="#free-courses">Бесплатные курсы <span class="count">2</span></a><a href="#paid-courses">Курсы в записи <span class="count">2</span></a><a href="#corporate-learning">Корпоративное обучение</a></nav>
   <section class="learning-section" id="programs" aria-labelledby="programs-heading"><div class="section-heading"><h2 id="programs-heading">Программы обучения</h2></div><div class="grid">
 <article class="learning-card program" data-program="mba">
       <div class="cover program-cover"><span class="kind">Профессиональная переподготовка</span><h3 class="course-title">MBA General</h3><p class="program-format">Очно</p></div>
@@ -49,6 +49,23 @@
         <div class="cover"><div class="meta"><span class="kind">Курс в записи</span><span class="topic marketing">Маркетинг</span></div><h3 class="course-title">Разработка рыночной стратегии: как бизнесу найти точки роста</h3></div>
         <div class="card-bottom"><p class="expert">Юлия Рублевская</p><div class="paid-facts"><span>13 уроков</span><span>Видеозаписи</span></div><div class="card-footer paid-footer"><div class="price-block"><strong class="course-price">3 000 ₽</strong><span>Доступ на 90 дней</span></div><a class="buy-button" href="https://edu.veshk.ru/online-course-strategiya" target="_blank" rel="noopener noreferrer" aria-label="Купить курс Разработка рыночной стратегии — в новой вкладке">Купить курс <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div></div>
       </article>
+    </div>
+  </section>
+  <section class="learning-section corporate-section" id="corporate-learning" aria-labelledby="corporate-heading">
+    <div class="section-heading"><h2 id="corporate-heading">Корпоративное обучение</h2></div>
+    <div class="corporate-panel">
+      <h3 class="corporate-title">Расскажите<br>о вашей задаче</h3>
+      <form class="corporate-form" id="corporate-form" aria-label="Запрос на корпоративное обучение" aria-describedby="corporate-demo-note" autocomplete="off">
+        <div class="corporate-fields">
+          <label class="corporate-label"><span class="sr-only">Телефон, обязательное поле</span><input type="tel" name="phone" placeholder="Телефон*" required maxlength="40"></label>
+          <label class="corporate-label"><span class="sr-only">Электронная почта, обязательное поле</span><input type="email" name="email" placeholder="Эл. почта*" required maxlength="254"></label>
+          <label class="corporate-label corporate-wide"><span class="sr-only">Как вас зовут, обязательное поле</span><input type="text" name="name" placeholder="Как вас зовут?*" required maxlength="150"></label>
+          <label class="corporate-label corporate-wide"><span class="sr-only">Ваша компания и город</span><input type="text" name="company" placeholder="Ваша компания и город" maxlength="250"></label>
+          <label class="corporate-label corporate-wide"><span class="sr-only">Расскажите о вашей задаче, обязательное поле</span><textarea name="request" placeholder="Расскажите о вашей задаче*" required rows="3" maxlength="3000"></textarea></label>
+        </div>
+        <div class="corporate-actions"><button class="corporate-submit" id="corporate-submit" type="button" disabled>Отправить <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button><p id="corporate-demo-note">Демонстрационная форма.<br>Запрос не отправляется.</p></div>
+        <p class="corporate-result" id="corporate-result" role="status" aria-live="polite" hidden>Макет: запрос заполнен. Данные не отправлялись.</p>
+      </form>
     </div>
   </section>
 </main>
