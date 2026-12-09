@@ -6,7 +6,7 @@
   <title>Моё обучение — демонстрация ЛК ВЭШ</title>
   <meta name="description" content="Макет страницы слушателя: две программы, два бесплатных курса и два курса в записи.">
   <link rel="icon" href="../lk/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=20261209-3"><script src="demo.js?v=20261209-1" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261209-4"><script src="demo.js?v=20261209-1" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Перейти к обучению</a>
@@ -52,7 +52,29 @@
     </div>
   </section>
 </main>
-<footer class="footer"><div><p>© Высшая экономическая школа</p><p class="demo-note">Демонстрационный слушатель. Даты и прогресс приведены для примера.</p></div><a href="https://veshk.ru" target="_blank" rel="noopener noreferrer">Сайт школы ↗<span class="sr-only"> (в новой вкладке)</span></a></footer>
+<footer class="school-footer" id="footer" aria-label="Высшая экономическая школа">
+  <div class="school-footer-inner">
+    <div class="school-footer-top">
+      <a class="school-footer-brand" href="https://veshk.ru/" target="_blank" rel="noopener noreferrer">Высшая<br>экономическая<br>школа<span class="sr-only"> (в новой вкладке)</span></a>
+      <nav class="school-socials" aria-label="Социальные сети школы">
+        <a href="https://vk.com/veshk" target="_blank" rel="noopener noreferrer">VK</a>
+        <a href="https://lk.veshk.ru/#rec825303650" target="_blank" rel="noopener noreferrer" aria-label="MAX — ссылка в футере сайта школы">MAX</a>
+        <a href="https://www.youtube.com/@VESHKvideo" target="_blank" rel="noopener noreferrer">YouTube</a>
+        <a href="https://rutube.ru/channel/36049143/" target="_blank" rel="noopener noreferrer">RUTUBE</a>
+        <a href="https://music.yandex.ru/album/35957489" target="_blank" rel="noopener noreferrer">Яндекс Музыка</a>
+        <a href="https://tenchat.ru/veshk" target="_blank" rel="noopener noreferrer">TenChat</a>
+      </nav>
+    </div>
+    <div class="school-footer-grid">
+      <address class="school-contacts"><a href="tel:+73433420110">+7 (343) 342-01-10</a><a href="mailto:online@veshk.ru">online@veshk.ru</a><p>г. Екатеринбург,<br>ул. Тургенева, 22</p></address>
+      <nav aria-labelledby="footer-about"><h2 id="footer-about">Кто мы</h2><a href="https://veshk.ru/about" target="_blank" rel="noopener noreferrer">О школе</a><a href="https://veshk.ru/teachers" target="_blank" rel="noopener noreferrer">Преподаватели</a><a href="https://veshk.ru/contacts" target="_blank" rel="noopener noreferrer">Контакты</a><a href="https://veshk.ru/blog" target="_blank" rel="noopener noreferrer">Блог</a></nav>
+      <nav aria-labelledby="footer-education"><h2 id="footer-education">Бизнес-образование</h2><a href="https://veshk.ru/mba" target="_blank" rel="noopener noreferrer">MBA</a><a href="https://veshk.ru/educational-programs" target="_blank" rel="noopener noreferrer">Программы обучения</a><a href="https://veshk.ru/online-programms" target="_blank" rel="noopener noreferrer">Онлайн-программы</a><a href="https://veshk.ru/corporative-trainings" target="_blank" rel="noopener noreferrer">Корпоративное обучение</a></nav>
+      <nav aria-labelledby="footer-services"><h2 id="footer-services">Услуги</h2><a href="https://edu.veshk.ru/game" target="_blank" rel="noopener noreferrer">Бизнес-симуляции</a><a href="https://edu.veshk.ru/facilitation" target="_blank" rel="noopener noreferrer">Командные сессии</a><a href="https://edu.veshk.ru/ocenka_personala" target="_blank" rel="noopener noreferrer">Оценка персонала</a><a href="https://edu.veshk.ru/stratsessiya" target="_blank" rel="noopener noreferrer">Стратегические сессии</a></nav>
+      <nav aria-labelledby="footer-free"><h2 id="footer-free">Бесплатно</h2><a href="https://mk.veshk.ru/" target="_blank" rel="noopener noreferrer">Открытые уроки (вебинары)</a><a href="https://lk.veshk.ru/demo/" target="_blank" rel="noopener noreferrer">Онлайн-курсы</a><a href="https://vk.com/hr_rassol_club" target="_blank" rel="noopener noreferrer">HR-сообщество РАССОЛ</a></nav>
+    </div>
+    <div class="school-footer-bottom"><span>Политика конфиденциальности</span><p>Демонстрационный слушатель. Даты и прогресс приведены для примера.</p></div>
+  </div>
+</footer>
 <dialog class="dialog" id="course-dialog" aria-labelledby="course-dialog-title" aria-describedby="course-dialog-note">
   <div class="dialog-heading"><div><p class="eyebrow">Бесплатный курс</p><h2 id="course-dialog-title"></h2></div><button class="close" type="button" data-close aria-label="Закрыть">×</button></div>
   <div class="progress-label" aria-live="polite"><span id="dialog-count"></span><strong id="dialog-percent"></strong></div><progress class="progress-meter" id="dialog-progress" max="100" value="0" aria-label="Прогресс открытого курса"></progress>
