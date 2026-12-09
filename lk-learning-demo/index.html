@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1c3b4b">
+  <title>Моё обучение — демонстрация ЛК ВЭШ</title>
+  <meta name="description" content="Макет страницы слушателя: две программы и четыре бесплатных курса с темами и прогрессом.">
+  <link rel="icon" href="../lk/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=20261209-1"><script src="demo.js?v=20261209-1" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Перейти к обучению</a>
+<header class="topbar"><div class="topbar-inner">
+  <a class="brand" href="./" aria-label="Моё обучение — Высшая экономическая школа"><img src="../lk/brand/vesh-logo.svg" alt="Высшая экономическая школа" width="112" height="48"><span class="brand-caption">Пространство<br>вашего обучения</span></a>
+  <span class="demo-label">Демонстрация</span>
+  <div class="person"><span class="avatar" aria-hidden="true">АП</span><span class="person-name">Анна Петрова</span></div>
+</div></header>
+<main class="shell" id="main">
+  <div class="page-heading"><p class="eyebrow">Личный кабинет</p><h1>Моё обучение</h1><p class="intro">Ваши программы, курсы и учебные материалы.</p></div>
+  <nav class="jump-nav" aria-label="Разделы обучения"><a href="#programs">Программы обучения <span class="count">2</span></a><a href="#free-courses">Бесплатные курсы <span class="count">4</span></a></nav>
+  <section class="learning-section" id="programs" aria-labelledby="programs-heading"><div class="section-heading"><h2 id="programs-heading">Программы обучения</h2></div><div class="grid">
+<article class="learning-card program" data-program="mba">
+      <div class="cover program-cover"><span class="kind">Профессиональная переподготовка</span><h3 class="course-title">MBA General</h3><p class="program-format">Очно</p></div>
+      <div class="card-bottom program-bottom"><span class="program-state ">Идёт обучение</span><div class="card-footer"><div class="program-details"><span>Начало обучения <time datetime="2026-09-18">18.09.2026</time></span><span>Материалы доступны до 30.06.2028</span></div><button class="open-link" type="button" data-open-program="mba" aria-label="Открыть программу MBA General">Открыть программу <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></div></div>
+    </article>
+<article class="learning-card program" data-program="management">
+      <div class="cover program-cover"><span class="kind">Повышение квалификации</span><h3 class="course-title">Менеджмент для профессионалов</h3><p class="program-format">Онлайн</p></div>
+      <div class="card-bottom program-bottom"><span class="program-state upcoming">Скоро начало</span><div class="card-footer"><div class="program-details"><span>Начало обучения <time datetime="2027-01-22">22.01.2027</time></span><span>Материалы доступны до 31.12.2027</span></div><button class="open-link" type="button" data-open-program="management" aria-label="Открыть программу Менеджмент для профессионалов">Открыть программу <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></div></div>
+    </article>
+  </div></section>
+  <section class="learning-section" id="free-courses" aria-labelledby="courses-heading"><div class="section-heading"><h2 id="courses-heading">Бесплатные курсы</h2><a class="catalog-link" href="https://lk.veshk.ru/demo" target="_blank" rel="noopener noreferrer">Каталог бесплатных курсов <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg><span class="sr-only">(в новой вкладке)</span></a></div><div class="grid">
+<article class="learning-card free-course" data-course="query" data-completed="3" data-total="6">
+      <div class="cover"><div class="meta"><span class="kind">Бесплатный курс</span><span class="topic analytics">Аналитика</span></div><h3 class="course-title">Power Query: настраиваем автоматизированный сбор данных</h3></div>
+      <div class="card-bottom"><p class="expert">Татьяна Каримова</p><div class="course-progress"><div class="progress-label"><span class="lesson-count">Пройдено 3 из 6 уроков</span><strong class="percent">50%</strong></div><progress class="progress-meter" value="50" max="100" aria-label="Прогресс курса Power Query: настраиваем автоматизированный сбор данных">50%</progress></div><div class="card-footer"><div class="access"><span class="access-state">Доступ открыт</span><span>До 31.12.2026</span></div><button class="open-link" type="button" data-open-course="query" aria-label="Продолжить: Power Query: настраиваем автоматизированный сбор данных"><span class="action-label">Продолжить</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></div></div>
+    </article>
+<article class="learning-card free-course" data-course="hr" data-completed="0" data-total="6">
+      <div class="cover"><div class="meta"><span class="kind">Бесплатный курс</span><span class="topic hr">HR</span></div><h3 class="course-title">Внутренние эксперты-тренеры: что важно знать и уметь</h3></div>
+      <div class="card-bottom"><p class="expert">Тамара Богданова</p><div class="course-progress"><div class="progress-label"><span class="lesson-count">Пройдено 0 из 6 уроков</span><strong class="percent">0%</strong></div><progress class="progress-meter" value="0" max="100" aria-label="Прогресс курса Внутренние эксперты-тренеры: что важно знать и уметь">0%</progress></div><div class="card-footer"><div class="access"><span class="access-state">Доступ открыт</span><span>До 31.12.2026</span></div><button class="open-link" type="button" data-open-course="hr" aria-label="Начать курс: Внутренние эксперты-тренеры: что важно знать и уметь"><span class="action-label">Начать курс</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></div></div>
+    </article>
+<article class="learning-card free-course" data-course="lean" data-completed="4" data-total="4">
+      <div class="cover"><div class="meta"><span class="kind">Бесплатный курс</span><span class="topic production">Производство</span></div><h3 class="course-title">Lean-подход: как выявить потери и оптимизировать процессы</h3></div>
+      <div class="card-bottom"><p class="expert">Ярослав Шурыгин</p><div class="course-progress"><div class="progress-label"><span class="lesson-count">Пройдено 4 из 4 уроков</span><strong class="percent">100%</strong></div><progress class="progress-meter" value="100" max="100" aria-label="Прогресс курса Lean-подход: как выявить потери и оптимизировать процессы">100%</progress></div><div class="card-footer"><div class="access"><span class="access-state">Доступ открыт</span><span>До 31.12.2026</span></div><button class="open-link" type="button" data-open-course="lean" aria-label="Открыть курс: Lean-подход: как выявить потери и оптимизировать процессы"><span class="action-label">Открыть курс</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></div></div>
+    </article>
+<article class="learning-card free-course" data-course="supply" data-completed="2" data-total="7">
+      <div class="cover"><div class="meta"><span class="kind">Бесплатный курс</span><span class="topic logistics">Логистика</span></div><h3 class="course-title">5 шагов отдела закупок для выполнения заявок в срок</h3></div>
+      <div class="card-bottom"><p class="expert">Ольга Первухина</p><div class="course-progress"><div class="progress-label"><span class="lesson-count">Пройдено 2 из 7 уроков</span><strong class="percent">29%</strong></div><progress class="progress-meter" value="29" max="100" aria-label="Прогресс курса 5 шагов отдела закупок для выполнения заявок в срок">29%</progress></div><div class="card-footer"><div class="access"><span class="access-state">Доступ открыт</span><span>До 31.12.2026</span></div><button class="open-link" type="button" data-open-course="supply" aria-label="Продолжить: 5 шагов отдела закупок для выполнения заявок в срок"><span class="action-label">Продолжить</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></div></div>
+    </article>
+  </div></section>
+</main>
+<footer class="footer"><div><p>© Высшая экономическая школа</p><p class="demo-note">Демонстрационный слушатель. Даты и прогресс приведены для примера.</p></div><a href="https://veshk.ru" target="_blank" rel="noopener noreferrer">Сайт школы ↗<span class="sr-only"> (в новой вкладке)</span></a></footer>
+<dialog class="dialog" id="course-dialog" aria-labelledby="course-dialog-title" aria-describedby="course-dialog-note">
+  <div class="dialog-heading"><div><p class="eyebrow">Бесплатный курс</p><h2 id="course-dialog-title"></h2></div><button class="close" type="button" data-close aria-label="Закрыть">×</button></div>
+  <div class="progress-label" aria-live="polite"><span id="dialog-count"></span><strong id="dialog-percent"></strong></div><progress class="progress-meter" id="dialog-progress" max="100" value="0" aria-label="Прогресс открытого курса"></progress>
+  <p class="dialog-note" id="course-dialog-note">Демонстрационные уроки. Отмечайте пройденные — прогресс на карточке изменится. После обновления страницы вернутся исходные примеры.</p>
+  <ol class="lesson-list" id="lesson-list"></ol>
+  <div class="dialog-actions"><button class="quiet-button" type="button" id="reset-course">Вернуть исходный прогресс</button><button class="button" type="button" data-close>К моему обучению</button></div>
+</dialog>
+<dialog class="dialog" id="program-dialog" aria-labelledby="program-dialog-title">
+  <div class="dialog-heading"><div><p class="eyebrow">Программа обучения</p><h2 id="program-dialog-title"></h2></div><button class="close" type="button" data-close aria-label="Закрыть">×</button></div>
+  <p class="dialog-note">Пример программы в личном кабинете. Учебная группа и даты используются для демонстрации.</p>
+  <dl class="program-summary" id="program-summary"></dl>
+  <div class="program-demo-links"><strong>Внутри программы</strong><span>Расписание занятий</span><span>Записи и учебные материалы</span><span>Папки студентов</span><span>Связь с администратором</span></div>
+  <div class="dialog-actions" style="margin-top:24px"><button class="button" type="button" data-close>К моему обучению</button></div>
+</dialog>
+<noscript><p style="padding:16px;text-align:center">Макет доступен для просмотра. Для открытия карточек включите JavaScript.</p></noscript>
+</body>
+</html>
