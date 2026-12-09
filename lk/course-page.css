@@ -442,3 +442,5 @@ a.student-folder-row:focus-visible { outline: 2px solid #226d89; outline-offset:
 .student-folder-open { display: flex; align-items: center; flex: 0 0 auto; gap: 8px; color: #226d89; font-size: 14px; }
 .student-folder-open svg { width: 20px; height: 20px; }
 @media (max-width: 520px) { .student-folder-row { padding: 12px; gap: 10px; } .student-folder-open > span { display: none; } }
+
+.resource-folder-copy{display:flex;flex-direction:column;align-self:stretch;flex:1}.resource-folder-copy .resource-action{margin-top:auto;align-self:flex-start}

@@ -16,6 +16,7 @@ window.CourseBlockPicker = (() => {
     join: ['schedule', 'Ссылка и инструкция для подключения к занятию'],
     recordings: ['resources', 'Видеозаписи прошедших занятий'],
     recording_modules: ['resources', 'Записи занятий, распределённые по модулям'],
+    student_folders: ['resources', 'Личные папки слушателей отдельными строками'],
     materials: ['resources', 'Учебные файлы, папки, книги и дополнительные материалы'],
     homework: ['practice', 'Задания, сроки выполнения и ссылки'],
     introductions: ['practice', 'Практика «Знакомство» для участников группы'],
