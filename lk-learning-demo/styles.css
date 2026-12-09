@@ -21,3 +21,5 @@
 .buy-button{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:44px;background:var(--blue);color:white;padding:12px 19px;border-radius:3px;font-size:13px;font-weight:500;white-space:nowrap}
 .buy-button:hover{background:#174e67}.buy-button svg{width:18px;height:18px}
 @media(max-width:620px){.jump-nav{column-gap:20px}.paid-course .cover{min-height:230px}.section-description{font-size:13px}.course-price{font-size:24px}.buy-button{padding:12px 16px}.paid-footer{gap:16px}}
+
+.free-course .kind,.paid-course .kind{display:inline-flex;align-items:center;padding:4px 9px;border:1px solid #7895a3;border-radius:3px;background:transparent;color:#d9e7ed;line-height:1.5;font-weight:500;max-width:100%}
