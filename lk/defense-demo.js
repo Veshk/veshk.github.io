@@ -58,7 +58,7 @@ window.DefenseDemo = (() => {
           candidates:candidates().map(p => ({id:p.id,name:p.name,busy:busy.includes(p.id)})),
           slots:windows(data).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)).map(slot => {
             const booking = booked.find(b => b.slot_id === slot.id), past = slot.date+' '+slot.start <= now;
-            return {...slot,past,booking:booking ? {...booking,mine:booking.participants.some(p => p.id === viewer),can_manage:!ctx.studentView && (admin || booking.creator === viewer && !past)} : null};
+            return {...slot,past,booking:booking ? {...booking,mine:booking.participants.some(p => p.id === viewer),can_manage:!ctx.studentView && admin} : null};
           })};
       };
       const change = async input => {
@@ -68,7 +68,7 @@ window.DefenseDemo = (() => {
           const state = await load(), booking = booked.find(b => String(b.id) === String(input.booking_id));
           if (input.action !== 'book') {
             if (!booking || booking.revision !== Number(input.revision)) throw Error('Запись уже изменена. Обновите расписание.');
-            if (!admin && booking.creator !== viewer) throw Error('Запись может изменить её автор или администратор.');
+            if (!admin) throw Error('Для переноса или отмены записи свяжитесь с администратором.');
           }
           if (input.action === 'cancel') booked.splice(booked.indexOf(booking),1);
           else {

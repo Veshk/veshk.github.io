@@ -30,7 +30,7 @@
         ${state.readOnly ? '<p class="defense-note">Предпросмотр · запись и изменения недоступны.</p>' : ''}
         ${!state.open ? '<p class="defense-note">Запись закрыта. Существующие записи сохранены.</p>' : ''}
         <div class="defense-message" role="status" aria-live="polite">${esc(message)}</div>
-        ${own ? `<div class="defense-own"><div><span class="defense-caption">Ваша защита${own.booking.participants.length === 2 ? ' · вдвоём' : ''}</span><strong>${esc(stamp(own))}</strong><span>${esc(names(own.booking))}</span>${!own.booking.can_manage && !state.readOnly && !own.past ? '<small>Перенести или отменить общую запись может её автор или администратор.</small>' : ''}</div>${manage(own)}</div>` : ''}
+        ${own ? `<div class="defense-own"><div><span class="defense-caption">Ваша защита${own.booking.participants.length === 2 ? ' · вдвоём' : ''}</span><strong>${esc(stamp(own))}</strong><span>${esc(names(own.booking))}</span></div>${state.admin ? manage(own) : contact(own)}</div>` : ''}
         ${moving ? `<div class="defense-moving">Выберите новое свободное окно для ${esc(names(moving.booking))}. Прежнее время сохранится до подтверждения. <button type="button" data-stop-move>Отменить перенос</button></div>` : ''}
         ${dates.length ? `<div class="defense-dates" aria-label="Даты защиты">${dates.map(date => { const free = state.slots.filter(s => s.date === date && !s.booking && !s.past).length; return `<button type="button" data-date="${esc(date)}" aria-pressed="${date === selectedDate}"><strong>${esc(dateLabel(date))}</strong><span>${free ? `Свободно окон: ${free}` : 'Свободных окон нет'}</span></button>`; }).join('')}</div>
         <div class="defense-slots">${state.slots.filter(s => s.date === selectedDate).map(s => {
@@ -53,8 +53,12 @@
       const minutes = time => Number(time.slice(0,2))*60 + Number(time.slice(3,5));
       return minutes(s.end)-minutes(s.start);
     }
+    function contact(s) {
+      const context = `Запись на защиту: ${stamp(s)}.\nУчастники: ${names(s.booking)}.\n\n`;
+      return `<div class="defense-contact"><p>Для переноса или отмены записи свяжитесь с администратором.</p><button type="button" class="btn outline" data-administrator-open data-administrator-question-message="${esc(context)}" aria-haspopup="dialog">Написать администратору</button><p class="advisor-question-status" data-administrator-status role="status"></p></div>`;
+    }
     function manage(s) {
-      if (!s.booking?.can_manage) return '';
+      if (!state.admin || !s.booking?.can_manage) return '';
       return `<div class="defense-actions">${!s.past && state.open ? `<button type="button" class="defense-link" data-move="${s.booking.id}">Перенести</button>` : ''}<button type="button" class="defense-link" data-cancel="${s.booking.id}">Отменить запись</button></div>`;
     }
     function open(action, slot) {
