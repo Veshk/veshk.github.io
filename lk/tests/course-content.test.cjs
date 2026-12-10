@@ -30,6 +30,22 @@ function render(blocks,group={},groups={}){
   return main.innerHTML;
 }
 
+test('material columns are per block, validated on read and custom action labels survive',()=>{
+  for(const [input,expected] of [[2,2],['3',3],[4,4],[undefined,3],['3px',3],[true,3]]){
+    const blocks=[{type:'materials',data:{columns:input,resources:[
+      {title:'Видео',text:'Как структурировать компанию по ЦСО',url:'https://example.test/one'},
+      {title:'Видео 2',url:'https://example.test/two',button:'Смотреть'}
+    ]}}];
+    const before=JSON.stringify(blocks);
+    const html=render(blocks);
+    assert.ok(html.includes(`data-columns="${expected}"`));
+    assert.ok(html.includes('<span>Открыть</span>'));
+    assert.ok(html.includes('<span>Смотреть</span>'));
+    assert.ok(html.includes('Как структурировать компанию по ЦСО'));
+    assert.equal(JSON.stringify(blocks),before);
+  }
+});
+
 test('artwork update replaces only the original intro photo and preserves later edits',()=>{
   const original='https://static.tildacdn.com/tild3362-6637-4938-b938-613537666336/joanna-kosinska-uGcD.jpg';
   for(const image of [original,'https://example.com/my-photo.jpg','']){
