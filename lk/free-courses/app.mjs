@@ -18,6 +18,7 @@ ensurePaidDemo(state);
 let paidFilters={tab:'orders',query:'',course:'all',status:'all'};
 const freeEnrollments=()=>state.enrollments.filter(e=>!isPaidCourse(getCourse(e.courseId)));
 let disposeVideo=async()=>{},renderVersion=0;
+let catalogQuery='';
 let adminTab='enrollments', adminQuery='', adminCourse='all', adminStatus='all', learnFilter='all', toastTimer;
 const app=document.querySelector('#app'), dialog=document.querySelector('#dialog');
 export const h=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -75,8 +76,17 @@ function adminTable() {
   if(!entries.length)return '<div class="card empty"><h3>Таких зачислений пока нет</h3><p>Измените поиск или фильтры.</p><button class="btn secondary" data-action="clear-filters">Сбросить фильтры</button></div>';
   return `<div class="table-wrap" role="region" aria-label="Список зачислений, на узком экране прокручивается по горизонтали" tabindex="0"><table><thead><tr><th>Слушатель</th><th>Курс / группа</th><th>Доступ</th><th>Прогресс</th><th>Письмо — демо</th><th><span class="small">Действия</span></th></tr></thead><tbody>${entries.map(e=>{const p=state.people.find(p=>p.id===e.userId),c=getCourse(e.courseId),mail=state.mail.filter(m=>m.enrollmentId===e.id&&m.status==='error').at(-1)||state.mail.filter(m=>m.enrollmentId===e.id).at(-1);return `<tr><td><div class="table-person"><span class="avatar">${h(initials(p.name))}</span><div><strong>${h(p.name)}</strong><small>${h(p.email)}</small>${p.paid?'<small style="color:var(--blue);margin-top:4px">Также программа обучения</small>':''}</div></div></td><td><strong>${c.short}</strong><small>С ${shortDate(e.start)}</small></td><td>${badge(e)}<small style="margin-top:6px" title="${fullDate(e.until)}">До ${shortDate(e.until)}</small>${pending(state,e.id)?'<small style="color:#8d6016;margin-top:4px">Запрос на продление</small>':''}</td><td><span>${e.done.length} / ${c.lessons.length}</span><div class="progress mini"><span style="width:${percent(e)}%"></span></div><small>${e.lastVisit?'Вход '+shortDate(e.lastVisit):'Не открывал(а)'}</small></td><td>${mail?.status==='error'?`<span class="chip red">Ошибка</span><button class="text-button" data-action="retry-mail" data-id="${h(mail.id)}" style="display:block;margin-top:5px">Повторить</button>`:mail?'<span class="chip green">Подготовлено</span>':'<span class="muted">Нет событий</span>'}</td><td><button class="btn secondary sm" data-action="person" data-id="${h(e.id)}">Открыть →</button></td></tr>`;}).join('')}</tbody></table></div><p class="table-foot">Показано ${entries.length} из ${freeEnrollments().length} зачислений — слушателей в выборке: ${new Set(entries.map(e=>e.userId)).size} — время Екатеринбурга</p>`;
 }
+// Только примеры, доступные в статической демонстрации.
+const demoCourseTags = new Map([['feedback','бк_ОбратнаяСвязь'],['power-query','бк_ПауэрКвери'],['competencies','бк_ОписаниеКомпетенций']]);
+function demoCourseTag(course) {
+  return demoCourseTags.get(course.id) || '';
+}
 function adminCourses() {
-  return `<div class="grid three">${courses.filter(c=>!isPaidCourse(c)).map(c=>{const entries=state.enrollments.filter(e=>e.courseId===c.id);return `<article class="card admin-course-card ${c.color}"><span class="eyebrow">${c.category}</span><h3>${c.short}</h3><p class="small muted">${c.lessons.length} ${word(c.lessons.length,'урок','урока','уроков')} — календарный месяц доступа</p><div class="metrics"><div><b>${entries.length}</b><small>слушателей</small></div><div><b>${entries.filter(e=>active(state,e)).length}</b><small>активных</small></div></div><div class="card-actions">${c.content?`<a class="btn secondary sm" href="#/preview/${c.id}/0">Просмотреть ЛК →</a>`:""}<button class="btn sm" data-action="course-group" data-id="${c.id}">Открыть группу →</button><a class="btn secondary sm" href="${c.source}" target="_blank" rel="noopener">Лендинг Tilda ↗</a></div></article>`;}).join('')}</div><div class="card space"><h3>Содержание курса — в новом ЛК</h3><p class="muted small">Уроки и материалы перенесены в прототип двух кабинетов; редактор курса — следующий этап. Продающая страница остаётся в Tilda и редактируется там же; в карточке курса храним её ссылку и связь с формой. Текущие 24 курса инвентаризированы; в прототип включены три примера.</p><a class="small" href="#/logic">Посмотреть план переноса →</a></div>`;
+  const query=catalogQuery.trim().toLowerCase();
+  const matches=courses.filter(c=>!isPaidCourse(c)&&(!query||
+    demoCourseTag(c).toLowerCase()==='бк_'+query.replace(/^бк_/,'')||
+    [c.short,c.title,c.category].some(v=>v?.toLowerCase().includes(query))));
+  return `<div class="filters"><label class="field search">Поиск по курсам<input type="search" id="course-search" placeholder="Курс или тег" value="${h(catalogQuery)}"></label><button class="btn secondary" data-action="reset-catalog">Сбросить</button></div><div id="catalog-results">${matches.length?'':'<p role="status">Курсы не найдены.</p>'}<div class="grid three">${matches.map(c=>{const entries=state.enrollments.filter(e=>e.courseId===c.id);return `<article class="card admin-course-card ${c.color}"><span class="eyebrow">${c.category}</span><h3>${c.short}</h3><p>${demoCourseTag(c)?`<button type="button" class="btn secondary sm" title="Скопировать тег" data-action="copy-demo-tag" data-id="${demoCourseTag(c)}">Тег enKod · ${demoCourseTag(c)}</button>`:''}</p><p class="small muted">${c.lessons.length} ${word(c.lessons.length,'урок','урока','уроков')} — календарный месяц доступа</p><div class="metrics"><div><b>${entries.length}</b><small>слушателей</small></div><div><b>${entries.filter(e=>active(state,e)).length}</b><small>активных</small></div></div><div class="card-actions">${c.content?`<a class="btn secondary sm" href="#/preview/${c.id}/0">Просмотреть ЛК →</a>`:""}<button class="btn sm" data-action="course-group" data-id="${c.id}">Открыть группу →</button><a class="btn secondary sm" href="${c.source}" target="_blank" rel="noopener">Лендинг Tilda ↗</a></div></article>`;}).join('')}</div></div><div class="card space"><h3>Содержание курса — в новом ЛК</h3><p class="muted small">Уроки и материалы перенесены в прототип двух кабинетов; редактор курса — следующий этап. Продающая страница остаётся в Tilda и редактируется там же; в карточке курса храним её ссылку и связь с формой. Текущие 24 курса инвентаризированы; в прототип включены три примера.</p><a class="small" href="#/logic">Посмотреть план переноса →</a></div>`;
 }
 function adminHistory() {
   return `<div class="card"><h3>Журнал операций в этом браузере</h3>${state.audit.length?`<ol class="timeline">${[...state.audit].reverse().map(a=>{const e=state.enrollments.find(e=>e.id===a.enrollmentId),p=state.people.find(p=>p.id===e?.userId);return `<li><small>${fullDate(a.at)} — ${h(p?.name)} — ${getCourse(e?.courseId)?.short||''}</small>${h(a.text)}</li>`;}).join('')}</ol>`:'<div class="empty"><p>Здесь появятся зачисления, продления и повторы писем, которые вы проверите в прототипе.</p></div>'}</div>`;
@@ -197,6 +207,12 @@ document.addEventListener('click',event=>{
   if(action==='confirm-email'){const receipt=state.submissions.find(r=>r.id===id);if(receipt){state.userId=receipt.userId;learnFilter='all';save();go('/learn');toast('Демо: вход подтверждён. Курс уже в кабинете.');}return;}
   if(action==='admin-tab'){adminTab=id;render();return;}
   if(action==='learn-filter'){learnFilter=id;render();return;}
+  if(action==='copy-demo-tag'){
+    if(!navigator.clipboard){toast('Тег '+id);return;}
+    navigator.clipboard.writeText(id).then(()=>toast('Тег скопирован')).catch(()=>toast('Тег '+id));
+    return;
+  }
+  if(action==='reset-catalog'){catalogQuery='';render();return;}
   if(action==='clear-filters'){adminQuery='';adminCourse='all';adminStatus='all';render();return;}
   if(action==='filter-requests'||action==='filter-errors'){adminTab='enrollments';adminStatus=action==='filter-requests'?'request':'mail-error';adminCourse='all';adminQuery='';render();return;}
   if(action==='course-group'){adminTab='enrollments';adminCourse=id;adminStatus='all';adminQuery='';render();return;}
@@ -218,7 +234,15 @@ document.addEventListener('change',event=>{
   if(event.target.id==='admin-course'){adminCourse=event.target.value;document.querySelector('#enrollment-results').innerHTML=adminTable();}
   if(event.target.id==='admin-status'){adminStatus=event.target.value;document.querySelector('#enrollment-results').innerHTML=adminTable();}
 });
-document.addEventListener('input',event=>{if(event.target.id==='people-search'){document.querySelector('#people-results').innerHTML=peopleTable(state,event.target.value,document.querySelector('#people-kind').value);return;}if(event.target.id==='paid-search'){paidFilters.query=event.target.value;const parsed=document.createElement('div');parsed.innerHTML=paidAdmin(state,paidFilters);document.querySelector('#paid-results').innerHTML=parsed.querySelector('#paid-results').innerHTML;}if(event.target.id==='admin-search'){adminQuery=event.target.value;document.querySelector('#enrollment-results').innerHTML=adminTable();}});
+document.addEventListener('input',event=>{
+  if(event.target.id==='course-search'){
+    catalogQuery=event.target.value;
+    const updated=document.createElement('template');
+    updated.innerHTML=adminCourses();
+    document.querySelector('#catalog-results').replaceWith(updated.content.querySelector('#catalog-results'));
+    return;
+  }
+  if(event.target.id==='people-search'){document.querySelector('#people-results').innerHTML=peopleTable(state,event.target.value,document.querySelector('#people-kind').value);return;}if(event.target.id==='paid-search'){paidFilters.query=event.target.value;const parsed=document.createElement('div');parsed.innerHTML=paidAdmin(state,paidFilters);document.querySelector('#paid-results').innerHTML=parsed.querySelector('#paid-results').innerHTML;}if(event.target.id==='admin-search'){adminQuery=event.target.value;document.querySelector('#enrollment-results').innerHTML=adminTable();}});
 document.addEventListener('submit',event=>{
   const form=event.target;if(!['signup-form','extend-form','request-form','feedback-form'].includes(form.id))return;
   event.preventDefault();const data=new FormData(form);try{

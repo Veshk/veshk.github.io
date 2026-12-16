@@ -73,3 +73,15 @@
 #students-panel .student-copy-email{display:inline-flex;align-items:center;gap:6px;max-width:210px;min-height:36px;border:0;padding:0;background:transparent;color:inherit;font:inherit;white-space:normal;text-align:left;overflow-wrap:anywhere;user-select:text;cursor:pointer}
 #students-panel .student-copy-email svg{flex:none;color:var(--blue)}
 #students-panel .student-copy-status{display:block;color:var(--navy);font-size:12px}
+#students-panel .group-grid td:nth-child(2){min-width:235px}
+@media (max-width:767px){
+  #students-panel .group-grid{--contact-width:clamp(222px,calc(100vw - 130px),320px)}
+  #students-panel .group-grid thead{position:sticky;top:0;z-index:4;background:#f5f7f9}
+  #students-panel .group-grid thead th:nth-child(-n+2){display:inline-flex;align-items:center;vertical-align:middle;position:static;min-width:0;box-shadow:none;border-right:0}
+  #students-panel .group-grid .group-data-row td:nth-child(-n+2){display:block;position:static;box-sizing:border-box;width:var(--contact-width);min-width:0;max-width:none;height:auto;box-shadow:none;white-space:normal;overflow-wrap:anywhere;border:0}
+  #students-panel .group-grid .group-data-row .group-name{min-width:0;max-width:100%;overflow-wrap:anywhere}
+  #students-panel .group-grid .group-data-row td:first-child{padding-bottom:0}
+  #students-panel .group-grid .group-data-row td:nth-child(2){padding-block:0 5px;border-bottom:1px solid #e6ebee}
+  #students-panel .group-grid .group-data-row td:nth-child(3){border-left:1px solid #e6ebee}
+  #students-panel .student-copy-email{max-width:100%;min-height:44px;color:var(--blue)}
+}
