@@ -69,3 +69,7 @@
 #student-dialog > h3{font-weight:700;color:var(--navy)}
 
 @media (max-width:767px), (pointer:coarse){.group-grid .btn,.group-grid button,.group-grid .text-button{min-height:44px;min-width:44px;font-size:13px}.group-grid td{font-size:14px}.group-grid small,.group-grid th{font-size:12px}}
+#students-panel .group-grid :is(th,td):nth-child(4){width:140px;min-width:140px;white-space:normal;overflow-wrap:anywhere}
+#students-panel .student-copy-email{display:inline-flex;align-items:center;gap:6px;max-width:210px;min-height:36px;border:0;padding:0;background:transparent;color:inherit;font:inherit;white-space:normal;text-align:left;overflow-wrap:anywhere;user-select:text;cursor:pointer}
+#students-panel .student-copy-email svg{flex:none;color:var(--blue)}
+#students-panel .student-copy-status{display:block;color:var(--navy);font-size:12px}
