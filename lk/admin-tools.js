@@ -63,9 +63,45 @@ window.AdminTools = (() => {
     };
     const addStaff=()=>{
       if(!ctx.senior)return;
-      dialog.innerHTML='<form data-add-staff><h2>Добавить администратора</h2><p>После добавления автоматически готовится письмо для установки пароля. В прототипе письма никуда не отправляются.</p><label class="field">ФИО<input name="name" required maxlength="190"></label><label class="field">Почта для входа<input name="email" type="email" required maxlength="190"></label><p data-add-error role="status"></p><div class="dialog-actions"><button type="button" class="btn outline" data-add-close>Отмена</button><button class="btn">Добавить и отправить письмо</button></div></form>';
+      dialog.innerHTML='<form data-add-staff><h2 id="staff-dialog-title">Добавить администратора</h2><p>После добавления автоматически готовится письмо для установки пароля. В прототипе письма никуда не отправляются.</p><label class="field">ФИО<input name="name" required maxlength="190"></label><label class="field">Почта для входа<input name="email" type="email" aria-describedby="staff-email-error" required maxlength="190"></label><p id="staff-email-error" class="alert error" data-add-error role="alert" hidden></p><div class="dialog-actions"><button type="button" class="btn outline" data-add-close>Отмена</button><button class="btn">Добавить и отправить письмо</button></div></form>';
       dialog.querySelector('[data-add-close]').onclick=()=>dialog.close();
-      dialog.querySelector('form').onsubmit=e=>{e.preventDefault();const d=new FormData(e.target),name=String(d.get('name')).trim(),email=String(d.get('email')).trim().toLowerCase();if(!name||Object.values(profiles).some(p=>p.email.toLowerCase()===email)){dialog.querySelector('[data-add-error]').textContent='Укажите имя и уникальную почту';return;}const id='staff-'+crypto.randomUUID(),p={name,email,role:'admin',text:'',contact_url:''};profiles[id]=p;ctx.staff[id]=p;ctx.state.staffAccounts[id]=p;ctx.state.staffInvitations??={};ctx.state.staffInvitations[id]=new Date().toISOString();ctx.save();render();dialog.close();};
+      const form=dialog.querySelector('form'),emailField=form.elements.email,nameField=form.elements.name;
+      const error=form.querySelector('[data-add-error]');
+      emailField.oninput=()=>{
+        emailField.removeAttribute('aria-invalid');
+        error.hidden=true;
+        error.textContent='';
+      };
+      nameField.oninput=()=>nameField.setCustomValidity('');
+      form.onsubmit=e=>{
+        e.preventDefault();
+        const name=nameField.value.trim(),email=emailField.value.trim().toLowerCase();
+        if(!name){
+          nameField.setCustomValidity('Укажите ФИО');
+          nameField.reportValidity();
+          return;
+        }
+        const sameEmail=person=>person.email.trim().toLowerCase()===email;
+        const isStaff=Object.values(profiles).some(sameEmail);
+        if(isStaff||ctx.studentAccounts?.rows().some(sameEmail)){
+          error.textContent=isStaff
+            ?'Администратор с этой почтой уже есть. Найдите его в списке и нажмите «Отправить ссылку на пароль».'
+            :'Эта почта уже привязана к слушателю. Чтобы дать ему права администратора, обратитесь в техподдержку. Удалять аккаунт не нужно.';
+          error.hidden=false;
+          emailField.setAttribute('aria-invalid','true');
+          emailField.focus();
+          return;
+        }
+        const id='staff-'+crypto.randomUUID(),p={name,email,role:'admin',text:'',contact_url:''};
+        profiles[id]=p;
+        ctx.staff[id]=p;
+        ctx.state.staffAccounts[id]=p;
+        ctx.state.staffInvitations??={};
+        ctx.state.staffInvitations[id]=new Date().toISOString();
+        ctx.save();
+        render();
+        dialog.close();
+      };
       dialog.showModal();
     };
     host.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-staff-add'))addStaff();if(b.dataset.staffInvite)invitation(b.dataset.staffInvite);if(b.dataset.staffOpen)open(b.dataset.staffOpen);if(b.dataset.staffGroups)ctx.openGroups(b.dataset.staffGroups);});
