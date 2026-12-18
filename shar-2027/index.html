@@ -20,13 +20,14 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/globe-main.webp" type="image/webp">
   <link rel="preload" href="assets/cormorant-cyr.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=gift2">
-  <script defer src="globe.js?v=gift2"></script>
+  <link rel="stylesheet" href="style.css?v=gift3">
+  <script defer src="globe.js?v=gift3"></script>
 </head>
 <body>
   <svg width="0" height="0" class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <symbol id="spark" viewBox="0 0 24 24"><path d="M10 3c1 6 2 8 8 9-6 1-7 3-8 9-1-6-2-8-8-9 6-1 7-3 8-9Z"/><path d="M19 1v6m-3-3h6m-2 12v5m-2.5-2.5h5"/></symbol>
+      <symbol id="again" viewBox="0 0 24 24"><path d="M3 4v6h6M3.3 10a9 9 0 1 1 1.8 8"/></symbol>
       <symbol id="parcel" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="4" rx="1"/><path d="M4 11v10h16V11M12 7v14M12 7C11-2 1 1 6 6Q7 7 12 7C13-2 23 1 18 6Q17 7 12 7Z"/></symbol>
       <symbol id="send" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H4a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></symbol>
       <symbol id="down" viewBox="0 0 24 24"><path d="M12 16V3m-5 8 5 5 5-5M4 16v5h16v-5"/></symbol>
@@ -43,6 +44,9 @@
       <h1>Что приготовил вам <em>2027&nbsp;год?</em></h1>
       <div class="subtitle">
         <span id="subtitle"></span>
+        <button type="button" id="more" hidden>
+          <svg aria-hidden="true"><use href="#again"/></svg><span>Ещё пожелание</span>
+        </button>
         <button type="button" id="gift" aria-haspopup="dialog" aria-controls="modal">
           <svg aria-hidden="true"><use href="#parcel"/></svg><span>Забрать подарок от ВЭШ</span>
         </button>
@@ -99,7 +103,7 @@
         </ol>
       </div>
       <div class="modal-actions">
-        <a class="primary" id="save" download="Кино на каникулы — ВЭШ 2027.png" href="assets/films.png"><svg aria-hidden="true"><use href="#down"/></svg>Скачать подборку</a>
+        <a class="primary" id="save" download="Кино на каникулы — ВЭШ 2027.png" href="assets/films.png?v=ice"><svg aria-hidden="true"><use href="#down"/></svg>Скачать подборку</a>
         <button type="button" class="icon" id="sendFilms" aria-label="Поделиться подборкой" title="Поделиться подборкой"><svg aria-hidden="true"><use href="#send"/></svg></button>
       </div>
       <p id="feedback" role="status" hidden></p>

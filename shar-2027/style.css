@@ -54,11 +54,15 @@ html:not([data-brand=logo]) .brand span{display:block;text-wrap:balance}
 [data-brand=lato] .brand span{font-size:clamp(1rem,2.1vmin,1.4rem);line-height:1.12;letter-spacing:.025em}
 h1{font:600 clamp(2.1rem,min(6.6dvh,6vw),4.8rem)/1 var(--display);letter-spacing:-.025em;text-wrap:balance}
 h1 em{font-style:normal;color:var(--berry)}
-.subtitle{color:var(--secondary);text-wrap:balance;margin-top:clamp(6px,1dvh,16px);font-size:clamp(1rem,2.12dvh,1.32rem)}
-.subtitle{height:1.35em;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;align-items:center;gap:0 .45em}
+.subtitle{color:var(--secondary);text-wrap:balance;margin-top:clamp(10px,1.6dvh,19px);font-size:clamp(1rem,2.12dvh,1.32rem)}
+.subtitle{height:max(36px,1.8em);display:flex;flex-wrap:wrap;justify-content:center;align-content:center;align-items:center;gap:0 .45em}
 #subtitle:empty{display:none}
 #gift{display:inline-flex;align-items:center;justify-content:center;gap:.36em;position:relative;font-weight:700;color:#7D2D24;line-height:1.35}
-#gift::after{content:"";position:absolute;inset:50% 0 auto;height:44px;transform:translateY(-50%)}
+#more{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-width:11em;height:100%;max-height:44px;padding:0 16px;border:1px solid #96b1c9;border-radius:11px;color:var(--ink);font-weight:700;background:#ffffffa8}
+#more svg{width:1.1em;height:1.1em}
+#more:hover{background:#e2eef9;border-color:#7899b8}
+#more:active{background:#d4e4f3}
+#gift::after,#more::after{content:"";position:absolute;inset:50% 0 auto;height:44px;transform:translateY(-50%)}
 #gift span{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
 #gift svg{height:1.15em;width:1.15em}
 #action.claim{background:#7D2D24}
@@ -122,20 +126,20 @@ dialog::backdrop{background:#10284491}
 .window{display:flex;flex-direction:column;max-height:92vh;max-height:calc(100dvh - max(14px,env(safe-area-inset-top)) - max(14px,env(safe-area-inset-bottom)))}
 .close{position:absolute;top:3px;right:3px;z-index:1;background:transparent;border:none;color:#544642}
 .scroll{overflow:auto;overscroll-behavior:contain;background:white;--side:clamp(16px,5vw,26px)}
-.cinema{background:#fcf7f4;padding:18px 46px 18px var(--side);display:flex;gap:clamp(14px,4.3vw,25px);align-items:center}
+.cinema{background:#e8f3fc url(assets/winter.svg) center/100% auto no-repeat;padding:18px 46px 18px var(--side);display:flex;gap:clamp(14px,4.3vw,25px);align-items:center}
 .cinema img{width:clamp(66px,20vw,98px);height:auto;flex:none}
 h2{font:600 clamp(1.13rem,5.55vw,1.75rem)/1.12 var(--heading);letter-spacing:-.025em;color:var(--warm,var(--berry));outline:none}
 ol{list-style:none;padding:2px var(--side)}
 li{padding:10px 0}
-li+li{border-top:1px solid #eae4df}
+li+li{border-top:1px solid #e2e8ed}
 li strong{display:block;font:600 clamp(1rem,3.8vw,1.075rem)/1.21 var(--heading);margin-bottom:3px;letter-spacing:-.015em;text-wrap:pretty}
 li span{display:block;font-size:.94rem;line-height:1.32;color:#554e4b;text-wrap:pretty}
-.modal-actions{padding:12px var(--side,18px);background:white;border-top:1px solid #eae4df;flex-shrink:0;gap:10px}
+.modal-actions{padding:12px var(--side,18px);background:white;border-top:1px solid #e2e8ed;flex-shrink:0;gap:10px}
 #save{background:var(--warm);box-shadow:none;text-decoration:none;font:500 .94rem/1.2 var(--heading);letter-spacing:-.01em;max-width:290px;height:46px;gap:7px}
 #save:hover{background:#67231c;color:white}
 #save svg{color:white;width:20px}
 #sendFilms{color:var(--warm);border-color:#d6b7b0}
-#sendFilms:hover,.close:hover{background:#f7ece7}
+#sendFilms:hover,.close:hover{background:#e3eff9}
 @media(max-height:700px){
   .cinema{padding-block:14px}
   li{padding:8px 0}
@@ -185,7 +189,7 @@ li span{display:block;font-size:.94rem;line-height:1.32;color:#554e4b;text-wrap:
   :root{--pad:9px;--gap:8px}
   .brand{margin-bottom:6px;height:76px}
   h1{font-size:clamp(1.85rem,8.5vw,2.15rem)}
-  .subtitle{margin-top:5px;font-size:.95rem}
+  .subtitle{margin-top:10px;font-size:.95rem}
   .primary{height:46px}
   .signature{margin-top:7px;font-size:min(10.8vw,2.8rem)}
 }
@@ -217,7 +221,7 @@ li span{display:block;font-size:.94rem;line-height:1.32;color:#554e4b;text-wrap:
 }
 @media(min-height:561px) and (max-height:635px) and (min-width:681px){
   .brand{height:73px;margin-bottom:6px}
-  .subtitle{margin-top:6px}
+  .subtitle{margin-top:10px}
   :root{--pad:9px;--gap:10px}
   .signature{margin-top:6px}
 }
