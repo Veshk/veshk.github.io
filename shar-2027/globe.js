@@ -3,9 +3,11 @@ const byId = id => document.getElementById(id);
 const stage = byId('stage');
 const action = byId('action');
 const modal = byId('modal');
+const gift = byId('gift');
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 const url = new URL(location.href);
 const root = document.documentElement;
+const withPosters = url.searchParams.get('covers') === '1';
 const wishes = [
   'Пусть новые знания однажды приведут вас туда, куда вы давно хотели попасть',
   'Пусть рядом будут люди, с которыми интересно думать вслух',
@@ -29,8 +31,14 @@ const wishes = [
 ];
 const giftIndex = 2;
 const labels = [
-  'Ещё немного волшебства', 'Шар ещё не всё рассказал', 'Хочу ещё пожелание',
-  'Ещё немного магии', 'Ещё одно пожелание', 'Интересно, что дальше', 'Продолжим магию?'
+  'Потрясти шар',
+  'Еще немного волшебства',
+  'Продолжим магию?',
+  'Шар еще не все рассказал',
+  'Хочу еще пожелание',
+  'Еще немного магии',
+  'Еще одно пожелание',
+  'Интересно, что дальше'
 ];
 // Demo events stay on the page. A production integration may subscribe to this event.
 function track(name) {
@@ -77,50 +85,41 @@ let phase = 'start';
 let order = shuffled();
 let count = 0;
 let current = null;
-let firstShake = true;
+let giftOpened = false;
 let exportFile;
 
 function buttonLabel() {
   if (phase === 'busy') return 'Творится магия ВЭШ';
-  if (phase === 'gift') return 'Забрать подарок';
-  if (phase === 'final') return 'Сотворить волшебство заново';
-  if (!count || count === giftIndex + 1) return 'Потрясти шар';
-  const position = count - 1 - (count > giftIndex ? 1 : 0);
-  return labels[position % labels.length];
+  if (phase === 'final') return 'Начать заново';
+  return labels[count % labels.length];
 }
 
 function update(next) {
   phase = next;
   const busy = phase === 'busy';
   const hasWish = current !== null;
-  const isGift = phase === 'gift';
+  const showParcel = current === giftIndex && !giftOpened && !busy;
   const text = hasWish ? wishes[current] : '';
   const label = buttonLabel();
 
   stage.className = 'stage ' + (busy ? 'shaking' : hasWish ? 'revealed' : 'idle') +
-    (isGift ? ' is-gift' : '');
+    (showParcel ? ' is-gift' : '');
   if (!busy) byId('wish').textContent = text;
   stage.classList.toggle('long', text.length > 78);
   stage.classList.toggle('story', current === giftIndex);
-  action.classList.toggle('claim', isGift);
   action.querySelector('span').textContent = label;
-  const icon = isGift ? 'parcel' : phase === 'final' ? 'again' : 'spark';
-  action.querySelector('use').setAttribute('href', '#' + icon);
+  action.querySelector('use').setAttribute('href', phase === 'final' ? '#again' : '#spark');
   stage.setAttribute('aria-label', label);
-  for (const control of [stage, action]) {
-    control.setAttribute('aria-disabled', String(busy));
-    if (isGift) {
-      control.setAttribute('aria-haspopup', 'dialog');
-      control.setAttribute('aria-controls', 'modal');
-    } else {
-      control.removeAttribute('aria-haspopup');
-      control.removeAttribute('aria-controls');
-    }
-  }
+  stage.setAttribute('aria-disabled', String(busy));
+  action.setAttribute('aria-disabled', String(busy));
+  // A shared preview isn't a shake. Unlock the second button on the first personal wish.
+  gift.hidden = count === 0;
+  gift.disabled = busy;
   byId('share').disabled = busy;
   byId('share').title = hasWish && current !== giftIndex ? 'Поделиться пожеланием' : 'Поделиться открыткой';
   byId('share').setAttribute('aria-label', byId('share').title);
-  byId('announce').textContent = busy ? label : [text, label].filter(Boolean).join(' ');
+  const giftNotice = count === 1 ? 'Теперь можно забрать подарок.' : '';
+  byId('announce').textContent = busy ? label : [text, label, giftNotice].filter(Boolean).join(' ');
 }
 
 async function waitForAnimation(selector, name) {
@@ -131,26 +130,19 @@ async function waitForAnimation(selector, name) {
 }
 async function advance() {
   if (phase === 'busy' || modal.open) return;
-  if (phase === 'gift') {
-    openFilms();
-    return;
-  }
   if (phase === 'final') {
     order = shuffled();
     count = 0;
     current = null;
-    firstShake = true;
+    giftOpened = false;
     update('start');
     action.focus({preventScroll:true});
     track('restart');
     return;
   }
-  const duration = reduced.matches ? 0 : firstShake ? 1550 : 930;
-  stage.style.setProperty('--duration', duration + 'ms');
-  if (firstShake) track('first_shake');
-  firstShake = false;
+  if (count === 0) track('first_shake');
   update('busy');
-  if (duration) {
+  if (!reduced.matches) {
     await waitForAnimation('.globe', 'rock');
     if (!reduced.matches) {
       stage.classList.replace('shaking', 'freezing');
@@ -158,11 +150,35 @@ async function advance() {
     }
   }
   current = order[count++];
-  update(current === giftIndex ? 'gift' : count === order.length ? 'final' : 'wish');
+  update(count === order.length ? 'final' : 'wish');
   track('wish_received');
   if (count === wishes.length) track('completed');
 }
+function addPosters() {
+  modal.classList.add('with-posters');
+  for (const item of modal.querySelectorAll('li[data-film]')) {
+    const id = item.dataset.film;
+    const link = document.createElement('a');
+    link.className = 'poster';
+    link.href = 'https://www.kinopoisk.ru/film/' + id + '/';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.setAttribute('aria-label', item.querySelector('strong').textContent + ' на Кинопоиске, откроется в новой вкладке');
+    const img = document.createElement('img');
+    img.src = 'assets/posters/' + id + '.jpg';
+    img.alt = '';
+    img.width = 360;
+    img.height = 540;
+    link.append(img);
+    const description = document.createElement('div');
+    description.append(...item.childNodes);
+    item.append(link, description);
+  }
+}
 function openFilms() {
+  if (!count || phase === 'busy' || modal.open) return;
+  giftOpened = true;
+  if (withPosters && !modal.classList.contains('with-posters')) addPosters();
   byId('feedback').hidden = true;
   if (!exportFile) filmCard().then(blob => {
     if (exportFile) return;
@@ -175,13 +191,14 @@ function openFilms() {
   track('gift_opened');
 }
 modal.addEventListener('close', () => {
-  if (phase === 'gift') update('wish');
+  stage.classList.remove('is-gift');
 });
 byId('close').onclick = () => modal.close();
 modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
 action.onclick = stage.onclick = advance;
+gift.onclick = openFilms;
 
-// A shared wish is a preview. The recipient still has three shakes before the gift.
+// A shared wish is a preview. The recipient unlocks the gift with their own first shake.
 const initial = Number(url.searchParams.get('wish')) - 1;
 if (Number.isInteger(initial) && initial >= 0 && initial < wishes.length && initial !== giftIndex) {
   current = initial;
@@ -204,6 +221,7 @@ async function share(filmList) {
   const link = new URL('./', location.href);
   if (!/^https?:$/.test(link.protocol)) link.href = 'https://veshk.github.io/shar-2027/';
   if (root.dataset.layout === 'left') link.searchParams.set('layout', 'left');
+  if (withPosters) link.searchParams.set('covers', '1');
   const data = {title:document.title};
   if (filmList) {
     data.text = 'Кино для зимних вечеров. 14 фильмов от ВЭШ';
@@ -241,6 +259,7 @@ byId('sendFilms').onclick = async () => {
 };
 
 // The same PNG is used for downloads and native sharing.
+if (withPosters) byId('save').href = 'assets/films-posters.png';
 const filmImage = byId('save').getAttribute('href');
 async function filmCard() {
   const response = await fetch(filmImage);

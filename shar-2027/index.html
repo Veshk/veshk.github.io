@@ -13,20 +13,20 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="А вдруг это именно те слова, которые вам сейчас нужны?">
   <meta property="og:description" content="Мы собрали в этом шаре добрые пожелания на 2027 год. Какое из них достанется вам, решит случай. Хотя под Новый год случайности бывают особенно неслучайными.">
-  <meta property="og:image" content="https://veshk.github.io/shar-2027/assets/postcard.jpg?v=story1">
+  <meta property="og:image" content="https://veshk.github.io/shar-2027/assets/postcard.jpg?v=row1">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Снежный шар с новогодней ёлкой ВЭШ">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="assets/globe-main.webp" type="image/webp">
+  <link rel="icon" href="assets/vesh-icon.png" type="image/png">
   <link rel="preload" href="assets/cormorant-cyr.woff2" as="font" type="font/woff2" crossorigin>
   <script>
     if (new URLSearchParams(location.search).get('layout') === 'left') {
       document.documentElement.dataset.layout = 'left';
     }
   </script>
-  <link rel="stylesheet" href="style.css?v=story1">
-  <script defer src="globe.js?v=story1"></script>
+  <link rel="stylesheet" href="style.css?v=row1">
+  <script defer src="globe.js?v=row1"></script>
 </head>
 <body>
   <svg width="0" height="0" class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -48,23 +48,22 @@
     <div class="scene">
       <button type="button" class="stage" id="stage" aria-label="Потрясти снежный шар">
         <span class="globe" aria-hidden="true">
-          <img class="art base" src="assets/globe-main.webp" width="1200" height="1200" alt="" fetchpriority="high">
-          <img class="art clean" src="assets/globe-clean.webp" width="1200" height="1200" alt="">
-          <img class="orn v" src="assets/letter-v.webp" alt="" width="120" height="135">
-          <img class="orn e" src="assets/letter-e.webp" alt="" width="130" height="140">
-          <img class="orn sh" src="assets/letter-sh.webp" alt="" width="145" height="140">
-          <img class="orn tassel" src="assets/tassel.webp" alt="" width="75" height="120">
+          <img class="art base" src="assets/globe-tree.webp" width="1254" height="1254" alt="" fetchpriority="high">
+          <span class="orn v"><img src="assets/letter-v.webp" alt="" width="120" height="135"></span>
+          <span class="orn e"><img src="assets/letter-e.webp" alt="" width="130" height="140"></span>
+          <span class="orn sh"><img src="assets/letter-sh.webp" alt="" width="145" height="140"></span>
           <span class="art snow" id="snow"></span>
           <img class="art frost" src="assets/frost.webp" alt="" width="1200" height="1200">
           <img class="art parcel" src="assets/gift.webp" alt="" width="1200" height="1200">
         </span>
         <span class="wish" id="wish" aria-hidden="true"></span>
       </button>
+      <button type="button" class="icon" id="share" aria-label="Поделиться открыткой" title="Поделиться открыткой"><svg aria-hidden="true"><use href="#send"/></svg></button>
     </div>
     <footer>
       <div class="actions">
         <button type="button" class="primary" id="action"><svg aria-hidden="true"><use href="#spark"/></svg><span>Потрясти шар</span></button>
-        <button type="button" class="icon" id="share" aria-label="Поделиться открыткой" title="Поделиться открыткой"><svg aria-hidden="true"><use href="#send"/></svg></button>
+        <button type="button" class="primary" id="gift" aria-haspopup="dialog" aria-controls="modal" hidden><svg aria-hidden="true"><use href="#parcel"/></svg><span>Забрать подарок</span></button>
       </div>
       <p class="signature">С Новым годом, ваша ВЭШка!</p>
     </footer>
@@ -79,24 +78,24 @@
       </div>
       <div class="scroll" tabindex="0" role="region" aria-label="14 фильмов">
         <ol>
-          <li><strong>Король говорит! <small>(2010)</small></strong><span>О том, как важно найти собственный голос и человека, который поверит в тебя раньше, чем ты сам.</span></li>
-          <li><strong>Человек, который изменил все <small>(2011)</small></strong><span>О смелости поставить под сомнение привычные правила игры, даже когда весь профессиональный мир с тобой не согласен.</span></li>
-          <li><strong>Чудо на Гудзоне <small>(2016)</small></strong><span>О цене решений, которые приходится принимать за считаные секунды, опираясь на годы опыта.</span></li>
-          <li><strong>Форд против Феррари <small>(2019)</small></strong><span>О дружбе, увлеченности своим делом и людях, которым тесно в рамках корпоративных регламентов.</span></li>
-          <li><strong>Билли Эллиот <small>(2000)</small></strong><span>О смелости заниматься тем, что любишь, даже если окружающие уже придумали за тебя твое будущее.</span></li>
-          <li><strong>Всегда говори «Да» <small>(2008)</small></strong><span>О том, сколько интересного может произойти, если однажды изменить свою привычную реакцию на новое.</span></li>
-          <li><strong>Умница Уилл Хантинг <small>(1997)</small></strong><span>О том, как встреча с человеком, который сумел разглядеть тебя настоящего, может изменить всю жизнь.</span></li>
-          <li><strong>1+1 <small>(2011)</small></strong><span>О дружбе двух совершенно разных людей, которым оказалось удивительно хорошо быть собой рядом друг с другом.</span></li>
-          <li><strong>Скрытые фигуры <small>(2016)</small></strong><span>О трех женщинах, чей талант и настойчивость помогли изменить историю космонавтики и представления о человеческих возможностях.</span></li>
-          <li><strong>Джой <small>(2015)</small></strong><span>О женщине, которая увидела возможность для большого дела в самой обыкновенной бытовой проблеме.</span></li>
-          <li><strong>Человек, который познал бесконечность <small>(2015)</small></strong><span>О математическом гении, силе любопытства и необыкновенной дружбе ученика и наставника.</span></li>
-          <li><strong>Бойфренд из будущего <small>(2013)</small></strong><span>О человеке, которому понадобилась способность путешествовать во времени, чтобы научиться ценить самые обыкновенные дни.</span></li>
-          <li><strong>Душа <small>(2020)</small></strong><span>О том, как в погоне за делом всей жизни можно проглядеть саму жизнь.</span></li>
-          <li><strong>Эта замечательная жизнь <small>(1946)</small></strong><span>О возможности увидеть, насколько сильно наше существование меняет жизнь других людей.</span></li>
+          <li data-film="485311"><strong>Король говорит! <small>(2010)</small></strong><span>О том, как важно найти собственный голос и человека, который поверит в тебя раньше, чем ты сам.</span></li>
+          <li data-film="432791"><strong>Человек, который изменил все <small>(2011)</small></strong><span>О смелости поставить под сомнение привычные правила игры, даже когда весь профессиональный мир с тобой не согласен.</span></li>
+          <li data-film="805650"><strong>Чудо на Гудзоне <small>(2016)</small></strong><span>О цене решений, которые приходится принимать за считаные секунды, опираясь на годы опыта.</span></li>
+          <li data-film="835086"><strong>Форд против Феррари <small>(2019)</small></strong><span>О дружбе, увлеченности своим делом и людях, которым тесно в рамках корпоративных регламентов.</span></li>
+          <li data-film="610"><strong>Билли Эллиот <small>(2000)</small></strong><span>О смелости заниматься тем, что любишь, даже если окружающие уже придумали за тебя твое будущее.</span></li>
+          <li data-film="391772"><strong>Всегда говори «Да» <small>(2008)</small></strong><span>О том, сколько интересного может произойти, если однажды изменить свою привычную реакцию на новое.</span></li>
+          <li data-film="539"><strong>Умница Уилл Хантинг <small>(1997)</small></strong><span>О том, как встреча с человеком, который сумел разглядеть тебя настоящего, может изменить всю жизнь.</span></li>
+          <li data-film="535341"><strong>1+1 <small>(2011)</small></strong><span>О дружбе двух совершенно разных людей, которым оказалось удивительно хорошо быть собой рядом друг с другом.</span></li>
+          <li data-film="966036"><strong>Скрытые фигуры <small>(2016)</small></strong><span>О трех женщинах, чей талант и настойчивость помогли изменить историю космонавтики и представления о человеческих возможностях.</span></li>
+          <li data-film="713051"><strong>Джой <small>(2015)</small></strong><span>О женщине, которая увидела возможность для большого дела в самой обыкновенной бытовой проблеме.</span></li>
+          <li data-film="841613"><strong>Человек, который познал бесконечность <small>(2015)</small></strong><span>О математическом гении, силе любопытства и необыкновенной дружбе ученика и наставника.</span></li>
+          <li data-film="662596"><strong>Бойфренд из будущего <small>(2013)</small></strong><span>О человеке, которому понадобилась способность путешествовать во времени, чтобы научиться ценить самые обыкновенные дни.</span></li>
+          <li data-film="775273"><strong>Душа <small>(2020)</small></strong><span>О том, как в погоне за делом всей жизни можно проглядеть саму жизнь.</span></li>
+          <li data-film="348"><strong>Эта замечательная жизнь <small>(1946)</small></strong><span>О возможности увидеть, насколько сильно наше существование меняет жизнь других людей.</span></li>
         </ol>
       </div>
       <div class="modal-actions">
-        <a class="primary" id="save" download="Кино для зимних вечеров — ВЭШ 2027.png" href="assets/films.png?v=story1"><svg aria-hidden="true"><use href="#down"/></svg>Сохранить подборку</a>
+        <a class="primary" id="save" download="Кино для зимних вечеров — ВЭШ 2027.png" href="assets/films.png?v=row1"><svg aria-hidden="true"><use href="#down"/></svg>Сохранить подборку</a>
         <button type="button" class="icon" id="sendFilms" aria-label="Поделиться подборкой" title="Поделиться подборкой"><svg aria-hidden="true"><use href="#send"/></svg></button>
       </div>
       <p id="feedback" role="status" hidden></p>

@@ -48,28 +48,40 @@ header,footer{width:100%;display:flex;flex-direction:column;align-items:center;m
 h1{font:600 clamp(2.1rem,min(6.6dvh,5vw),4.8rem)/1.01 var(--display);letter-spacing:-.025em;text-wrap:balance;max-width:18em}
 h1 em{font-style:normal;color:var(--berry);white-space:nowrap}
 .intro{color:var(--secondary);text-wrap:balance;font-size:clamp(1rem,2.1dvh,1.32rem);margin-top:clamp(10px,1.7dvh,24px);max-width:44em;line-height:1.35}
-#action.claim{background:#7D2D24}
-#action.claim:hover{background:#68251d}
-.scene{position:relative;width:100%;height:100%;container-type:size;display:grid;place-items:center;min-height:0}
-.stage{display:block;position:relative;width:min(100%,55vh);width:min(100cqw,100cqh,820px);aspect-ratio:1;container-type:inline-size;outline-offset:3px;user-select:none;-webkit-user-select:none}
+.scene{--ball-size:min(100cqw,100cqh,820px);position:relative;width:100%;height:100%;container-type:size;display:grid;place-items:center;min-height:0}
+.stage{--duration:1.55s;display:block;position:relative;width:min(100%,55vh);width:var(--ball-size);aspect-ratio:1;container-type:inline-size;outline-offset:3px;user-select:none;-webkit-user-select:none}
 .stage:focus-visible{border-radius:46% 46% 22% 22%}
 .stage::before{content:"";position:absolute;inset:92% 6% -5%;background:radial-gradient(ellipse closest-side,#28476645,transparent);transform:scaleX(1.25)}
 .globe,.art{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .globe{transform-origin:50% 92%}
-.orn,.clean,.frost,.parcel{opacity:0}
-.orn{position:absolute;transform-origin:50% 0;height:auto}
-.v{left:34.44%;top:30.55%;width:13.33%}
-.e{left:52.22%;top:38.89%;width:14.44%}
-.sh{left:37.78%;top:50%;width:16.11%}
-.tassel{left:54.44%;top:13.33%;width:8.33%}
+.frost,.parcel{opacity:0}
+/* Align the visible letterforms. The three transparent sprites have different insets. */
+.orn{
+  position:absolute;top:37%;height:17%;transform-origin:50% 0;
+  filter:drop-shadow(.15cqw .48cqw .42cqw #26170d70);
+}
+.orn::before,.orn::after{
+  content:"";position:absolute;left:50%;transform:translateX(-50%);
+  background:linear-gradient(90deg,#925421,#f4c160 25%,#fff3a7 49%,#d18b2d 82%,#80501a);
+}
+.orn::before{
+  top:0;width:1.75cqw;height:34%;
+  background:radial-gradient(circle at 50% 82%,transparent 12%,#fbe69d 14%,#d29239 19%,transparent 22%),
+    linear-gradient(90deg,#ac621c,#ffeda6,#be7b2c) center top/max(1px,.32cqw) 72% no-repeat;
+}
+.orn::after{top:31.5%;width:2.65cqw;height:12%;border-radius:.5cqw .5cqw 0 0}
+.orn img{position:absolute;height:auto;max-width:none;z-index:1}
+.v{left:30.6%;width:10.15%}
+.e{left:43.45%;width:10.5%}
+.sh{left:56.6%;width:13%}
+.v img{width:144.58%;left:-24.1%;top:13.1%}
+.e img{width:152.94%;left:-52.94%;top:11.2%}
+.sh img{width:135.51%;left:-29.91%;top:12.3%}
 .snow{clip-path:ellipse(42% 39% at 50% 42%);overflow:hidden}
 .snow i{display:block;position:absolute;aspect-ratio:1;border-radius:50%;background:white;opacity:0}
 .idle .snow i:nth-child(-n+36){animation:fall 3.65s var(--start) linear both}
 .shaking .globe{animation:rock var(--duration) ease-in-out}
-.shaking .clean,.shaking .orn{opacity:1}
-.shaking .base{opacity:0}
 .shaking .orn{animation:swing var(--duration) ease-in-out}
-.shaking .e,.shaking .tassel{animation-direction:reverse}
 .shaking .snow i{animation:fall var(--time) var(--delay) linear both}
 /* The clear ellipse contracts inside the glass, leaving the stand untouched. */
 @property --clear-radius{syntax:"<percentage>";inherits:false;initial-value:-24%}
@@ -96,12 +108,48 @@ h1 em{font-style:normal;color:var(--berry);white-space:nowrap}
 .story .wish{font-size:min(5cqw,3.25rem)}
 .is-gift .wish{inset:16.5% 15% 42%;font-size:min(5cqw,3.25rem);line-height:1.11}
 @keyframes rock{0%,100%{transform:rotate(0)}16%{transform:rotate(-4deg)}36%{transform:rotate(5deg)}56%{transform:rotate(-3deg)}72%{transform:rotate(1.7deg)}88%{transform:rotate(-.7deg)}}
-@keyframes swing{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}43%{transform:rotate(-14deg)}69%{transform:rotate(7deg)}84%{transform:rotate(-3deg)}}
+@keyframes swing{0%,100%{transform:rotate(0)}20%{transform:rotate(9deg)}43%{transform:rotate(-9deg)}69%{transform:rotate(5deg)}84%{transform:rotate(-2deg)}}
 @keyframes fall{0%{opacity:0;transform:translate(0,-6cqw)}15%,75%{opacity:.94}100%{opacity:0;transform:translate(var(--drift),73cqw)}}
 .actions,.modal-actions{display:flex;gap:12px;align-items:center;justify-content:center;position:relative}
-.actions{width:min(100%,clamp(348px,45dvh,420px))}
-#action{padding:0 10px;line-height:1.15;text-wrap:balance}
-#action svg{flex:none}
+
+#share{
+  position:absolute;top:calc((100% - var(--ball-size))/2);
+  right:calc((100% - var(--ball-size))/2);
+  background:#f9fcffcf;border-color:#aec6da;color:#24486a;
+}
+#share:hover{background:#fff;border-color:#759bbd}
+#share svg{width:20px;height:20px}
+footer{container-type:inline-size}
+.actions{
+  display:grid;width:min(100%,clamp(516px,68dvh,636px));
+  grid-template-columns:minmax(0,1.21fr) minmax(0,1fr);gap:clamp(8px,2.7cqw,14px);
+}
+.actions:has(#gift[hidden]){
+  width:min(100%,clamp(214px,32dvh,298px));grid-template-columns:minmax(0,1fr);
+}
+.actions .primary{
+  padding:0 12px;gap:9px;min-height:52px;
+  font:550 clamp(1rem,2.05dvh,1.2rem)/1.23 Inter,sans-serif;
+  letter-spacing:-.014em;text-wrap:balance;border-radius:12px;
+}
+.actions svg{flex:none;width:20px;height:20px}
+#gift{background:#fffdfaec;color:#7d2d24;border:1px solid #bc796e;box-shadow:none}
+#gift svg{color:inherit}
+#gift:hover{background:#fff4ef;border-color:#963c30}
+#gift:disabled{background:#f8fbff;color:#866461;border-color:#cdb6b2;cursor:wait}
+@container(max-width:500px){
+  .actions .primary{padding-inline:7px;gap:6px;font-size:clamp(.875rem,4cqw,.975rem)}
+  .actions svg{width:18px;height:18px}
+  .actions{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+}
+@container(max-width:392px){
+  .actions:not(:has(#gift[hidden])) #action span{max-width:7.3em}
+  #gift span{max-width:5.5em}
+}
+@container(max-width:335px){
+  .actions .primary{padding-inline:5px;gap:5px}
+  .actions svg{width:16px;height:16px}
+}
 .icon,.primary{display:inline-flex;align-items:center;justify-content:center;transition:background-color .2s,color .2s,transform .2s;min-height:46px}
 .primary{gap:12px;background:var(--ink);color:white;width:100%;height:clamp(48px,6.5dvh,64px);border-radius:13px;font-size:clamp(1.06rem,2.25dvh,1.32rem);font-weight:700;box-shadow:0 6px 16px #173a5d21}
 .primary[aria-disabled=true]{background:#36536e}
@@ -168,6 +216,27 @@ li span{display:block;font-size:.94rem;line-height:1.32;color:#554e4b;text-wrap:
   .cinema h2{font-size:1.22rem}
   .modal-actions{padding-block:5px}
 }
+/* Film cards with optional 2:3 posters. */
+.with-posters li{
+  display:grid;grid-template-columns:clamp(58px,18vw,82px) minmax(0,1fr);
+  gap:clamp(10px,3vw,16px);align-items:start;
+}
+.with-posters li strong{text-wrap:balance}
+.poster{display:block;border-radius:5px}
+.poster img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:inherit}
+@media(min-width:860px){
+  #modal.with-posters{width:min(96%,1260px)}
+  .with-posters .scroll ol{column-gap:28px}
+  .with-posters li{
+    grid-template-columns:clamp(45px,calc((100dvh - 252px)/10.5),74px) minmax(0,1fr);
+    gap:14px;align-items:center;padding-block:5px;
+  }
+}
+@media(max-width:500px){
+  .with-posters .scroll{--side:14px}
+  .with-posters li{padding-block:12px}
+  .with-posters li span{font-size:.875rem;line-height:1.35}
+}
 #feedback{padding:4px 12px 10px;text-align:center;overflow-wrap:anywhere}
 #copy form{display:grid;gap:16px;padding:24px}
 #copy input{min-width:0;padding:14px;border:1px solid #9bb9cd}
@@ -178,8 +247,6 @@ li span{display:block;font-size:.94rem;line-height:1.32;color:#554e4b;text-wrap:
   footer{align-self:start}
   h1{font-size:clamp(1.75rem,8vw,2.9rem);max-width:15em}
   .intro{font-size:clamp(.94rem,4vw,1.1rem);max-width:31em}
-
-  .actions{width:min(100%,336px);gap:8px}
   .primary{font-size:1rem;gap:7px}
   .signature{font-size:min(11.25vw,3.2rem)}
   #sky svg{opacity:.5}
@@ -204,11 +271,9 @@ li span{display:block;font-size:.94rem;line-height:1.32;color:#554e4b;text-wrap:
   h1{font-size:min(4.7vw,7.6dvh)}
   .intro{font-size:clamp(.815rem,3.8dvh,1rem);margin-top:8px;line-height:1.25;max-width:32em}
   .signature{font-size:clamp(2.1rem,9dvh,2.9rem);margin-top:6px}
-  .actions{width:min(100%,330px);gap:7px}
   .primary{font-size:1rem;height:46px;gap:7px}
 }
 @media(max-width:350px){
-  .actions .primary{font-size:.96rem}
   .modal-actions{gap:7px;padding:12px}
   #save{gap:5px;font-size:.875rem}
   .modal-actions .icon{width:44px}
@@ -232,14 +297,12 @@ li span{display:block;font-size:.94rem;line-height:1.32;color:#554e4b;text-wrap:
     grid-template-rows:1fr auto auto 1fr;
     column-gap:clamp(14px,2.4vw,48px);row-gap:0;
   }
-  [data-layout=left] .scene{grid-area:1/1/5/2;height:100%;min-height:0}
-  [data-layout=left] .stage{width:min(100cqw,100cqh,1120px)}
+  [data-layout=left] .scene{grid-area:1/1/5/2;height:100%;min-height:0;--ball-size:min(100cqw,100cqh,1120px)}
   [data-layout=left] .stage::before{inset:92% 6% -3%}
   [data-layout=left] header{grid-area:2/2;align-self:center}
   [data-layout=left] footer{grid-area:3/2;align-self:center;padding-top:clamp(10px,2.1dvh,28px)}
   [data-layout=left] h1{font-size:clamp(1.8rem,min(4.15vw,7.5dvh),5.15rem);line-height:1.03}
   [data-layout=left] .intro{max-width:26em;font-size:clamp(.95rem,min(1.68vw,2.58dvh),1.6rem);margin-block:clamp(15px,3dvh,36px) clamp(6px,1.6dvh,22px);line-height:1.42}
-  [data-layout=left] .actions{width:min(100%,clamp(330px,44dvh,428px))}
   [data-layout=left] .signature{margin-top:clamp(16px,3.8dvh,52px);font-size:min(5.1vw,6.6dvh,5.4rem)}
   [data-layout=left] #sky svg:nth-child(6),
   [data-layout=left] #sky svg:nth-child(10),
@@ -259,7 +322,7 @@ li span{display:block;font-size:.94rem;line-height:1.32;color:#554e4b;text-wrap:
   [data-layout=left] h1{font-size:min(4.4vw,7.7dvh)}
   [data-layout=left] .intro{font-size:clamp(.81rem,3.9dvh,1rem);margin-block:8px;line-height:1.22}
   [data-layout=left] #sky svg:nth-child(4){display:none}
-  [data-layout=left] .actions{gap:7px}
+
   [data-layout=left] footer{padding-top:8px}
   [data-layout=left] .signature{font-size:min(5vw,9.3dvh);margin-top:8px}
 }
