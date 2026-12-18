@@ -20,8 +20,13 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/globe-main.webp" type="image/webp">
   <link rel="preload" href="assets/cormorant-cyr.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=gift3">
-  <script defer src="globe.js?v=gift3"></script>
+  <script>
+    if (new URLSearchParams(location.search).get('layout') === 'left') {
+      document.documentElement.dataset.layout = 'left';
+    }
+  </script>
+  <link rel="stylesheet" href="style.css?v=split1">
+  <script defer src="globe.js?v=split1"></script>
 </head>
 <body>
   <svg width="0" height="0" class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">

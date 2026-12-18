@@ -36,7 +36,7 @@ svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-wi
 #sky{position:absolute;inset:0}
 #sky i,#sky svg{position:absolute;transform:translate(-50%,-50%) rotate(var(--turn))}
 #sky i{aspect-ratio:1;border-radius:50%;background:white;box-shadow:0 1px 5px #aac6dc50}
-#sky svg{stroke-width:.7;aspect-ratio:1;height:auto}
+#sky svg{left:var(--sky-x);stroke-width:.7;aspect-ratio:1;height:auto}
 main{
   position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;
   text-align:center;align-items:center;gap:var(--gap);height:100vh;height:100dvh;min-height:545px;
@@ -227,4 +227,54 @@ li span{display:block;font-size:.94rem;line-height:1.32;color:#554e4b;text-wrap:
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* Keep the wish inside the globe in both layouts. */
+@media (min-width:550px) and (min-aspect-ratio:1/1){
+  [data-layout=left] main{
+    --edge:min(3.2vmin,40px);
+    width:min(100%,182dvh,2090px);min-height:310px;margin:auto;
+    padding-block:max(4.5dvh,env(safe-area-inset-top)) max(4.5dvh,env(safe-area-inset-bottom));
+    padding-inline:max(var(--edge),env(safe-area-inset-left)) max(var(--edge),env(safe-area-inset-right));
+    grid-template-columns:minmax(0,55fr) minmax(0,45fr);
+    grid-template-rows:1fr auto auto 1fr;
+    column-gap:clamp(14px,2.4vw,48px);row-gap:0;
+  }
+  [data-layout=left] .scene{grid-area:1/1/5/2;height:100%;min-height:0}
+  [data-layout=left] .stage{width:min(100cqw,100cqh,1120px)}
+  [data-layout=left] .stage::before{inset:92% 6% -3%}
+  [data-layout=left] .wish{font-size:clamp(1.04rem,6.1cqw,4rem)}
+  [data-layout=left] .is-gift .wish{font-size:clamp(1rem,5.65cqw,3.8rem)}
+  [data-layout=left] header{grid-area:2/2;align-self:center}
+  [data-layout=left] footer{grid-area:3/2;align-self:center;padding-top:clamp(10px,2.1dvh,28px)}
+  [data-layout=left] .brand{height:clamp(84px,15dvh,168px);margin-bottom:clamp(18px,5dvh,58px)}
+  [data-layout=left] h1{font-size:clamp(2rem,min(4.65vw,8.2dvh),5.8rem);line-height:1.04}
+  [data-layout=left] h1 em{white-space:nowrap}
+  [data-layout=left] .subtitle{height:clamp(38px,5.5dvh,48px);margin-top:clamp(18px,5dvh,58px)}
+  [data-layout=left] .actions{width:min(100%,clamp(284px,36dvh,380px))}
+  [data-layout=left] #share{position:static}
+  [data-layout=left] .signature{margin-top:clamp(16px,3.8dvh,52px);font-size:min(5.1vw,6.6dvh,5.4rem)}
+  [data-layout=left] #sky svg:nth-child(6),
+  [data-layout=left] #sky svg:nth-child(10),
+  [data-layout=left] #sky svg:nth-child(11),
+  [data-layout=left] #sky svg:nth-child(13){display:none}
+  [data-layout=left] #sky svg:first-child{left:5%}
+  [data-layout=left] #sky svg:nth-child(4){left:97%}
+  [data-layout=left] #sky svg:nth-child(7){left:96%}
+  [data-layout=left] #sky svg:nth-child(14){left:4%}
+  [data-layout=left] #sky svg:nth-child(15){left:93%}
+}
+@media (min-width:550px) and (min-aspect-ratio:1/1) and (max-height:560px){
+  [data-layout=left] main{
+    padding-block:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-bottom));
+    padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right));
+    grid-template-columns:50fr 50fr;column-gap:5px;
+  }
+  [data-layout=left] .brand{height:clamp(54px,18dvh,86px);margin-bottom:4dvh}
+  [data-layout=left] h1{font-size:min(4.8vw,9dvh)}
+  [data-layout=left] .subtitle{margin-top:4dvh;height:36px;font-size:.95rem}
+  [data-layout=left] #sky svg:nth-child(4){display:none}
+  [data-layout=left] .actions{gap:7px}
+  [data-layout=left] footer{padding-top:8px}
+  [data-layout=left] .signature{font-size:min(5vw,9.3dvh);margin-top:8px}
 }

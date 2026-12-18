@@ -70,7 +70,7 @@ function decorate() {
   const glint = '<path fill="currentColor" stroke="none" d="M20 0Q21 19 39 20Q21 21 20 40Q19 21 1 20Q19 19 20 0Z"/>';
   const positions = [[13,23,56],[84,16,39],[25,65,41],[92,73,74],[6,81,36],[76,37,27],[91,41,20],[26,33,22],[16,52,16],[78,70,19],[68,80,16],[31,11,16],[70,13,16],[8,62,20],[88,30,13],[29,79,12]];
   sky.innerHTML = positions.map(([x,y,size],i) =>
-    '<svg viewBox="0 0 40 40" style="left:'+x+'%;top:'+y+'%;width:min('+size+'px,'+size/9+'vw);color:'+
+    '<svg viewBox="0 0 40 40" style="--sky-x:'+x+'%;top:'+y+'%;width:min('+size+'px,'+size/9+'vw);color:'+
     (i<6?'#88abc99c':'#bc843aff')+';--turn:'+(i<6?i*14:0)+'deg">'+(i<6?crystal:glint)+'</svg>').join('');
   let seed = 2027;
   const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
@@ -220,6 +220,7 @@ function notify(text) {
 async function share(filmList) {
   const link = new URL('./', location.href);
   if (!/^https?:$/.test(link.protocol)) link.href = 'https://veshk.github.io/shar-2027/';
+  if (root.dataset.layout === 'left') link.searchParams.set('layout', 'left');
   const data = {title:document.title};
   if (filmList) {
     link.searchParams.set('gift','films');
