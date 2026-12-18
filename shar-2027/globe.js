@@ -5,7 +5,6 @@ const action = byId('action');
 const modal = byId('modal');
 const gift = byId('gift');
 const subtitle = byId('subtitle');
-const intro = subtitle.textContent;
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 const url = new URL(location.href);
 const root = document.documentElement;
@@ -18,7 +17,6 @@ const wishes = [
   'Пусть поводов удивляться будет больше, чем поводов беспокоиться',
   'Пусть в вашем SWOT-анализе жизни преобладают возможности'
 ];
-const filmWish = 'Иногда для новой идеи достаточно хорошего кино';
 // Demo events stay on the page. A production integration may subscribe to this event.
 function track(name) {
   document.dispatchEvent(new CustomEvent('vesh:globe', { detail: { name } }));
@@ -104,33 +102,42 @@ try { unlocked = localStorage.getItem(giftKey) === 'open'; } catch {}
 let phase = 'start';
 let order = shuffled();
 let count = 0;
-let offered = false;
 let current = null;
 let firstShake = true;
 let exportFile;
 
-function update(next, text, label, caption = intro) {
+function update(next, text, label, caption = '') {
   phase = next;
   const busy = phase === 'busy';
   stage.className = 'stage ' + (busy ? 'shaking' : text ? 'revealed' : 'idle') +
     (phase === 'gift' ? ' is-gift' : '');
   byId('wish').textContent = text;
   subtitle.textContent = caption;
+  if (phase === 'final') subtitle.textContent = 'Пусть все семь пожеланий сбудутся!';
+  gift.querySelector('span').textContent = unlocked ? 'Мой подарок' : 'Забрать подарок от ВЭШ';
+  action.classList.toggle('claim', phase === 'gift');
+  for (const control of [stage, action]) {
+    control.setAttribute('aria-disabled', String(busy));
+    if (phase === 'gift') control.setAttribute('aria-haspopup', 'dialog');
+    else control.removeAttribute('aria-haspopup');
+  }
   action.querySelector('span').textContent = label;
   action.querySelector('use').setAttribute('href', phase === 'gift' ? '#parcel' : '#spark');
   stage.setAttribute('aria-label', label);
-  for (const control of [stage, action]) control.setAttribute('aria-disabled', String(busy));
-  gift.hidden = !unlocked || phase === 'gift';
+  gift.hidden = busy || phase === 'gift';
   gift.disabled = busy;
   byId('share').disabled = busy;
-  byId('share').title = phase === 'gift' ? 'Поделиться подборкой' : text ? 'Поделиться пожеланием' : 'Поделиться открыткой';
+  byId('share').title = text ? 'Поделиться пожеланием' : 'Поделиться открыткой';
   byId('share').setAttribute('aria-label', byId('share').title);
   byId('announce').textContent = [text, label].filter(Boolean).join('. ');
 }
 function displayWish() {
+  if (count === 1 && !unlocked) {
+    update('gift', wishes[current], 'Забрать подарок', 'Ваш подарок — подборка фильмов для зимних вечеров.');
+    return;
+  }
   const last = count === wishes.length;
-  update(last ? 'final' : 'wish', wishes[current], last ? 'Начать заново' : 'Ещё пожелание',
-    last ? 'Все семь пожеланий у вас. Пусть они сбудутся!' : intro);
+  update(last ? 'final' : 'wish', wishes[current], last ? 'Начать заново' : 'Ещё пожелание');
 }
 function advance() {
   if (phase === 'busy') return;
@@ -143,22 +150,16 @@ function advance() {
     track('restart');
     return;
   }
-  const surprise = count === 1 && !offered;
   const duration = reduced.matches ? 0 : firstShake ? 1550 : 930;
   stage.style.setProperty('--duration', duration + 'ms');
   if (firstShake) track('first_shake');
   firstShake = false;
-  update('busy', '', 'Снежная магия…');
+  update('busy', '', 'Снежная магия…', 'Ваше пожелание уже близко…');
   window.setTimeout(() => {
-    if (surprise) {
-      offered = true;
-      update('gift', filmWish, 'Открыть подарок', 'В шаре вас ждёт ещё один сюрприз.');
-    } else {
-      current = order[count++];
-      displayWish();
-      track('wish_received');
-      if (count === wishes.length) track('completed');
-    }
+    current = order[count++];
+    displayWish();
+    track('wish_received');
+    if (count === wishes.length) track('completed');
   }, duration);
 }
 function openFilms() {
@@ -179,7 +180,9 @@ modal.addEventListener('close', () => {
   if (phase === 'gift') {
     displayWish();
     action.focus({preventScroll:true});
-  } else gift.hidden = false;
+  } else {
+    gift.querySelector('span').textContent = 'Мой подарок';
+  }
 });
 byId('close').onclick = () => modal.close();
 modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
@@ -193,7 +196,7 @@ if (/^[1-7]$/.test(initial || '')) {
   displayWish();
 } else {
   update('start', '', 'Потрясти шар');
-  if (url.searchParams.get('gift') === 'films') { offered = true; openFilms(); }
+  if (url.searchParams.get('gift') === 'films') openFilms();
 }
 
 let messageTimer;
@@ -232,7 +235,7 @@ async function share(filmList) {
     input.select();
   }
 }
-byId('share').onclick = () => share(phase === 'gift');
+byId('share').onclick = () => share(false);
 byId('sendFilms').onclick = async () => {
   if (exportFile && navigator.canShare?.({files:[exportFile]})) {
     try { await navigator.share({files:[exportFile]});track('gift_exported');return; }
@@ -247,4 +250,7 @@ async function filmCard() {
   if (!response.ok) throw new Error('PNG');
   return response.blob();
 }
-byId('save').addEventListener('click', () => track('gift_download'));
+byId('save').addEventListener('click', () => {
+  track('gift_download');
+  byId('save').lastChild.textContent = 'Скачать ещё раз';
+});
