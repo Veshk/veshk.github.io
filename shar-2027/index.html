@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru" data-brand="logo">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e9f2fa">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Новогодний шар пожеланий 2027 | ВЭШ</title>
+  <meta name="description" content="Потрясите снежный шар, получите пожелание на 2027 год и откройте подарок от Высшей экономической школы.">
+  <link rel="canonical" href="https://veshk.github.io/shar-2027/">
+  <meta property="og:url" content="https://veshk.github.io/shar-2027/">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Что приготовил вам 2027 год?">
+  <meta property="og:description" content="Потрясите снежный шар и откройте новогоднее пожелание и подарок от ВЭШ.">
+  <meta property="og:image" content="https://veshk.github.io/shar-2027/assets/postcard.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Снежный шар с новогодней ёлкой ВЭШ">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/globe-main.webp" type="image/webp">
+  <link rel="preload" href="assets/cormorant-cyr.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="globe.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="spark" viewBox="0 0 24 24"><path d="M10 3c1 6 2 8 8 9-6 1-7 3-8 9-1-6-2-8-8-9 6-1 7-3 8-9Z"/><path d="M19 1v6m-3-3h6m-2 12v5m-2.5-2.5h5"/></symbol>
+      <symbol id="parcel" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="4" rx="1"/><path d="M4 11v10h16V11M12 7v14M12 7C11-2 1 1 6 6Q7 7 12 7C13-2 23 1 18 6Q17 7 12 7Z"/></symbol>
+      <symbol id="send" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H4a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></symbol>
+      <symbol id="down" viewBox="0 0 24 24"><path d="M12 16V3m-5 8 5 5 5-5M4 16v5h16v-5"/></symbol>
+      <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+    </defs>
+  </svg>
+  <div class="winter" aria-hidden="true"><div id="sky"></div></div>
+  <main>
+    <header>
+      <a class="brand" href="https://veshk.ru/" target="_blank" rel="noopener" aria-label="Высшая экономическая школа, сайт откроется в новой вкладке">
+        <img id="logo" src="../brand-studio/assets/logo-stacked.png" alt="Высшая экономическая школа" width="583" height="456">
+        <span>Высшая экономическая школа</span>
+      </a>
+      <h1>Что приготовил вам <em>2027&nbsp;год?</em></h1>
+      <p class="subtitle" id="subtitle">Немного волшебства вместо прогнозов, таблиц и&nbsp;планов развития.</p>
+    </header>
+    <div class="scene">
+      <button type="button" class="stage" id="stage" aria-label="Потрясти снежный шар">
+        <span class="globe" aria-hidden="true">
+          <img class="art base" src="assets/globe-main.webp" width="1200" height="1200" alt="" fetchpriority="high">
+          <img class="art clean" src="assets/globe-clean.webp" width="1200" height="1200" alt="">
+          <img class="orn v" src="assets/letter-v.webp" alt="" width="120" height="135">
+          <img class="orn e" src="assets/letter-e.webp" alt="" width="130" height="140">
+          <img class="orn sh" src="assets/letter-sh.webp" alt="" width="145" height="140">
+          <img class="orn tassel" src="assets/tassel.webp" alt="" width="75" height="120">
+          <span class="art snow" id="snow"></span>
+          <img class="art frost" src="assets/frost.webp" alt="" width="1200" height="1200">
+          <img class="art parcel" src="assets/gift.webp" alt="" width="1200" height="1200">
+        </span>
+        <span class="wish" id="wish" aria-hidden="true"></span>
+      </button>
+    </div>
+    <footer>
+      <div class="actions">
+        <button type="button" class="icon" id="gift" aria-label="Вернуться к подборке фильмов" title="Подборка фильмов" hidden><svg aria-hidden="true"><use href="#parcel"/></svg></button>
+        <button type="button" class="primary" id="action"><svg aria-hidden="true"><use href="#spark"/></svg><span>Потрясти шар</span></button>
+        <button type="button" class="icon" id="share" aria-label="Поделиться открыткой" title="Поделиться открыткой"><svg aria-hidden="true"><use href="#send"/></svg></button>
+      </div>
+      <p class="signature">С Новым годом, ваша ВЭШка!</p>
+    </footer>
+  </main>
+  <div class="variants" hidden>
+    <button class="icon" type="button" aria-label="Сравнить варианты шапки" title="Варианты шапки" aria-controls="choices" aria-expanded="false" id="compare">Аа</button>
+    <div id="choices" hidden role="group" aria-label="Оформление шапки">
+      <button type="button" data-option="logo">Компактный логотип ВЭШ</button>
+      <button type="button" data-option="serif">Cormorant Garamond</button>
+      <button type="button" data-option="lato">Lato</button>
+      <a id="clean" href="./">Скрыть переключатель</a>
+    </div>
+  </div>
+  <p class="sr" id="announce" role="status" aria-atomic="true"></p>
+  <output id="message" hidden></output>
+  <dialog id="modal" aria-labelledby="gift-title">
+    <div class="window">
+      <button type="button" class="icon close" id="close" aria-label="Закрыть подарок"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+      <div class="scroll">
+        <div class="cinema">
+          <img src="../brand-studio/assets/logo-stacked.png" alt="Высшая экономическая школа" width="583" height="456">
+          <h2 tabindex="-1" id="gift-title" autofocus>Кино для<br> зимних вечеров</h2>
+        </div>
+        <ol>
+          <li><strong>Невероятная жизнь Уолтера Митти</strong><span>О смелости выйти за рамки привычного и увидеть новые возможности.</span></li>
+          <li><strong>Стажёр</strong><span>О любопытстве, опыте и человеческом взгляде на работу.</span></li>
+          <li><strong>Человек, который изменил всё</strong><span>О силе аналитики и смелости принимать нестандартные решения.</span></li>
+          <li><strong>Джули и Джулия</strong><span>О маленьких шагах, дисциплине и удовольствии от процесса.</span></li>
+        </ol>
+      </div>
+      <div class="modal-actions">
+        <a class="primary" id="save" download="Кино на каникулы — ВЭШ 2027.png" href="assets/films.png"><svg aria-hidden="true"><use href="#down"/></svg>Сохранить подборку</a>
+        <button type="button" class="icon" id="sendFilms" aria-label="Поделиться подборкой" title="Поделиться подборкой"><svg aria-hidden="true"><use href="#send"/></svg></button>
+      </div>
+      <p id="feedback" role="status" hidden></p>
+    </div>
+  </dialog>
+  <dialog id="copy" aria-labelledby="copy-title">
+    <form method="dialog">
+      <h2 id="copy-title">Ссылка на открытку</h2>
+      <input type="text" readonly aria-label="Скопируйте ссылку">
+      <button type="submit" class="primary">Закрыть</button>
+    </form>
+  </dialog>
+</body>
+</html>
