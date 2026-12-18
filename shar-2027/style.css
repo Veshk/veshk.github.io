@@ -89,9 +89,27 @@ h1 em{font-style:normal;color:var(--berry)}
 .shaking .orn{animation:swing var(--duration) ease-in-out}
 .shaking .e,.shaking .tassel{animation-direction:reverse}
 .shaking .snow i{animation:fall var(--time) var(--delay) linear both}
-.frost,.wish,.parcel{transition:opacity .32s ease-out}
+/* The clear ellipse contracts inside the glass, leaving the stand untouched. */
+@property --clear-radius{syntax:"<percentage>";inherits:false;initial-value:-24%}
+.frost,.parcel{transition:opacity .28s ease-out}
+.freezing .frost{
+  --ice:radial-gradient(ellipse 42% 42% at 49% 44%,transparent var(--clear-radius),#000 calc(var(--clear-radius) + 22%));
+  -webkit-mask-image:var(--ice);mask-image:var(--ice);
+  animation:freeze-glass 1.65s ease-in-out both;
+}
+@keyframes freeze-glass{
+  from{--clear-radius:106%;opacity:0}
+  18%{opacity:1}
+  to{--clear-radius:-24%;opacity:1}
+}
 .wish{position:absolute;inset:22% 17% 37%;display:grid;place-items:center;opacity:0;font:600 clamp(1.04rem,6.1cqw,2.65rem)/1.05 var(--display);letter-spacing:-.015em;text-wrap:balance;color:#112d4a}
-.revealed .frost,.revealed .wish,.is-gift .parcel{opacity:1}
+.revealed .frost{opacity:1;transition:none}
+.revealed.is-gift .parcel{opacity:1;transition:opacity .65s ease-out}
+.wish{transform:translateY(.2em);transition:opacity .25s ease-out,transform .28s ease-out}
+.revealed .wish{
+  opacity:1;transform:none;
+  transition:opacity .8s ease-in-out,transform .85s cubic-bezier(.22,.7,.28,1);
+}
 .is-gift .wish{inset:19% 16% 43%;font-size:clamp(1rem,5.65cqw,2.4rem)}
 @keyframes rock{0%,100%{transform:rotate(0)}16%{transform:rotate(-4deg)}36%{transform:rotate(5deg)}56%{transform:rotate(-3deg)}72%{transform:rotate(1.7deg)}88%{transform:rotate(-.7deg)}}
 @keyframes swing{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}43%{transform:rotate(-14deg)}69%{transform:rotate(7deg)}84%{transform:rotate(-3deg)}}

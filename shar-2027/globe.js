@@ -111,14 +111,16 @@ function update(next, text = '') {
   phase = next;
   const busy = phase === 'busy';
   const hasWish = count > 0;
-  const showParcel = hasWish && !busy && !unlocked;
+  const withParcel = hasWish && !unlocked;
+  const showParcel = withParcel && !busy;
   const final = phase === 'final';
   const nextLabel = final ? 'Начать заново' : 'Ещё пожелание';
   const label = hasWish ? 'Забрать подарок' : busy ? 'Снежная магия…' : 'Потрясти шар';
 
   stage.className = 'stage ' + (busy ? 'shaking' : hasWish ? 'revealed' : 'idle') +
-    (showParcel ? ' is-gift' : '');
-  byId('wish').textContent = text;
+    (withParcel ? ' is-gift' : '');
+  // Leave the previous wish in place while the glass clears.
+  if (!busy) byId('wish').textContent = text;
   subtitle.textContent = busy && !hasWish ? 'Ваше пожелание уже близко…' : '';
   gift.hidden = hasWish || busy;
   gift.querySelector('span').textContent = unlocked ? 'Мой подарок' : 'Забрать подарок от ВЭШ';
@@ -150,7 +152,13 @@ function update(next, text = '') {
 function displayWish() {
   update(count === wishes.length ? 'final' : 'wish', wishes[current]);
 }
-function advance() {
+async function waitForAnimation(selector, name) {
+  const element = stage.querySelector(selector);
+  const animation = element.getAnimations?.().find(item => item.animationName === name);
+  // Reduced motion can skip an animation or cancel it mid-play.
+  if (animation) await animation.finished.catch(() => {});
+}
+async function advance() {
   if (phase === 'busy') return;
   if (phase === 'final') {
     order = shuffled();
@@ -166,12 +174,17 @@ function advance() {
   if (firstShake) track('first_shake');
   firstShake = false;
   update('busy');
-  window.setTimeout(() => {
-    current = order[count++];
-    displayWish();
-    track('wish_received');
-    if (count === wishes.length) track('completed');
-  }, duration);
+  if (duration) {
+    await waitForAnimation('.globe', 'rock');
+    if (!reduced.matches) {
+      stage.classList.replace('shaking', 'freezing');
+      await waitForAnimation('.frost', 'freeze-glass');
+    }
+  }
+  current = order[count++];
+  displayWish();
+  track('wish_received');
+  if (count === wishes.length) track('completed');
 }
 function openFilms() {
   unlocked = true;
@@ -195,7 +208,11 @@ modal.addEventListener('close', () => {
 byId('close').onclick = () => modal.close();
 modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
 action.onclick = () => count > 0 ? openFilms() : advance();
-stage.onclick = () => stage.classList.contains('is-gift') ? openFilms() : advance();
+stage.onclick = () => {
+  if (phase === 'busy') return;
+  if (stage.classList.contains('is-gift')) openFilms();
+  else advance();
+};
 more.onclick = advance;
 gift.onclick = openFilms;
 const initial = url.searchParams.get('wish');
