@@ -1,19 +1,19 @@
 <!doctype html>
-<html lang="ru" data-brand="logo">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#e9f2fa">
   <meta name="robots" content="noindex,nofollow">
   <title>Новогодний шар пожеланий 2027 | ВЭШ</title>
-  <meta name="description" content="Потрясите снежный шар, получите пожелание на 2027 год и откройте подарок от Высшей экономической школы.">
+  <meta name="description" content="Мы собрали в этом шаре добрые пожелания на 2027 год. Какое из них достанется вам, решит случай. Хотя под Новый год случайности бывают особенно неслучайными.">
   <link rel="canonical" href="https://veshk.github.io/shar-2027/">
   <meta property="og:url" content="https://veshk.github.io/shar-2027/">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Что приготовил вам 2027 год?">
-  <meta property="og:description" content="Потрясите снежный шар и откройте новогоднее пожелание и подарок от ВЭШ.">
-  <meta property="og:image" content="https://veshk.github.io/shar-2027/assets/postcard.jpg">
+  <meta property="og:title" content="А вдруг это именно те слова, которые вам сейчас нужны?">
+  <meta property="og:description" content="Мы собрали в этом шаре добрые пожелания на 2027 год. Какое из них достанется вам, решит случай. Хотя под Новый год случайности бывают особенно неслучайными.">
+  <meta property="og:image" content="https://veshk.github.io/shar-2027/assets/postcard.jpg?v=story1">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Снежный шар с новогодней ёлкой ВЭШ">
@@ -25,8 +25,8 @@
       document.documentElement.dataset.layout = 'left';
     }
   </script>
-  <link rel="stylesheet" href="style.css?v=frost1">
-  <script defer src="globe.js?v=frost1"></script>
+  <link rel="stylesheet" href="style.css?v=story1">
+  <script defer src="globe.js?v=story1"></script>
 </head>
 <body>
   <svg width="0" height="0" class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -42,20 +42,8 @@
   <div class="winter" aria-hidden="true"><div id="sky"></div></div>
   <main>
     <header>
-      <a class="brand" href="https://veshk.ru/" target="_blank" rel="noopener" aria-label="Высшая экономическая школа, сайт откроется в новой вкладке">
-        <img id="logo" src="../brand-studio/assets/logo-stacked.png" alt="Высшая экономическая школа" width="583" height="456">
-        <span>Высшая экономическая школа</span>
-      </a>
-      <h1>Что приготовил вам <em>2027&nbsp;год?</em></h1>
-      <div class="subtitle">
-        <span id="subtitle"></span>
-        <button type="button" id="more" hidden>
-          <svg aria-hidden="true"><use href="#again"/></svg><span>Ещё пожелание</span>
-        </button>
-        <button type="button" id="gift" aria-haspopup="dialog" aria-controls="modal">
-          <svg aria-hidden="true"><use href="#parcel"/></svg><span>Забрать подарок от ВЭШ</span>
-        </button>
-      </div>
+      <h1>А вдруг это именно те слова, которые вам <em>сейчас нужны?</em></h1>
+      <p class="intro">Мы собрали в этом шаре добрые пожелания на 2027&nbsp;год. Какое из них достанется вам, решит случай. Хотя под Новый год случайности бывают особенно неслучайными.</p>
     </header>
     <div class="scene">
       <button type="button" class="stage" id="stage" aria-label="Потрясти снежный шар">
@@ -81,34 +69,34 @@
       <p class="signature">С Новым годом, ваша ВЭШка!</p>
     </footer>
   </main>
-  <div class="variants" hidden>
-    <button class="icon" type="button" aria-label="Сравнить варианты шапки" title="Варианты шапки" aria-controls="choices" aria-expanded="false" id="compare">Аа</button>
-    <div id="choices" hidden role="group" aria-label="Оформление шапки">
-      <button type="button" data-option="logo">Компактный логотип ВЭШ</button>
-      <button type="button" data-option="serif">Cormorant Garamond</button>
-      <button type="button" data-option="lato">Lato</button>
-      <a id="clean" href="./">Скрыть переключатель</a>
-    </div>
-  </div>
   <p class="sr" id="announce" role="status" aria-atomic="true"></p>
   <output id="message" hidden></output>
   <dialog id="modal" aria-labelledby="gift-title">
     <div class="window">
       <button type="button" class="icon close" id="close" aria-label="Закрыть подарок"><svg aria-hidden="true"><use href="#cross"/></svg></button>
-      <div class="scroll">
-        <div class="cinema">
-          <img src="../brand-studio/assets/logo-stacked.png" alt="Высшая экономическая школа" width="583" height="456">
-          <h2 tabindex="-1" id="gift-title" autofocus>Кино для<br> зимних вечеров</h2>
-        </div>
+      <div class="cinema">
+        <h2 tabindex="-1" id="gift-title" autofocus>Кино для зимних вечеров</h2>
+      </div>
+      <div class="scroll" tabindex="0" role="region" aria-label="14 фильмов">
         <ol>
-          <li><strong>Невероятная жизнь Уолтера Митти</strong><span>О смелости выйти за рамки привычного и увидеть новые возможности.</span></li>
-          <li><strong>Стажёр</strong><span>О любопытстве, опыте и человеческом взгляде на работу.</span></li>
-          <li><strong>Человек, который изменил всё</strong><span>О силе аналитики и смелости принимать нестандартные решения.</span></li>
-          <li><strong>Джули и Джулия</strong><span>О маленьких шагах, дисциплине и удовольствии от процесса.</span></li>
+          <li><strong>Король говорит! <small>(2010)</small></strong><span>О том, как важно найти собственный голос и человека, который поверит в тебя раньше, чем ты сам.</span></li>
+          <li><strong>Человек, который изменил все <small>(2011)</small></strong><span>О смелости поставить под сомнение привычные правила игры, даже когда весь профессиональный мир с тобой не согласен.</span></li>
+          <li><strong>Чудо на Гудзоне <small>(2016)</small></strong><span>О цене решений, которые приходится принимать за считаные секунды, опираясь на годы опыта.</span></li>
+          <li><strong>Форд против Феррари <small>(2019)</small></strong><span>О дружбе, увлеченности своим делом и людях, которым тесно в рамках корпоративных регламентов.</span></li>
+          <li><strong>Билли Эллиот <small>(2000)</small></strong><span>О смелости заниматься тем, что любишь, даже если окружающие уже придумали за тебя твое будущее.</span></li>
+          <li><strong>Всегда говори «Да» <small>(2008)</small></strong><span>О том, сколько интересного может произойти, если однажды изменить свою привычную реакцию на новое.</span></li>
+          <li><strong>Умница Уилл Хантинг <small>(1997)</small></strong><span>О том, как встреча с человеком, который сумел разглядеть тебя настоящего, может изменить всю жизнь.</span></li>
+          <li><strong>1+1 <small>(2011)</small></strong><span>О дружбе двух совершенно разных людей, которым оказалось удивительно хорошо быть собой рядом друг с другом.</span></li>
+          <li><strong>Скрытые фигуры <small>(2016)</small></strong><span>О трех женщинах, чей талант и настойчивость помогли изменить историю космонавтики и представления о человеческих возможностях.</span></li>
+          <li><strong>Джой <small>(2015)</small></strong><span>О женщине, которая увидела возможность для большого дела в самой обыкновенной бытовой проблеме.</span></li>
+          <li><strong>Человек, который познал бесконечность <small>(2015)</small></strong><span>О математическом гении, силе любопытства и необыкновенной дружбе ученика и наставника.</span></li>
+          <li><strong>Бойфренд из будущего <small>(2013)</small></strong><span>О человеке, которому понадобилась способность путешествовать во времени, чтобы научиться ценить самые обыкновенные дни.</span></li>
+          <li><strong>Душа <small>(2020)</small></strong><span>О том, как в погоне за делом всей жизни можно проглядеть саму жизнь.</span></li>
+          <li><strong>Эта замечательная жизнь <small>(1946)</small></strong><span>О возможности увидеть, насколько сильно наше существование меняет жизнь других людей.</span></li>
         </ol>
       </div>
       <div class="modal-actions">
-        <a class="primary" id="save" download="Кино на каникулы — ВЭШ 2027.png" href="assets/films.png?v=ice"><svg aria-hidden="true"><use href="#down"/></svg>Скачать подборку</a>
+        <a class="primary" id="save" download="Кино для зимних вечеров — ВЭШ 2027.png" href="assets/films.png?v=story1"><svg aria-hidden="true"><use href="#down"/></svg>Сохранить подборку</a>
         <button type="button" class="icon" id="sendFilms" aria-label="Поделиться подборкой" title="Поделиться подборкой"><svg aria-hidden="true"><use href="#send"/></svg></button>
       </div>
       <p id="feedback" role="status" hidden></p>
