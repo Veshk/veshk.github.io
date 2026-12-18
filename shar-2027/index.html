@@ -25,8 +25,8 @@
       document.documentElement.dataset.layout = 'left';
     }
   </script>
-  <link rel="stylesheet" href="style.css?v=row1">
-  <script defer src="globe.js?v=row1"></script>
+  <link rel="stylesheet" href="style.css?v=ice2">
+  <script defer src="globe.js?v=ice2"></script>
 </head>
 <body>
   <svg width="0" height="0" class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -48,13 +48,19 @@
     <div class="scene">
       <button type="button" class="stage" id="stage" aria-label="Потрясти снежный шар">
         <span class="globe" aria-hidden="true">
-          <img class="art base" src="assets/globe-tree.webp" width="1254" height="1254" alt="" fetchpriority="high">
+          <picture class="art base">
+            <source media="(max-width: 680px)" srcset="assets/globe-tree-mobile.webp">
+            <img class="art" src="assets/globe-tree.webp" width="1254" height="1254" alt="" loading="eager" decoding="async" fetchpriority="high">
+          </picture>
           <span class="orn v"><img src="assets/letter-v.webp" alt="" width="120" height="135"></span>
           <span class="orn e"><img src="assets/letter-e.webp" alt="" width="130" height="140"></span>
           <span class="orn sh"><img src="assets/letter-sh.webp" alt="" width="145" height="140"></span>
           <span class="art snow" id="snow"></span>
-          <img class="art frost" src="assets/frost.webp" alt="" width="1200" height="1200">
-          <img class="art parcel" src="assets/gift.webp" alt="" width="1200" height="1200">
+          <picture class="art frost">
+            <source media="(max-width: 680px)" srcset="assets/frost-mobile.webp">
+            <img class="art" src="assets/frost.webp?v=ice2" alt="" width="1200" height="1200" loading="eager" decoding="async" fetchpriority="high">
+          </picture>
+          <img class="art parcel" src="assets/gift.webp" fetchpriority="low" decoding="async" alt="" width="1200" height="1200">
         </span>
         <span class="wish" id="wish" aria-hidden="true"></span>
       </button>
@@ -102,11 +108,11 @@
     </div>
   </dialog>
   <dialog id="copy" aria-labelledby="copy-title">
-    <form method="dialog">
+    <div class="copy-fields">
       <h2 id="copy-title">Ссылка на открытку</h2>
       <input type="text" readonly aria-label="Скопируйте ссылку">
-      <button type="submit" class="primary">Закрыть</button>
-    </form>
+      <button type="button" class="primary">Закрыть</button>
+    </div>
   </dialog>
 </body>
 </html>

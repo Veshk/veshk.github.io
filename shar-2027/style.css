@@ -23,7 +23,7 @@ button,a,input{font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-
 button,a{cursor:pointer}
 button{border:none;background:none;padding:0}
 a{text-underline-offset:.2em}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--berry);outline-offset:4px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #35688b;outline-offset:4px}
 button:disabled,button[aria-disabled=true]{cursor:wait}
 svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .icons,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -50,10 +50,37 @@ h1 em{font-style:normal;color:var(--berry);white-space:nowrap}
 .intro{color:var(--secondary);text-wrap:balance;font-size:clamp(1rem,2.1dvh,1.32rem);margin-top:clamp(10px,1.7dvh,24px);max-width:44em;line-height:1.35}
 .scene{--ball-size:min(100cqw,100cqh,820px);position:relative;width:100%;height:100%;container-type:size;display:grid;place-items:center;min-height:0}
 .stage{--duration:1.55s;display:block;position:relative;width:min(100%,55vh);width:var(--ball-size);aspect-ratio:1;container-type:inline-size;outline-offset:3px;user-select:none;-webkit-user-select:none}
-.stage:focus-visible{border-radius:46% 46% 22% 22%}
+.stage:focus-visible{outline:none}
+.stage:focus-visible::after{content:"";position:absolute;inset:auto 29% 5%;height:4px;border-radius:4px;background:#d4efff;box-shadow:0 0 0 1px #163c61;pointer-events:none}
+@media (forced-colors:active){.stage:focus-visible::after{background:Highlight;forced-color-adjust:none}}
 .stage::before{content:"";position:absolute;inset:92% 6% -5%;background:radial-gradient(ellipse closest-side,#28476645,transparent);transform:scaleX(1.25)}
 .globe,.art{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.globe{transform-origin:50% 92%}
+.globe{transform-origin:50% 92%;isolation:isolate}
+/* Glass and stand stay in place even before the small previews arrive. */
+.globe::before,.globe::after{content:"";position:absolute;z-index:-1}
+.globe::before{
+  inset:1.75% 5.1% 17.7%;border-radius:50%;
+  background:radial-gradient(ellipse at 42% 32%,#fff,#dbeafa 58%,#b1cce5 84%,#e8f3ff);
+  box-shadow:inset 0 0 0 .35cqw #a9bfd5,inset 0 0 0 1.15cqw #ffffffb8,inset 0 0 2cqw 1.8cqw #c8d8ec;
+}
+.globe::after{
+  inset:78% 16.9% 2.7%;border-radius:50% 50% 44% 44% / 26% 26% 18% 18%;
+  clip-path:polygon(5% 0,95% 0,90% 36%,100% 100%,0 100%,10% 36%);
+  background:linear-gradient(90deg,#0b203f,#294871 20%,#11294d 53%,#263e60 77%,#0d2444);
+  box-shadow:inset 0 -.8cqw 1.2cqw #061834,inset 0 1.2cqw 1.5cqw #89a3c6;
+}
+/* Keep a readable surface under the wish even if both image requests fail. */
+.globe img:not(.ready),.globe:not(.letters-ready) .orn,.poster img:not(.ready){visibility:hidden}
+.base,.frost{background-position:center;background-size:contain;background-repeat:no-repeat}
+.base{background-image:url(assets/globe-tree-preview.webp)}
+.frost{
+  background-image:url(assets/frost-preview.webp),
+    radial-gradient(ellipse 45.2% 40% at 50% 42%,#edf6ff 20%,#e0ebf9 73%,#d1e4f8f2 92%,transparent 100%);
+}
+.globe picture.loaded{background-image:none}
+.globe:has(.base.loaded)::before,.globe:has(.base.loaded)::after{display:none}
+.globe picture img{opacity:0;transition:opacity .28s ease-out}
+.globe picture img.ready{opacity:1}
 .frost,.parcel{opacity:0}
 /* Align the visible letterforms. The three transparent sprites have different insets. */
 .orn{
@@ -222,7 +249,7 @@ li span{display:block;font-size:.94rem;line-height:1.32;color:#554e4b;text-wrap:
   gap:clamp(10px,3vw,16px);align-items:start;
 }
 .with-posters li strong{text-wrap:balance}
-.poster{display:block;border-radius:5px}
+.poster{display:block;border-radius:5px;background:#eaf2f8}
 .poster img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:inherit}
 @media(min-width:860px){
   #modal.with-posters{width:min(96%,1260px)}
@@ -238,7 +265,7 @@ li span{display:block;font-size:.94rem;line-height:1.32;color:#554e4b;text-wrap:
   .with-posters li span{font-size:.875rem;line-height:1.35}
 }
 #feedback{padding:4px 12px 10px;text-align:center;overflow-wrap:anywhere}
-#copy form{display:grid;gap:16px;padding:24px}
+#copy .copy-fields{display:grid;gap:16px;padding:24px}
 #copy input{min-width:0;padding:14px;border:1px solid #9bb9cd}
 @media(max-width:680px){
   :root{--pad:clamp(8px,2dvh,20px);--gap:clamp(8px,1.7dvh,20px)}

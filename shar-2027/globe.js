@@ -40,6 +40,59 @@ const labels = [
   'Еще одно пожелание',
   'Интересно, что дальше'
 ];
+// The text and frost animation never depend on the network. Swap in a layer
+// only after decoding succeeds. A transient failure gets one fresh request.
+const globe = stage.querySelector('.globe');
+function prepareImage(img) {
+  const picture = img.closest('picture');
+  let retried = false;
+  let retryTimer;
+  let fadeTimer;
+  function show() {
+    if (!img.complete || !img.naturalWidth) return;
+    clearTimeout(retryTimer);
+    img.classList.add('ready');
+    if (picture) {
+      clearTimeout(fadeTimer);
+      fadeTimer = setTimeout(() => picture.classList.add('loaded'), 350);
+    }
+    if (img.closest('.orn') && !globe.querySelector('.orn img:not(.ready)')) {
+      globe.classList.add('letters-ready');
+    }
+  }
+  async function loaded() {
+    // The active source may change on rotation or after a CDN retry.
+    const src = img.currentSrc;
+    if (img.decode) {
+      try { await img.decode(); } catch { /* Recheck the live image below. */ }
+    }
+    if (img.currentSrc === src) show();
+  }
+  function failed() {
+    clearTimeout(fadeTimer);
+    img.classList.remove('ready');
+    picture?.classList.remove('loaded');
+    if (img.closest('.orn')) globe.classList.remove('letters-ready');
+    if (retried) return;
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(() => {
+      // The host may have recovered, or may still be fetching its fallback.
+      if (!img.complete) return;
+      if (img.naturalWidth) return loaded();
+      retried = true;
+      const retry = new URL(img.currentSrc || img.src);
+      retry.searchParams.set('retry', '1');
+      const source = picture?.querySelector('source');
+      if (source && matchMedia(source.media).matches) source.srcset = retry.href;
+      else img.src = retry.href;
+    }, 1000);
+  }
+  img.addEventListener('load', loaded);
+  img.addEventListener('error', failed);
+  if (img.complete) img.naturalWidth ? loaded() : failed();
+}
+globe.querySelectorAll('img').forEach(prepareImage);
+
 // Demo events stay on the page. A production integration may subscribe to this event.
 function track(name) {
   document.dispatchEvent(new CustomEvent('vesh:globe', { detail: { name } }));
@@ -62,7 +115,8 @@ function decorate() {
     dot.style.cssText = 'left:'+rand()*100+'%;top:'+rand()*100+'%;width:'+(1+rand()*5)+'px;--turn:0deg';
     sky.append(dot);
   }
-  for (let i=0;i<96;i++) {
+  const light = navigator.hardwareConcurrency <= 4 || navigator.connection?.saveData;
+  for (let i=0;i<(light ? 48 : 96);i++) {
     const flake = document.createElement('i');
     flake.style.cssText = 'left:'+(10+rand()*80)+'%;top:'+(-22+rand()*55)+'%;width:'+
       (.38+rand()*.84)+'%;--drift:'+(rand()*9-4.5)+'cqw;--delay:-'+rand()*.42+'s;--start:-'+
@@ -87,6 +141,7 @@ let count = 0;
 let current = null;
 let giftOpened = false;
 let exportFile;
+let exportRequest;
 
 function buttonLabel() {
   if (phase === 'busy') return 'Творится магия ВЭШ';
@@ -170,6 +225,7 @@ function addPosters() {
     img.width = 360;
     img.height = 540;
     link.append(img);
+    prepareImage(img);
     const description = document.createElement('div');
     description.append(...item.childNodes);
     item.append(link, description);
@@ -180,11 +236,7 @@ function openFilms() {
   giftOpened = true;
   if (withPosters && !modal.classList.contains('with-posters')) addPosters();
   byId('feedback').hidden = true;
-  if (!exportFile) filmCard().then(blob => {
-    if (exportFile) return;
-    exportFile = new File([blob], 'Кино для зимних вечеров — ВЭШ 2027.png', {type:'image/png'});
-    byId('save').href = URL.createObjectURL(exportFile);
-  }).catch(() => { /* The direct download link stays available. */ });
+  prepareDownload().catch(() => { /* Retry on demand if the connection drops. */ });
   modal.showModal();
   modal.querySelector('.scroll').scrollTop = 0;
   byId('gift-title').focus({preventScroll:true});
@@ -218,7 +270,7 @@ function notify(text) {
   messageTimer = setTimeout(() => { box.hidden = true; }, 2800);
 }
 async function share(filmList) {
-  const link = new URL('./', location.href);
+  const link = new URL(location.pathname.endsWith('/shar-2027') ? location.pathname : './', location.href);
   if (!/^https?:$/.test(link.protocol)) link.href = 'https://veshk.github.io/shar-2027/';
   if (root.dataset.layout === 'left') link.searchParams.set('layout', 'left');
   if (withPosters) link.searchParams.set('covers', '1');
@@ -249,6 +301,7 @@ async function share(filmList) {
     input.select();
   }
 }
+byId('copy').querySelector('button').onclick = () => byId('copy').close();
 byId('share').onclick = () => share(false);
 byId('sendFilms').onclick = async () => {
   if (exportFile && navigator.canShare?.({files:[exportFile]})) {
@@ -261,12 +314,34 @@ byId('sendFilms').onclick = async () => {
 // The same PNG is used for downloads and native sharing.
 if (withPosters) byId('save').href = 'assets/films-posters.png';
 const filmImage = byId('save').getAttribute('href');
-async function filmCard() {
-  const response = await fetch(filmImage);
-  if (!response.ok) throw new Error('PNG');
-  return response.blob();
+function prepareDownload() {
+  if (!exportRequest) exportRequest = fetch(filmImage).then(async response => {
+    if (!response.ok) throw new Error('PNG');
+    const blob = await response.blob();
+    if (blob.type !== 'image/png' || !blob.size) throw new Error('PNG');
+    exportFile = new File([blob], byId('save').download, {type:'image/png'});
+    byId('save').href = URL.createObjectURL(exportFile);
+  }).catch(error => {
+    exportRequest = null;
+    throw error;
+  });
+  return exportRequest;
 }
-byId('save').addEventListener('click', () => {
+byId('save').addEventListener('click', async event => {
+  const save = byId('save');
+  if (!exportFile && new URL(save.href).origin !== location.origin) {
+    event.preventDefault();
+    if (save.hasAttribute('aria-busy')) return;
+    save.setAttribute('aria-busy','true');
+    notify('Загружаем подборку…');
+    try {
+      await prepareDownload();
+      if (modal.open) save.click();
+    } catch {
+      notify('Не удалось загрузить подборку. Проверьте соединение и попробуйте ещё раз.');
+    } finally { save.removeAttribute('aria-busy'); }
+    return;
+  }
   track('gift_download');
   // Let the browser start the download before closing the gift.
   setTimeout(() => modal.close(), 0);
