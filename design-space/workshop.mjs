@@ -1,12 +1,15 @@
 import {icons} from './data.mjs?v=20261209';
 import {escapeHtml as esc,matches} from './model.mjs?v=20261209';
 import {resolveIconSvg} from './icon-assets.mjs?v=20261209';
-import {CARD,entities,entityTheme,validateCustomEntities,protectShortWords,portraitBox,badgeInk,initialProject,effectiveIcon,formatDate,textLayout,coverRect,projectErrors,announcementPhotoRect,alphaBounds,dateTimeLayout,cardFileName,zipFiles} from './workshop-model.mjs?v=20261209';
+import {CARD,CARD_FORMATS,SOCIAL_FORMATS,entities,entityTheme,validateCustomEntities,protectShortWords,portraitBox,badgeInk,initialProject,effectiveIcon,formatDate,textLayout,coverRect,projectErrors,announcementPhotoRect,announcementPhotoLimit,photoAdjustment,motifAdjustment,updateAdjustment,motifTransform,alphaBounds,dateTimeLayout,cardFileName,zipFiles} from './workshop-model.mjs?v=20261223-3';
+import {drawSocialOutput,socialPlan,paintMotif} from './social-cards.mjs?v=20261223-3';
 
 let project=initialProject(),lifecycle,version=0,cutoutImage=null,portraitImage=null;
 let catalogLoaded=false;
-import {readEntityCatalog,writeEntityCatalog} from './entity-store.mjs?v=20261209';
-const formatNames={announcement:'Анонс МК',recording:'Запись МК'};
+import {readEntityCatalog,writeEntityCatalog} from './entity-store.mjs?v=20261223-3';
+const formatNames=Object.fromEntries(Object.entries(CARD_FORMATS).map(([id,f])=>[id,f.name]));
+const platformFormats=['announcement','recording'];
+const allFormats=Object.keys(CARD_FORMATS);
 function localCatalog(){try{return window.localStorage;}catch{return null;}}
 function loadCatalog(){if(!catalogLoaded){project.customEntities=readEntityCatalog(localCatalog());catalogLoaded=true;}}
 function entityButtons(){
@@ -15,7 +18,7 @@ function entityButtons(){
 }
 const newEntityColors={background:'#F2F7FB',accent:'#226D8D',ink:'#18252A',avatar:'#D7E5EB'};
 function normalizeHex(value){const code=String(value).trim().replace(/^#/,'');return /^[a-f\d]{6}$/i.test(code)?'#'+code.toUpperCase():null;}
-function rangeLabel(key){return key.endsWith('Zoom')?Math.round(project[key]*100)+'%':String(project[key]);}
+function rangeLabel(key,value){return key==='zoom'||key==='intensity'?Math.round(value*100)+'%':String(value);}
 
 const images=new Map();
 let fonts;
@@ -23,39 +26,44 @@ function loadImage(url) {
   if(!images.has(url))images.set(url,new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>{images.delete(url);reject(new Error('Не удалось прочитать изображение.'));};image.src=url;}));
   return images.get(url);
 }
-function readyFonts() {return fonts??=Promise.all([document.fonts.load('400 40px Lato','Мастер-класс'),document.fonts.load('700 50px Lato','Мастер-класс'),document.fonts.load('600 50px DesignInter','Мастер-класс')]);}
+function readyFonts() {return fonts??=Promise.all([document.fonts.load('400 40px Lato','Мастер-класс'),document.fonts.load('700 50px Lato','Мастер-класс'),...['400','600','700'].map(weight=>document.fonts.load(`${weight} 50px DesignInter`,'Мастер-класс 12:00'))]);}
 function save(blob,name) {const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);}
 const field=(key,label,{type='text',max=80}={})=>`<label for="mk-${key}">${label}</label><input id="mk-${key}" data-field="${key}" type="${type}" maxlength="${max}" value="${esc(project[key])}">`;
-const slider=(key,label,min,max,step)=>`<label for="mk-${key}" class="mk-range-label">${label}<output data-range-value="${key}">${rangeLabel(key)}</output></label><input id="mk-${key}" data-field="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${project[key]}">`;
+const slider=(key,label,min,max,step,value)=>`<label for="mk-adjust-${key}" class="mk-range-label">${label}<output data-range-value="${key}">${rangeLabel(key,value)}</output></label><input id="mk-adjust-${key}" data-adjustment="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${value}" aria-valuetext="${rangeLabel(key,value)}">`;
 
 export function workshopPage() {
   return `<section class="page-intro"><p class="eyebrow">СОЗДАТЬ СВОЁ</p><h1>Мастерская</h1><p class="lead">Выберите инструмент и создайте материал в готовом дизайне.</p></section>
-  <div class="workshop-tools"><a class="workshop-tool" href="#workshop/masterclass"><div class="workshop-tool-art" aria-hidden="true"><div><span>Эксперт ВЭШ</span><strong>Название<br>мастер-класса</strong><i></i></div></div><div class="workshop-tool-copy"><span class="eyebrow">ДОСТУПНО</span><h2>Карточки для МК</h2><p>Анонс и запись мастер-класса. Добавьте содержание, фото и выберите оформление.</p><span class="text-action">Создать карточки</span></div></a></div>
+  <div class="workshop-tools"><a class="workshop-tool" href="#workshop/masterclass"><div class="workshop-tool-art" aria-hidden="true"><div><span>Эксперт ВЭШ</span><strong>Название<br>мастер-класса</strong><i></i></div></div><div class="workshop-tool-copy"><span class="eyebrow">ДОСТУПНО</span><h2>Карточки для МК</h2><p>Анонс, запись и семь промоформатов для одного мастер-класса.</p><span class="text-action">Создать карточки</span></div></a></div>
   <p class="mk-local-note">Здесь будут появляться новые инструменты: баннеры, сертификаты, обложки и другие типовые материалы.</p>`;
 }
 export function masterclassPage() {
   loadCatalog();
-  return `<a class="text-action mk-back" href="#workshop">Все инструменты Мастерской</a><div class="mk-intro-row"><section class="page-intro"><p class="eyebrow">МАСТЕРСКАЯ</p><h1>Карточки для МК</h1><p class="lead">Один мастер-класс — две карточки 1197 × 657 px.</p></section>
-    <div class="mk-toolbar"><div><h2>Анонс и запись</h2><p>Шаблоны из Figma / фото и текст остаются у вас</p></div></div></div>
+  return `<a class="text-action mk-back" href="#workshop">Все инструменты Мастерской</a><div class="mk-intro-row"><section class="page-intro"><p class="eyebrow">МАСТЕРСКАЯ</p><h1>Карточки для МК</h1><p class="lead">Заполните данные один раз и получите девять изображений для мастер-класса.</p></section>
+    <div class="mk-toolbar"><div><h2>Комплект материалов</h2><p>Шаблоны из Figma / фото и текст остаются у вас</p></div></div></div>
     <div id="mk-studio" class="mk-layout">
       <form id="mk-form" class="mk-form">
         <fieldset class="mk-entities"><legend>Сущность</legend><div id="mk-entities">${entityButtons()}</div></fieldset>
         <button type="button" class="text-action mk-add-entity" data-entity-open>Добавить сущность</button>
-        <section class="mk-form-section"><h3>Содержание</h3><label for="mk-title">Название мастер-класса</label><textarea id="mk-title" data-field="title" maxlength="240" rows="3">${esc(project.title)}</textarea><p class="mk-hint">Встроен типограф — защита от висячих предлогов.</p>
+        <section class="mk-form-section"><h3>Содержание</h3><label for="mk-title">Название мастер-класса</label><textarea id="mk-title" data-field="title" maxlength="240" rows="3">${esc(project.title)}</textarea><p class="mk-hint">Типограф защищает заголовок, подзаголовок и описание спикера от висячих коротких слов.</p>
           <details class="mk-subtitle" ${project.subtitle?'open':''}><summary>Подзаголовок (при наличии)</summary><label for="mk-subtitle">Подзаголовок — необязательное поле</label><textarea id="mk-subtitle" data-field="subtitle" maxlength="180" rows="2">${esc(project.subtitle)}</textarea></details>
           ${field('speaker','Имя и фамилия ведущего')}${field('topic','Тема',{max:64})}<p class="mk-hint">Знак # добавится автоматически.</p>
-          <div class="mk-date-fields"><div>${field('date','Дата',{type:'date',max:10})}</div><div>${field('time','Время',{type:'time',max:5})}</div></div><p class="mk-hint">Дата и время нужны только для анонса. Время — по Москве.</p>
+          <div class="mk-date-fields"><div>${field('date','Дата',{type:'date',max:10})}</div><div>${field('time','Время',{type:'time',max:5})}</div></div><p class="mk-hint">Время — по Москве.</p>
         </section>
-        ${['cutout','portrait'].map(kind=>`<section class="mk-form-section"><h3>Фото для ${kind==='cutout'?'Анонса МК':'Записи МК'}</h3><p class="mk-hint mk-photo-description">${kind==='cutout'?'Обтравленное фото PNG или WebP с прозрачным фоном, до 10 МБ.':'Круг 190 × 190 px. Используйте фото из анонса или загрузите отдельный JPG, PNG, WebP до 10 МБ.'}</p><div class="mk-photo-actions"><button type="button" class="secondary" data-upload="${kind}">Загрузить фото</button><button type="button" class="text-action" data-remove-photo="${kind}" ${project[kind]?'':'hidden'}>Убрать</button></div><button type="button" class="text-action" data-adjust="${kind}">${kind==='cutout'?'Настроить положение фото':'Кадрировать в круге'}</button><input id="mk-${kind}-file" type="file" accept="${kind==='cutout'?'image/png,image/webp':'image/jpeg,image/png,image/webp'}" hidden></section>`).join('')}
+        <section class="mk-form-section"><h3>Для промоматериалов</h3>
+          ${field('overline','Надзаголовок',{max:70})}<p class="mk-hint">Например, бесплатный вебинар или платный мастер-класс.</p>
+          <label for="mk-event-format">Формат проведения</label><select id="mk-event-format" data-field="eventFormat">${['онлайн','очно'].map(value=>`<option value="${value}" ${project.eventFormat===value?'selected':''}>${value==='онлайн'?'Онлайн':'Очно'}</option>`).join('')}</select>
+          <label for="mk-speaker-description">Описание спикера (необязательно)</label><textarea id="mk-speaker-description" data-field="speakerDescription" rows="3" maxlength="300">${esc(project.speakerDescription)}</textarea><p class="mk-hint">На обложке YouTube остаётся только имя и фамилия.</p>
+        </section>
+        ${['cutout','portrait'].map(kind=>`<section class="mk-form-section"><h3>${kind==='cutout'?'Фото для анонса и промоматериалов':'Фото для Записи МК'}</h3><p class="mk-hint mk-photo-description">${kind==='cutout'?'Обтравленное фото PNG или WebP с прозрачным фоном, до 10 МБ. Используется во всех восьми форматах с обтравкой.':'Круг 190 × 190 px. Используйте фото из анонса или загрузите отдельный JPG, PNG, WebP до 10 МБ.'}</p><div class="mk-photo-actions"><button type="button" class="secondary" data-upload="${kind}">Загрузить фото</button><button type="button" class="text-action" data-remove-photo="${kind}" ${project[kind]?'':'hidden'}>Убрать</button></div><button type="button" class="text-action" data-adjust="${kind}">${kind==='cutout'?'Настроить положение фото':'Кадрировать в круге'}</button><input id="mk-${kind}-file" type="file" accept="${kind==='cutout'?'image/png,image/webp':'image/jpeg,image/png,image/webp'}" hidden></section>`).join('')}
         <details class="mk-icon-picker"><summary>Фоновая иконка</summary><p>Иконки из общей Библиотеки. Цвет и размытие — по палитре сущности.</p><label class="mk-search-label" for="mk-icon-search">Найти иконку</label><input id="mk-icon-search" type="search" placeholder="Дуги, ленты, обучение…"><p class="mk-icon-selection" id="mk-icon-selection"></p><div id="mk-icon-grid" class="mk-icon-grid"></div><button class="text-action" type="button" id="mk-icons-more" hidden>Показать ещё</button><p class="mk-hint" id="mk-icons-count"></p><a class="text-action" href="#library/icons">Открыть Библиотеку иконок</a></details>
         <p class="mk-local-note">Тексты и фото обрабатываются только в этой вкладке.</p>
       </form>
       <div class="mk-preview-column"><div class="mk-sticky">
-        <div class="mk-format-tabs" role="group" aria-label="Формат карточки">${Object.entries(formatNames).map(([id,name])=>`<button type="button" data-format="${id}" aria-pressed="${project.format===id}">${name}</button>`).join('')}</div>
-        <div class="mk-canvas-stage"><canvas id="mk-canvas" width="1197" height="657" role="img" aria-label="Предпросмотр карточки мастер-класса 1197 на 657 пикселей"></canvas></div>
-        <div class="mk-preview-meta"><span id="mk-preview-label"></span><span>PNG / 1197 × 657 px</span></div>
-        <div class="mk-export-actions"><button type="button" class="primary" id="mk-export-announcement" disabled>Скачать Анонс МК</button><button type="button" class="secondary" id="mk-export-recording" disabled>Скачать Запись МК</button></div>
-        <details class="mk-zip-option"><summary>Оба файла одним архивом</summary><button type="button" class="text-action" id="mk-export-set" disabled>Скачать ZIP</button></details>
+        <div class="mk-format-tabs" role="group" aria-label="Формат карточки">${Object.entries(CARD_FORMATS).map(([id,f])=>`<button type="button" data-format="${id}" aria-pressed="${project.format===id}">${f.name}<small>${f.width} × ${f.height}</small></button>`).join('')}</div>
+        <div class="mk-format-adjustments"><button type="button" class="secondary" data-adjust="current">Настроить фото</button><button type="button" class="secondary" data-adjust="motif">Фоновая иконка: масштаб и положение</button></div>
+        <div class="mk-canvas-stage"><canvas id="mk-canvas" width="1197" height="657" role="img" aria-label="Предпросмотр карточки мастер-класса"></canvas></div>
+        <div class="mk-preview-meta"><span id="mk-preview-label"></span><span id="mk-preview-size"></span></div>
+        <div class="mk-export-actions"><button type="button" class="secondary" id="mk-export-current" disabled></button><button type="button" class="primary" id="mk-export-set" disabled>Скачать весь комплект карточек</button></div>
         <div id="mk-validation" class="mk-validation" role="status" aria-live="polite"></div>
       </div></div>
       <dialog class="mk-photo-editor" id="mk-photo-editor" aria-labelledby="mk-photo-editor-title"><div class="mk-editor-header"><div><h2 id="mk-photo-editor-title"></h2><p>Меняйте положение — результат виден сразу.</p></div><button type="button" class="secondary" data-adjust-close>Готово</button></div><div class="mk-editor-preview"><canvas id="mk-adjust-canvas" width="1197" height="657" role="img" aria-label="Предпросмотр настройки фото"></canvas></div><div id="mk-adjust-controls" class="mk-editor-controls"></div></dialog>
@@ -89,15 +97,16 @@ async function motifImage(p) {
   try{return {image:await loadImage(url),icon,original:false};}finally{URL.revokeObjectURL(url);images.delete(url);}
 }
 export async function drawOutput(canvas,p,format,{cutout=cutoutImage,portrait=portraitImage}={}) {
-  await readyFonts();const motif=await motifImage(p);
-  const ctx=canvas.getContext('2d'),theme=entityTheme(p),entity=theme.base,recorded=format==='recording';
+  await readyFonts();
+  if(Object.hasOwn(SOCIAL_FORMATS,format))return drawSocialOutput(canvas,p,format,{cutout,loadImage,loadMotif:motifImage,drawPhoto});
+  const motif=await motifImage(p);
+  const ctx=canvas.getContext('2d'),theme=entityTheme(p),recorded=format==='recording',photoSettings=photoAdjustment(p,format),motifSettings=motifAdjustment(p,format);
   canvas.width=CARD.width;canvas.height=CARD.height;
   ctx.save();ctx.beginPath();ctx.roundRect(0,0,CARD.width,CARD.height,CARD.radius);ctx.clip();ctx.fillStyle=theme.background;ctx.fillRect(0,0,CARD.width,CARD.height);
-  ctx.save();
-  if(!motif.original){ctx.filter='blur(7px)';ctx.globalAlpha=theme.opacity;}
-  if(motif.icon.native){const n=motif.icon.native;if(n.rotation){ctx.translate(n.x,n.y);ctx.rotate(n.rotation*Math.PI/180);ctx.drawImage(motif.image,-n.width/2,-n.height/2,n.width,n.height);}else ctx.drawImage(motif.image,n.x,n.y,n.width,n.height);}
-  else ctx.drawImage(motif.image,730,70,586,586);
-  ctx.restore();
+  const n=motif.icon.native||{x:730,y:70,width:586,height:586,rotation:0};
+  const motifRect={x:n.x-(n.rotation?n.width/2:0)-(recorded?0:200),y:n.y-(n.rotation?n.height/2:0),width:n.width,height:n.height};
+  const adjusted=motifTransform(CARD,motifRect,motifSettings);
+  paintMotif(ctx,motif.image,adjusted,{original:motif.original,intensity:motifSettings.intensity*(!recorded&&motif.original?3:1),opacity:recorded?theme.opacity:Math.min(.3,theme.opacity*2.2),blur:7,rotation:n.rotation});
   const badgeX=-47,badgeW=506;
   ctx.fillStyle=theme.accent;ctx.beginPath();ctx.roundRect(badgeX,40,badgeW,61,20);ctx.fill();const badgeFont=singleFont(ctx,theme.name,30,badgeW-70,'DesignInter',600,18);
   if(badgeFont)line(ctx,theme.name,badgeX+badgeW/2,50,badgeFont,40.5,badgeInk(p),{center:true});
@@ -116,13 +125,13 @@ export async function drawOutput(canvas,p,format,{cutout=cutoutImage,portrait=po
     line(ctx,date,row.dateX,row.y,font,row.height,'#000000');
     line(ctx,(p.time||'Время')+' по мск',row.timeX,row.y,'400 40px Lato',row.height,'#000000');
     ctx.fillStyle='#000000';ctx.fillRect(row.separatorX-1,row.y+(row.height-30)/2,2,30);
-    if(cutout){const r=announcementPhotoRect(cutout.width,cutout.height,p.cutoutZoom,p.cutoutX,entity);drawPhoto(ctx,cutout,r,p.photoMirrored);}
-    else placeholder(ctx,announcementPhotoRect(500,700,1,0,entity),theme);
+    if(cutout){const r=announcementPhotoRect(cutout.width,cutout.height,photoSettings.zoom,photoSettings.x);drawPhoto(ctx,cutout,r,photoSettings.mirrored);}
+    else placeholder(ctx,announcementPhotoRect(500,700,photoSettings.zoom,photoSettings.x),theme);
 
   }else {
     const box=portraitBox(p),photo=portrait||cutout;
     ctx.save();ctx.beginPath();ctx.arc(box.x+95,box.y+95,95,0,Math.PI*2);ctx.fillStyle=theme.avatar;ctx.fill();ctx.clip();
-    if(photo){const r=coverRect(photo.width,photo.height,box,p.portraitZoom,p.portraitX,p.portraitY);drawPhoto(ctx,photo,r,p.photoMirrored);}else placeholder(ctx,box,theme,true);
+    if(photo){const r=coverRect(photo.width,photo.height,box,photoSettings.zoom,photoSettings.x,photoSettings.y);drawPhoto(ctx,photo,r,photoSettings.mirrored);}else placeholder(ctx,box,theme,true);
     ctx.restore();
   }
   ctx.restore();return {errors,plan};
@@ -164,33 +173,46 @@ export function unmountWorkshop() {
 export function mountWorkshop(notify) {
   const root=document.querySelector('#mk-studio');if(!root)return;
   lifecycle=new AbortController();const {signal}=lifecycle,form=root.querySelector('#mk-form'),editor=root.querySelector('#mk-photo-editor'),entityDialog=root.querySelector('#mk-entity-dialog');
-  const exports={announcement:root.querySelector('#mk-export-announcement'),recording:root.querySelector('#mk-export-recording')},setExport=root.querySelector('#mk-export-set');
-  let assetPending=false,exporting=false,gridVersion=0,iconLimit=48,editorKind='cutout';
+  const currentExport=root.querySelector('#mk-export-current'),setExport=root.querySelector('#mk-export-set'),editorPreview=root.querySelector('#mk-adjust-canvas');
+  let assetPending=false,exporting=false,gridVersion=0,iconLimit=48,editorKind='cutout',adjustmentFrame=0,motifDrag=null;
   const listen=(element,type,handler)=>element.addEventListener(type,handler,{signal});
-  const disableExports=()=>{Object.values(exports).forEach(b=>b.disabled=true);setExport.disabled=true;};
+  const disableExports=()=>{currentExport.disabled=true;setExport.disabled=true;};
   function persistCatalog(){return writeEntityCatalog(localCatalog(),project.customEntities);}
   async function render() {
     const tick=++version;disableExports();
     try {
       const p={...project},canvases={},results={};
-      for(const format of ['announcement','recording']){const canvas=document.createElement('canvas');results[format]=await drawOutput(canvas,p,format);canvases[format]=canvas;}
+      for(const format of platformFormats){const canvas=document.createElement('canvas');results[format]=await drawOutput(canvas,p,format);canvases[format]=canvas;}
       if(signal.aborted||tick!==version)return;
-      const target=root.querySelector('#mk-canvas');target.getContext('2d').clearRect(0,0,CARD.width,CARD.height);target.getContext('2d').drawImage(canvases[p.format],0,0);
+      const measureContext=canvases.announcement.getContext('2d');
+      const measure=(text,font)=>{measureContext.font=font;return measureContext.measureText(text).width;};
+      for(const format of Object.keys(SOCIAL_FORMATS))results[format]=socialPlan(p,format,measure,{photo:Boolean(cutoutImage)});
+      if(Object.hasOwn(SOCIAL_FORMATS,p.format)){
+        const canvas=document.createElement('canvas');results[p.format]=await drawOutput(canvas,p,p.format);canvases[p.format]=canvas;
+      }
+      if(signal.aborted||tick!==version)return;
+      const target=root.querySelector('#mk-canvas'),selected=CARD_FORMATS[p.format];target.width=selected.width;target.height=selected.height;target.getContext('2d').drawImage(canvases[p.format],0,0);
+      target.classList.toggle('mk-canvas-portrait',selected.height>selected.width);target.classList.toggle('mk-canvas-bordered',p.format==='youtube');
+      target.setAttribute('aria-label',`Предпросмотр ${selected.name}, ${selected.width} на ${selected.height} пикселей`);
       if(editor.open){
         const preview=root.querySelector('#mk-adjust-canvas'),circle=editorKind==='portrait';
-        preview.width=circle?190:CARD.width;preview.height=circle?190:CARD.height;preview.classList.toggle('mk-circle-preview',circle);
+        preview.width=circle?190:selected.width;preview.height=circle?190:selected.height;preview.classList.toggle('mk-circle-preview',circle);
+        preview.classList.toggle('mk-canvas-bordered',!circle&&p.format==='youtube');
         const ctx=preview.getContext('2d');
         if(circle){const box=portraitBox(p);ctx.beginPath();ctx.arc(95,95,95,0,Math.PI*2);ctx.clip();ctx.drawImage(canvases.recording,box.x,box.y,190,190,0,0,190,190);}
-        else ctx.drawImage(canvases.announcement,0,0);
+        else ctx.drawImage(canvases[p.format],0,0);
       }
       root.querySelector('#mk-preview-label').textContent=entityTheme(p).name+' / '+formatNames[p.format];
+      root.querySelector('#mk-preview-size').textContent=`PNG / ${selected.width} × ${selected.height} px`;
       root.querySelectorAll('[data-format]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.format===p.format)));
-      for(const format of Object.keys(exports)){exports[format].disabled=Boolean(results[format].errors.length||assetPending||exporting);exports[format].title=cardFileName(format,p.title);}
-      setExport.disabled=Boolean(Object.values(results).some(r=>r.errors.length)||assetPending||exporting);
+      currentExport.disabled=Boolean(results[p.format].errors.length||assetPending||exporting);
+      currentExport.textContent=`Скачать ${formatNames[p.format]}`;currentExport.title=cardFileName(p.format,p.title);
+      const incomplete=allFormats.filter(format=>results[format].errors.length);
+      setExport.disabled=Boolean(incomplete.length||assetPending||exporting);
       const errors=results[p.format].errors,warning=root.querySelector('#mk-validation');
-      warning.innerHTML=errors.length?`<p>Перед скачиванием ${formatNames[p.format]}:</p><ul>${errors.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`:setExport.disabled?'<p>Эта карточка готова. Для второй проверьте её поля и фото.</p>':'<p>Обе карточки готовы. Скачивайте каждую отдельно или одним архивом.</p>';
+      warning.innerHTML=errors.length?`<p>Перед скачиванием ${formatNames[p.format]}:</p><ul>${errors.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`:incomplete.length?`<p>Эта карточка готова. Для полного комплекта проверьте ${incomplete.map(format=>esc(formatNames[format])).join(', ')}.</p>`:'<p>Все девять карточек готовы. Скачивайте отдельные PNG или весь комплект.</p>';
       root.querySelectorAll('[data-remove-photo]').forEach(b=>b.hidden=!project[b.dataset.removePhoto]);
-      root.querySelectorAll('[data-range-value]').forEach(o=>{o.value=rangeLabel(o.dataset.rangeValue);root.querySelector('#mk-'+o.dataset.rangeValue)?.setAttribute('aria-valuetext',o.value);});
+      root.querySelectorAll('[data-range-value]').forEach(o=>{const input=root.querySelector('#mk-adjust-'+o.dataset.rangeValue);o.value=rangeLabel(o.dataset.rangeValue,Number(input.value));input.setAttribute('aria-valuetext',o.value);});
 
     }catch(error){if(!signal.aborted)root.querySelector('#mk-validation').textContent='Не удалось подготовить карточку. '+error.message;}
   }
@@ -203,20 +225,54 @@ export function mountWorkshop(notify) {
     grid.innerHTML=`<button type="button" class="mk-icon-auto" data-icon-pick="auto" aria-pressed="${project.motif==='auto'}">По шаблону</button>${shown.map(i=>`<button type="button" data-icon-pick="${i.id}" title="${esc(i.name)}" aria-label="Фоновая иконка: ${esc(i.name)}" aria-pressed="${project.motif===i.id}"><span data-icon-preview="${i.id}" aria-hidden="true"></span></button>`).join('')}${!filtered.length?'<p class="mk-hint">Иконки не найдены.</p>':''}`;
     await Promise.all(shown.map(async icon=>{try{const svg=await resolveIconSvg(icon,theme.accent,32);if(!signal.aborted&&tick===gridVersion){const target=grid.querySelector(`[data-icon-preview="${icon.id}"]`);if(target)target.innerHTML=svg;}}catch{if(tick===gridVersion)grid.querySelector(`[data-icon-preview="${icon.id}"]`)?.replaceChildren(document.createTextNode('SVG'));}}));
   }
+  function editorControls(){
+    const format=project.format,isMotif=editorKind==='motif',circle=editorKind==='portrait';
+    const settings=isMotif?motifAdjustment(project,format):photoAdjustment(project,format);
+    const maxZoom=isMotif?1.8:circle?3:format==='announcement'&&cutoutImage?announcementPhotoLimit(cutoutImage.width,cutoutImage.height):1.4;
+    const controls=`${slider('zoom','Масштаб',isMotif ? .5 : circle ? 1 : .8,maxZoom,.01,settings.zoom)}${slider('x','По горизонтали',circle?0:-100,100,1,settings.x)}${isMotif||circle?slider('y','По вертикали',circle?0:-100,100,1,settings.y):'<p class="mk-fit-note">Фото закреплено снизу. При сдвиге вправо край может выходить за карточку.</p>'}${isMotif?slider('intensity','Интенсивность',.25,2,.05,settings.intensity):''}`;
+    root.querySelector('#mk-photo-editor-title').textContent=`${isMotif?'Фоновая иконка':'Фото'} / ${formatNames[format]}`;
+    root.querySelector('.mk-editor-header p').textContent=isMotif?'Перетаскивайте иконку на макете или используйте ползунки. Настройки действуют для этого макета.':'Настройки сохраняются только для выбранного макета.';
+    editorPreview.classList.toggle('mk-motif-draggable',isMotif);
+    editorPreview.setAttribute('aria-label',isMotif?'Предпросмотр фоновой иконки. Можно перетаскивать мышью или изменять положение ползунками.':'Предпросмотр настройки фото');
+    root.querySelector('#mk-adjust-controls').innerHTML=controls+(isMotif?'':`<button type="button" class="secondary mk-mirror" data-mirror aria-pressed="${settings.mirrored}">Отразить фото</button>`)+`<button type="button" class="text-action" data-adjust-reset>Сбросить настройки этого макета</button>`;
+  }
+  function changeAdjustment(values){
+    const map=editorKind==='motif'?'motifAdjustments':'photoAdjustments';
+    project[map]=updateAdjustment(project,editorKind,project.format,values);
+    for(const [key,value] of Object.entries(values)){
+      const input=root.querySelector(`#mk-adjust-${key}`),output=root.querySelector(`[data-range-value="${key}"]`);
+      if(input){input.value=value;input.setAttribute('aria-valuetext',rangeLabel(key,value));}
+      if(output)output.value=rangeLabel(key,value);
+    }
+    if(!adjustmentFrame)adjustmentFrame=requestAnimationFrame(()=>{adjustmentFrame=0;if(!signal.aborted)render();});
+  }
   function openEditor(kind) {
-    editorKind=kind;project.format=kind==='cutout'?'announcement':'recording';
-    root.querySelector('#mk-photo-editor-title').textContent='Фото для '+(kind==='cutout'?'Анонса МК':'Записи МК');
-    root.querySelector('#mk-adjust-controls').innerHTML=kind==='cutout'?`${slider('cutoutZoom','Масштаб',.8,1.4,.01)}${slider('cutoutX','По горизонтали',-100,100,1)}<p class="mk-fit-note">Фото закреплено снизу. При сдвиге вправо край фото может выходить за карточку.</p>`:`${slider('portraitZoom','Масштаб',1,3,.01)}${slider('portraitX','По горизонтали',0,100,1)}${slider('portraitY','По вертикали',0,100,1)}`;
-    root.querySelector('#mk-adjust-controls').insertAdjacentHTML('beforeend',`<button type="button" class="secondary mk-mirror" data-mirror aria-pressed="${project.photoMirrored}">Отразить фото</button><p class="mk-mirror-hint">Зеркально слева направо, для обеих карточек.</p>`);
-    root.querySelector('.mk-editor-header p').textContent=kind==='cutout'?'Фото закреплено снизу. Результат виден сразу.':'Меняйте кадрирование — результат виден сразу.';
-    editor.showModal();render();
+    if(kind==='current')kind=project.format==='recording'?'portrait':'cutout';
+    editorKind=kind;if(kind==='portrait')project.format='recording';else if(kind==='cutout'&&project.format==='recording')project.format='announcement';
+    editorControls();editor.showModal();render();
   }
   listen(form,'submit',event=>event.preventDefault());
+  listen(editorPreview,'pointerdown',event=>{
+    if(editorKind!=='motif'||event.button!==0)return;
+    const rect=editorPreview.getBoundingClientRect(),scale=Math.min(rect.width/editorPreview.width,rect.height/editorPreview.height);
+    if(!(scale>0))return;
+    motifDrag={id:event.pointerId,x:event.clientX,y:event.clientY,width:editorPreview.width*scale,height:editorPreview.height*scale,settings:motifAdjustment(project,project.format)};
+    editorPreview.setPointerCapture(event.pointerId);event.preventDefault();
+  });
+  listen(editorPreview,'pointermove',event=>{
+    if(!motifDrag||motifDrag.id!==event.pointerId)return;
+    const clamp=value=>Math.max(-100,Math.min(100,Math.round(value)));
+    changeAdjustment({x:clamp(motifDrag.settings.x+(event.clientX-motifDrag.x)*200/motifDrag.width),y:clamp(motifDrag.settings.y+(event.clientY-motifDrag.y)*200/motifDrag.height)});
+  });
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])listen(editorPreview,type,()=>{motifDrag=null;});
+  listen(editor,'close',()=>{motifDrag=null;});
+  signal.addEventListener('abort',()=>{if(adjustmentFrame)cancelAnimationFrame(adjustmentFrame);},{once:true});
   listen(root,'input',event=>{
     const input=event.target,key=input.dataset.field;
+    if(input.dataset.adjustment){changeAdjustment({[input.dataset.adjustment]:Number(input.value)});return;}
     if(input.dataset.entityColor){const hex=normalizeHex(input.value);if(hex){root.querySelector(`[data-hex-preview="${input.dataset.entityColor}"]`).style.setProperty('--swatch',hex);input.removeAttribute('aria-invalid');}return;}
     if(!key)return;
-    if(key==='title'||key==='subtitle'){
+    if(key==='title'||key==='subtitle'||key==='speakerDescription'){
       const start=input.selectionStart,end=input.selectionEnd,next=protectShortWords(input.value);
       if(next!==input.value){input.value=next;input.setSelectionRange(start,end);}
     }
@@ -226,7 +282,8 @@ export function mountWorkshop(notify) {
   });
   listen(root,'click',async event=>{
     const button=event.target.closest('button');if(!button)return;
-    if(button.hasAttribute('data-mirror')){project.photoMirrored=!project.photoMirrored;button.setAttribute('aria-pressed',String(project.photoMirrored));render();}
+    if(button.hasAttribute('data-mirror')){const mirrored=!photoAdjustment(project,project.format).mirrored;project.photoAdjustments=updateAdjustment(project,'photo',project.format,{mirrored});button.setAttribute('aria-pressed',String(mirrored));render();}
+    if(button.hasAttribute('data-adjust-reset')){const map=editorKind==='motif'?'motifAdjustments':'photoAdjustments';const next={...project[map]};delete next[project.format];project[map]=next;editorControls();render();}
     if(button.dataset.format){project.format=button.dataset.format;render();}
     if(button.dataset.iconPick){project.motif=button.dataset.iconPick;renderGrid(root.querySelector('#mk-icon-search').value);render();}
     if(button.dataset.upload)root.querySelector(`#mk-${button.dataset.upload}-file`).click();
@@ -255,26 +312,26 @@ export function mountWorkshop(notify) {
   listen(root.querySelector('#mk-icons-more'),'click',()=>{iconLimit+=48;renderGrid(root.querySelector('#mk-icon-search').value);});
   for(const kind of ['cutout','portrait'])listen(root.querySelector(`#mk-${kind}-file`),'change',async event=>{
     const file=event.target.files[0];if(!file)return;assetPending=true;disableExports();
-    try{const result=await readPhoto(file,kind);images.delete(project[kind]);project[kind]=result.data;if(kind==='cutout'){cutoutImage=result.image;project.cutoutTransparent=result.alpha;project.cutoutZoom=1.2;project.cutoutX=0;if(!portraitImage){project.portraitZoom=1;project.portraitX=50;project.portraitY=0;}}else {portraitImage=result.image;project.portraitZoom=1;project.portraitX=50;project.portraitY=0;}notify('Фото загружено. Настройте его на предпросмотре.');if(!signal.aborted)openEditor(kind);}
+    try{const result=await readPhoto(file,kind);images.delete(project[kind]);project[kind]=result.data;if(kind==='cutout'){cutoutImage=result.image;project.cutoutTransparent=result.alpha;const recording=portraitImage&&project.photoAdjustments.recording;project.photoAdjustments=recording?{recording}:{};}else {portraitImage=result.image;const next={...project.photoAdjustments};delete next.recording;project.photoAdjustments=next;}notify('Фото загружено. Настройте его на предпросмотре.');if(!signal.aborted)openEditor(kind);}
     catch(error){notify(error.message);}finally{assetPending=false;event.target.value='';if(!signal.aborted)render();}
   });
   async function exportCards(format) {
     if(assetPending||exporting)return;exporting=true;disableExports();
-    const p={...project},resources={cutout:cutoutImage,portrait:portraitImage},both=format==='both';
+    const p={...project},resources={cutout:cutoutImage,portrait:portraitImage},archive=format==='all';
     try {
       const files=[];
-      for(const item of both?['announcement','recording']:[format]) {
+      for(const item of archive?allFormats:[format]) {
         const canvas=document.createElement('canvas'),result=await drawOutput(canvas,p,item,resources);
         if(result.errors.length)throw new Error(result.errors[0]);
         const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('Не удалось подготовить PNG.');
         files.push({name:cardFileName(item,p.title),blob});
       }
-      if(both){const entries=await Promise.all(files.map(async f=>({name:f.name,bytes:new Uint8Array(await f.blob.arrayBuffer())})));save(new Blob([zipFiles(entries)],{type:'application/zip'}),cardFileName('both',p.title));}
+      if(archive){const entries=await Promise.all(files.map(async f=>({name:f.name,bytes:new Uint8Array(await f.blob.arrayBuffer())})));save(new Blob([zipFiles(entries)],{type:'application/zip'}),cardFileName(format,p.title));}
       else save(files[0].blob,cardFileName(format,p.title));
-      notify(both?'Архив из двух PNG подготовлен.':formatNames[format]+' — PNG подготовлен.');
+      notify(archive?'Комплект из девяти PNG подготовлен.':formatNames[format]+' — PNG подготовлен.');
     }catch(error){notify(error.message);}finally{exporting=false;if(!signal.aborted)render();}
   }
-  for(const format of Object.keys(exports))listen(exports[format],'click',()=>exportCards(format));
-  listen(setExport,'click',()=>exportCards('both'));
+  listen(currentExport,'click',()=>exportCards(project.format));
+  listen(setExport,'click',()=>exportCards('all'));
   renderGrid();render();
 }

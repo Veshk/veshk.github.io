@@ -5,6 +5,34 @@ const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const load=()=>import('../design-space/workshop-model.mjs');
 
+test('masterclass package has nine exact formats and distinct downloadable names',async()=>{
+  const {CARD_FORMATS,cardFileName}=await load();
+  assert.deepEqual(Object.values(CARD_FORMATS).map(({width,height})=>[width,height]),[[1197,657],[1197,657],[2560,1440],[1920,859],[1920,818],[1080,1350],[1080,1080],[1080,1920],[400,160]]);
+  const filenames=Object.keys(CARD_FORMATS).map(id=>cardFileName(id,'Тема МК'));
+  assert.equal(new Set(filenames).size,9);
+  assert.ok(filenames.every(name=>name.endsWith('Тема МК.png')));
+  assert.notEqual(cardFileName('both','Тема МК'),cardFileName('all','Тема МК'));
+});
+
+test('social formats validate their own required fields and reject text that will not fit',async()=>{
+  const {SOCIAL_FORMATS,initialProject}=await load();
+  const {socialPlan,socialPhotoRect}=await import('../design-space/social-cards.mjs');
+  const measure=(text,font)=>Array.from(text).length*Number(font.match(/([\d.]+)px/)[1])*.52;
+  const p={...initialProject(),cutoutTransparent:true,speakerDescription:'Эксперт по развитию команд.'};
+  for(const [id,card] of Object.entries(SOCIAL_FORMATS)){
+    const result=socialPlan(p,id,measure);
+    assert.deepEqual(result.errors,[],id);
+    const photo=socialPhotoRect(500,700,card,result.spec.photo,1.4,100);
+    assert.ok(Math.abs(photo.y+photo.height-card.height)<.001,id);
+    assert.ok(Math.abs(photo.width/photo.height-500/700)<.001,id);
+    assert.ok(socialPlan({...p,title:'Я'.repeat(240)},id,measure).errors.length,id);
+  }
+  const missing={...p,date:'',time:'',overline:'',eventFormat:'',speakerDescription:'Я'.repeat(300)};
+  assert.deepEqual(socialPlan(missing,'youtube',measure).errors,[]);
+  assert.ok(socialPlan(missing,'mail',measure).errors.length>=4);
+  assert.ok(socialPlan({...p,cutoutTransparent:false},'square',measure).errors.some(error=>error.includes('прозрачным')));
+});
+
 test('all entities use one library catalog and their Figma backgrounds exist locally',async()=>{
   const {entities,initialProject,effectiveIcon,CARD}=await load();
   const modelUrl=pathToFileURL(path.join(__dirname,'../design-space/workshop-model.mjs'));
@@ -33,6 +61,37 @@ test('title layout shrinks or rejects instead of crossing photo and author slots
   }
   const result=textLayout({...initialProject(),title:'Первая строка\nВторая строка'},'announcement',measure);
   assert.equal(result.lines.length,2);
+});
+test('announcement allows the 714 pixel critical-thinking heading to remain on one line',async()=>{
+  const {initialProject,textLayout}=await load();
+  const title='КРИТИЧЕСКОЕ МЫШЛЕНИЕ:';
+  const measure=(text,font)=>{
+    const size=Number(font.match(/([\d.]+)px/)[1]);
+    return text===title?714.04*size/50:text.length*size*.53;
+  };
+  const plan=textLayout({...initialProject(),title,subtitle:'как его развивать, чтобы принимать обоснованные бизнес-решения'},'announcement',measure);
+  assert.deepEqual(plan.lines,[title]);assert.equal(plan.size,50);
+  assert.ok(plan.x+plan.width<775);
+});
+
+test('banner date rows share the left grid and speaker text is centered in its glass panel',async()=>{
+  const {initialProject}=await load();
+  const {socialPlan,glassTextLayout}=await import('../design-space/social-cards.mjs');
+  const p={...initialProject(),cutoutTransparent:true,speakerDescription:'Эксперт по развитию команд.'};
+  const measure=(text,font)=>Array.from(text).length*Number(font.match(/([\d.]+)px/)[1])*.52;
+  for(const format of ['mail','banner','small']){
+    const {spec,speaker,description,errors}=socialPlan(p,format,measure);
+    assert.deepEqual(errors,[]);
+    if(format!=='small'){
+      assert.equal(spec.date.x,spec.title.x);assert.equal(spec.badge.x,spec.title.x);assert.equal(spec.overline.x,spec.title.x);
+    }
+    const layout=glassTextLayout(spec.glass,speaker,description);
+    const top=layout.nameY-layout.panelY,bottom=layout.panelY+layout.panelHeight-layout.descriptionY-description.lines.length*description.lineHeight;
+    assert.ok(Math.abs(top-bottom)<.001);assert.ok(top>=spec.glass.paddingY-.001);
+    const withoutDescription=glassTextLayout(spec.glass,speaker,null);
+    assert.ok(withoutDescription.panelHeight<spec.glass.height);
+    assert.ok(Math.abs(withoutDescription.nameY-withoutDescription.panelY-(withoutDescription.panelHeight-speaker.lineHeight)/2)<.001);
+  }
 });
 test('announcement requires date, time and transparent cutout; recording does not',async()=>{
   const {initialProject,projectErrors,formatDate}=await load();
@@ -104,8 +163,8 @@ test('visible cutout bounds ignore transparent padding and reject empty pictures
   assert.throws(()=>alphaBounds(rgba,1,1));
 });
 
-test('announcement zoom reaches 140%, stays on the bottom and can crop to the right',async()=>{
-  const {announcementPhotoRect,CARD}=await load();
+test('announcement zoom uses its optimal size at 100%, stays on the bottom and can crop to the right',async()=>{
+  const {announcementPhotoRect,announcementPhotoLimit,CARD}=await load();
   for(const [w,h] of [[1,1000],[1000,1],[600,900],[900,600],[200,200]])for(const zoom of [.1,.8,.9,1,1.2,1.4,2])for(const shift of [-999,-100,0,100,999]){
     const r=announcementPhotoRect(w,h,zoom,shift);
     assert.ok(Math.abs(r.y+r.height-CARD.height)<1e-8);
@@ -114,7 +173,8 @@ test('announcement zoom reaches 140%, stays on the bottom and can crop to the ri
     assert.ok(Math.abs(r.width/r.height-w/h)<1e-7);
   }
   const small=announcementPhotoRect(600,900,1),large=announcementPhotoRect(600,900,1.4);
-  assert.ok(Math.abs(large.height/small.height-1.4)<1e-7);
+  assert.ok(Math.abs(small.height-528)<1e-7);
+  assert.ok(Math.abs(large.height/small.height-announcementPhotoLimit(600,900))<1e-7);
   assert.ok(announcementPhotoRect(600,900,1.4,100).x>large.x);
   assert.throws(()=>announcementPhotoRect(0,100));
 });
@@ -130,11 +190,22 @@ test('changing entity palettes preserves all title and portrait geometry',async(
 });
 
 test('new portrait takes the upper centered square and date divider has equal gaps',async()=>{
-  const {initialProject,coverRect,dateTimeLayout}=await load(),p=initialProject(),box={x:0,y:0,width:190,height:190};
-  assert.equal(p.portraitY,0);assert.equal(p.portraitX,50);assert.equal(p.photoMirrored,false);
-  const crop=coverRect(400,700,box,p.portraitZoom,p.portraitX,p.portraitY);
+  const {initialProject,coverRect,dateTimeLayout,photoAdjustment}=await load(),p=initialProject(),box={x:0,y:0,width:190,height:190};
+  const photo=photoAdjustment(p,'recording');assert.equal(photo.y,0);assert.equal(photo.x,50);assert.equal(photo.mirrored,false);
+  const crop=coverRect(400,700,box,photo.zoom,photo.x,photo.y);
   assert.equal(crop.y,0);assert.equal(crop.width,190);assert.equal(crop.height,332.5);
   for(const width of [80,150,205,245]){const r=dateTimeLayout(width);assert.equal(r.separatorX-(r.dateX+width),r.timeX-r.separatorX);}
+});
+
+test('photo and background adjustments are independent for every masterclass format',async()=>{
+  const {initialProject,photoAdjustment,motifAdjustment,updateAdjustment}=await load(),p=initialProject();
+  p.photoAdjustments=updateAdjustment(p,'photo','portrait',{zoom:1.2,x:45,mirrored:true});
+  p.motifAdjustments=updateAdjustment(p,'motif','announcement',{x:-35,y:20,zoom:1.2,intensity:1.5});
+  assert.deepEqual(photoAdjustment(p,'portrait'),{zoom:1.2,x:45,y:0,mirrored:true});
+  assert.deepEqual(photoAdjustment(p,'announcement'),{zoom:1,x:0,y:0,mirrored:false});
+  assert.deepEqual(photoAdjustment(p,'recording'),{zoom:1,x:50,y:0,mirrored:false});
+  assert.deepEqual(motifAdjustment(p,'portrait'),{zoom:1,x:0,y:0,intensity:1});
+  assert.deepEqual(motifAdjustment(p,'announcement'),{zoom:1.2,x:-35,y:20,intensity:1.5});
 });
 
 test('download filenames retain the masterclass title and are safe on Windows',async()=>{

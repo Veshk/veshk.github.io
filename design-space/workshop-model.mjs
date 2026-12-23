@@ -1,12 +1,24 @@
 import {icons} from './data.mjs?v=20261209';
 
 export const CARD={width:1197,height:657,avatar:190,radius:30};
+const ANNOUNCEMENT_PHOTO_LEFT=775;
+// The seven promotional templates use the actual Figma frame width and height.
+export const SOCIAL_FORMATS={
+  youtube:{name:'Обложка YouTube',width:2560,height:1440},
+  mail:{name:'Баннер для рассылки',width:1920,height:859},
+  banner:{name:'Баннер',width:1920,height:818},
+  portrait:{name:'Пост 4:5',width:1080,height:1350},
+  square:{name:'Пост 1:1',width:1080,height:1080},
+  story:{name:'История 9:16',width:1080,height:1920},
+  small:{name:'Мини-баннер',width:400,height:160},
+};
+export const CARD_FORMATS={announcement:{name:'Анонс МК',width:CARD.width,height:CARD.height},recording:{name:'Запись МК',width:CARD.width,height:CARD.height},...SOCIAL_FORMATS};
 export const entities={
   expert:{name:'Эксперт ВЭШ',background:'#FFFAFA',accent:'#A3081C',avatar:'#F8EEEF',ink:'#000000',font:'Lato',weight:700,size:50,lineHeight:63.5,opacity:.05,motif:'vesh-arcs'},
   experience:{name:'Опыт из первых рук',background:'#F5FBFF',accent:'#226D8D',avatar:'#D7E5EB',ink:'#2F242E',font:'DesignInter',weight:600,size:50,lineHeight:59.5,opacity:.1,motif:'vesh-ribbons'},
   partner:{name:'Вебинар от партнеров',background:'#FFFCF4',accent:'#A87A08',avatar:'#ECE3CF',ink:'#2F242E',font:'DesignInter',weight:600,size:52,lineHeight:63.44,opacity:.1,motif:'vesh-rays'},
 };
-const shortWords=new Set('а и но да не ни ли же бы в во на к ко с со у о об обо от до из из-за из-под за по под над для при про без перед через между после около'.split(' '));
+const shortWords=new Set('а и но да не ни ли же бы в во на к ко с со у о об обо от до из из-за из-под за по под над для при про без перед через между после около что чем или либо если чтобы чтоб так ведь'.split(' '));
 const isShort=word=>shortWords.has(word.replace(/^[«„“"'([{]+/u,'').toLocaleLowerCase('ru'));
 export function protectShortWords(text) {
   return String(text).split(/\r?\n/).map(line=>{
@@ -37,7 +49,21 @@ export function entityTheme(p) {
   return {...entities[custom.base],...custom};
 }
 export function initialProject() {
-  return {customEntities:[],entity:'expert',format:'announcement',title:protectShortWords('Как превращать идеи в результат'),subtitle:'',speaker:'Имя Фамилия',topic:'менеджмент',date:'2026-12-10',time:'12:00',motif:'auto',cutout:'',portrait:'',cutoutTransparent:false,cutoutZoom:1.2,cutoutX:0,photoMirrored:false,portraitZoom:1,portraitX:50,portraitY:0};
+  return {customEntities:[],entity:'expert',format:'announcement',title:protectShortWords('Как превращать идеи в результат'),subtitle:'',speaker:'Имя Фамилия',topic:'менеджмент',overline:'бесплатный вебинар',eventFormat:'онлайн',speakerDescription:'',date:'2026-12-10',time:'12:00',motif:'auto',cutout:'',portrait:'',cutoutTransparent:false,photoAdjustments:{},motifAdjustments:{}};
+}
+export function photoAdjustment(p,format){
+  return {zoom:1,x:format==='recording'?50:0,y:0,mirrored:false,...p.photoAdjustments?.[format]};
+}
+export function motifAdjustment(p,format){
+  return {zoom:1,x:0,y:0,intensity:1,...p.motifAdjustments?.[format]};
+}
+export function updateAdjustment(p,kind,format,values){
+  const key=kind==='motif'?'motifAdjustments':'photoAdjustments';
+  const current=kind==='motif'?motifAdjustment(p,format):photoAdjustment(p,format);
+  return {...p[key],[format]:{...current,...values}};
+}
+export function motifTransform(card,rect,settings){
+  return {x:rect.x+rect.width/2+card.width*settings.x/200,y:rect.y+rect.height/2+card.height*settings.y/200,width:rect.width*settings.zoom,height:rect.height*settings.zoom};
 }
 export function effectiveIcon(project) {return icons.find(i=>i.id===(project.motif==='auto'?entityTheme(project).motif:project.motif));}
 export function portraitBox() {return {x:40,y:414,width:190,height:190};}
@@ -47,10 +73,14 @@ export function badgeInk(p) {
   return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722>.179?'#000000':'#FFFFFF';
 }
 // Shared composition for every palette. The bottom is fixed; the right edge may crop.
-export function announcementPhotoRect(width,height,zoom=1.2,position=0) {
+export function announcementPhotoLimit(width,height){
+  const base=Math.min(392/width,440/height)*1.2;
+  return Math.min(1.4,Math.floor((CARD.height-40)/height/base*100)/100);
+}
+export function announcementPhotoRect(width,height,zoom=1,position=0) {
   if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)throw new TypeError('Некорректный размер фото');
-  const left=775,right=CARD.width-CARD.radius;
-  const factor=Math.min(392/width,440/height)*Math.min(1.4,Math.max(.8,Number.isFinite(zoom)?zoom:1.2));
+  const left=ANNOUNCEMENT_PHOTO_LEFT,right=CARD.width-CARD.radius;
+  const factor=Math.min(392/width,440/height)*1.2*Math.min(announcementPhotoLimit(width,height),Math.max(.8,Number.isFinite(zoom)?zoom:1));
   const w=width*factor,h=height*factor;
   const center=Math.max(left,(left+right-w)/2),end=Math.max(center,CARD.width-Math.min(300,w*.55));
   const shift=Math.min(100,Math.max(-100,Number.isFinite(position)?position:0));
@@ -67,11 +97,12 @@ export function alphaBounds(bytes,width,height) {
   return right<0?null:{x:left,y:top,width:right-left+1,height:bottom-top+1};
 }
 export function cardFileName(format,title) {
-  const labels={announcement:'Анонс МК',recording:'Запись МК',both:'Карточки МК'};
-  if(!Object.hasOwn(labels,format))throw new TypeError('Неизвестный формат карточки');
+  const dimensions=Object.hasOwn(SOCIAL_FORMATS,format)?SOCIAL_FORMATS[format]:null;
+  const label=format==='all'?'Комплект МК':format==='both'?'Карточки МК':dimensions?`${dimensions.name} ${dimensions.width}x${dimensions.height}`:Object.hasOwn(CARD_FORMATS,format)?CARD_FORMATS[format].name:null;
+  if(!label)throw new TypeError('Неизвестный формат карточки');
   const clean=String(title).normalize('NFC').replace(/[<>:"/\\|?*\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/g,'');
   const name=Array.from(clean).slice(0,110).join('').replace(/[. ]+$/g,'')||'Мастер-класс';
-  return labels[format]+' '+name+(format==='both'?'.zip':'.png');
+  return label+' '+name+(['both','all'].includes(format)?'.zip':'.png');
 }
 export function formatDate(value) {
   if(!/^\d{4}-\d\d-\d\d$/.test(value))return '';
@@ -101,15 +132,15 @@ export function wrapText(text,measure,width) {
 export function textLayout(project,format,measure) {
   const theme=entityTheme(project),recorded=format==='recording';
   const x=recorded?40:45,y=recorded?209:222;
-  const width=recorded?CARD.width-x-25:711,bottom=recorded?400:476,base=50;
+  const width=recorded?CARD.width-x-25:ANNOUNCEMENT_PHOTO_LEFT-x-8,bottom=recorded?400:476,base=50;
   for(let size=base;size>=34;size-=1) {
     const font=`700 ${size}px Lato`,lineHeight=63.5*size/base;
     const lines=wrapText(project.title.toLocaleUpperCase('ru'),t=>measure(t,font),width);
     if(!lines)continue;
-    const subtitleSize=52*size/base,subtitleFont=`400 ${subtitleSize}px DesignInter`,subtitleLineHeight=63.5*size/base;
+    const subtitleSize=36*size/base,subtitleFont=`400 ${subtitleSize}px DesignInter`,subtitleLineHeight=45*size/base;
     const subtitle=project.subtitle.trim()?wrapText(project.subtitle,t=>measure(t,subtitleFont),width):[];
     if(!subtitle)continue;
-    const subtitleY=y+lines.length*lineHeight+(project.subtitle.trim()?-6*size/base:0);
+    const subtitleY=y+lines.length*lineHeight+(project.subtitle.trim()?6*size/base:0);
     const heightEnd=subtitle.length?subtitleY+subtitle.length*subtitleLineHeight:y+lines.length*lineHeight;
     if(heightEnd<=bottom+.01)return {x,y,width,font,size,lineHeight,lines,subtitle,subtitleFont,subtitleY,subtitleLineHeight,bottom};
   }

@@ -5,9 +5,9 @@ import {resolveLogoSource,logoPng} from './logo-assets.mjs?v=20261209';
 import {fonts,fontSample,groupedPalette,colorGroup,filterIcons,iconPacks,iconThemes,logoVariant} from './library-model.mjs?v=20261209';
 import {palette,icons,logos,articles} from './data.mjs?v=20261209';
 import {escapeHtml as esc,iconSvg,matches,routeFromHash} from './model.mjs?v=20261209';
-import {aboutPage,technicalPage} from './guide.mjs?v=20261209';
+import {aboutPage,technicalPage} from './guide.mjs?v=20261223-3';
 import {resolveIconSvg} from './icon-assets.mjs?v=20261209';
-import {workshopPage,masterclassPage,mountWorkshop,unmountWorkshop} from './workshop.mjs?v=20261209';
+import {workshopPage,masterclassPage,mountWorkshop,unmountWorkshop} from './workshop.mjs?v=20261223-3';
 
 const main=document.querySelector('main'),dialog=document.querySelector('#dialog');
 let route=routeFromHash(location.hash),iconColor='#226D8D',toastTimer;
