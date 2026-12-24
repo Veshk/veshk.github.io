@@ -1,0 +1,98 @@
+.topbar .topbar-inner:has(> .my-learning) {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+.topbar .topbar-inner:has(> .my-learning) > .brand { margin-right: 0; flex: none; }
+.my-learning {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    flex: none;
+    color: #1c3948;
+    font: 550 14px/1.35 Inter, Arial, sans-serif;
+    white-space: nowrap;
+    text-decoration: none;
+}
+.my-learning::before {
+    content: "";
+    height: 34px;
+    margin-right: 22px;
+    border-left: 1px solid #dce3e6;
+}
+.my-learning:hover, .my-learning:focus-visible {
+    color: #155e79;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+.topbar .my-learning ~ .top-nav { margin-left: auto; }
+.topbar .my-learning ~ .top-nav:not(:has(> *)) { display: none; }
+.topbar .my-learning ~ .person { min-width: 0; }
+.topbar .my-learning ~ .person .avatar { flex: none; }
+.topbar .my-learning ~ .person .name { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+.portal-header .site-head:has(.my-learning) { display: flex; align-items: center; gap: 22px; }
+.portal-header .my-learning { margin-right: auto; }
+@media (min-width: 721px) {
+    .topbar .topbar-inner:has(> .my-learning):not(:has(.top-nav > *)) > .person { margin-left: auto; }
+    .topbar .my-learning ~ :is(.top-nav, .logout, form) { flex-shrink: 0; white-space: nowrap; }
+    .topbar .topbar-inner:has(> .my-learning):has(.group-new-year) { flex-wrap: nowrap; }
+    .topbar .my-learning ~ .group-new-year ~ .top-nav { margin-left: 0; }
+}
+@media (min-width: 721px) and (max-width: 1199px) {
+    .topbar .topbar-inner:has(> .my-learning) { gap: 14px; padding-inline: 22px; }
+    .topbar .my-learning::before { margin-right: 14px; }
+    .topbar .my-learning ~ .top-nav { gap: 14px; }
+}
+@media (min-width: 721px) and (max-width: 1000px) {
+    .topbar .topbar-inner:has(> .my-learning) { padding-inline: 16px; gap: 10px; }
+    .topbar .topbar-inner:has(> .my-learning) .logo { width: 84px; }
+    .topbar .my-learning ~ .top-nav .notification-bell > span { display: none; }
+    .topbar .topbar-inner:has(.admin-entry):has(> .my-learning) .person { display: none; }
+    .topbar .topbar-inner:has(.admin-entry):has(> .my-learning) .top-nav { white-space: normal; flex-shrink: 1; }
+}
+@media (max-width: 720px) {
+    .topbar .topbar-inner:has(> .my-learning) {
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr);
+        padding: 8px 20px;
+        gap: 4px 12px;
+        align-items: center;
+    }
+    .topbar .topbar-inner:has(> .my-learning) > .brand { grid-area: 1 / 1; }
+    .topbar .my-learning { grid-area: 1 / 2; }
+    .my-learning { font-size: 13px; }
+    .my-learning::before { height: 25px; margin-right: 12px; }
+    .topbar .topbar-inner .my-learning ~ .top-nav {
+        grid-area: 2 / 1 / 3 / -1;
+        justify-content: flex-start;
+        width: auto;
+        margin: 0;
+        gap: 6px 14px;
+        font-size: 12px;
+    }
+    .topbar .topbar-inner .my-learning ~ :is(form, .logout) {
+        grid-area: 1 / 3;
+        justify-self: end;
+        margin: 0;
+    }
+    .topbar .topbar-inner:has(.my-learning) .logout { padding-inline: 0; white-space: nowrap; }
+    .topbar .topbar-inner .my-learning ~ .group-new-year ~ .top-nav { grid-column: 1 / 3; }
+    .topbar .topbar-inner .my-learning ~ .group-new-year ~ :is(form, .logout) { grid-row: 2; }
+    .portal-header .site-head:has(.my-learning) { gap: 12px; }
+    .portal-header .my-learning ~ .profile-link .name { display: none; }
+}
+@media (max-width: 380px) {
+    .topbar .topbar-inner:has(> .my-learning) { gap: 4px 8px; padding-inline: 12px; }
+    .topbar .topbar-inner:has(> .my-learning) .logo { width: 72px; }
+    .my-learning::before { margin-right: 8px; }
+    .my-learning { font-size: 12px; }
+}
+@media (max-width: 720px) {
+    .topbar .topbar-inner:has(> .my-learning) .brand { width: auto; min-width: 0; margin: 0; }
+    .topbar .topbar-inner:has(> .my-learning) .group-new-year ~ .top-nav:has(.admin-entry) { grid-column: 1 / -1; }
+    .topbar .topbar-inner:has(> .my-learning) .top-nav:has(.admin-entry) ~ .logout { grid-row: 3; }
+}
+@media (max-width: 380px) {
+    .topbar:has(> .topbar-inner > .my-learning) .topbar-inner { column-gap: 6px; padding-inline: 10px; }
+    .topbar:has(> .topbar-inner > .my-learning) .brand .logo { width: 65px; }
+}

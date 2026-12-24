@@ -68,8 +68,8 @@
     document.body.classList.add('support-admin-demo');
     main.classList.add('support-workspace-page');
     document.querySelector('.brand').href=url('admin.html');
-    document.querySelector('.brand span').textContent='Управление обучением';
-    document.querySelector('.top-nav').innerHTML='<a href="'+url('courses.html')+'">Моё обучение</a><a href="'+url('admin.html')+'">Панель администратора</a>';
+    document.querySelector('.my-learning').href=url('courses.html');
+    document.querySelector('.top-nav').innerHTML='<a href="'+url('admin.html')+'">Панель администратора</a>';
     const nav=document.createElement('nav');nav.className='support-admin-navigation';nav.setAttribute('aria-label','Разделы управления');
     nav.innerHTML=[['Заявки','admin.html?panel=requests'],['Группы','admin.html?panel=groups'],['Программы','admin.html?panel=programs'],['Слушатели','admin.html?panel=students'],['Бесплатные курсы','free-courses/'],['Техподдержка','support.html?mode=staff']].map(([label,target])=>'<a href="'+url(target)+'"'+(label==='Техподдержка'?' aria-current="page"':'')+'>'+label+'</a>').join('');
     main.before(nav);

@@ -1,0 +1,26 @@
+.topbar .group-new-year {
+    margin-inline: auto;
+    font: 400 54px/46px "VESH Soul Adventures", cursive;
+    letter-spacing: .025em;
+    word-spacing: .03375em;
+    white-space: nowrap;
+    color: #ab242b;
+}
+@media (max-width: 1199px) {
+    .topbar .group-new-year { font-size: 46px; }
+}
+@media (max-width: 960px) {
+    .topbar .group-new-year { font-size: 41px; }
+}
+@media (max-width: 720px) {
+    .topbar .group-new-year {
+        grid-area: 1 / 3;
+        margin: 0;
+        justify-self: end;
+        font-size: 40px;
+        line-height: 36px;
+    }
+}
+@media (max-width: 380px) {
+    .topbar .group-new-year { font-size: 35px; }
+}
