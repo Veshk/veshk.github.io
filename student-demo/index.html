@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Моё обучение — ВЭШ</title>
+  <link rel="icon" href="../lk/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../lk/portal.css">
+  <link rel="stylesheet" href="../lk/portal-navigation.css">
+  <link rel="stylesheet" href="../lk/learning-compact.css">
+  <link rel="stylesheet" href="student.css">
+  <script defer src="content.js"></script>
+  <script defer src="student.js"></script>
+</head>
+<body>
+  <button class="skip" data-jump="main">К основному содержимому</button>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#/" aria-label="На главную"><img class="logo" src="../lk/brand/vesh-logo.svg" alt="Высшая экономическая школа"></a>
+      <a class="my-learning" href="#/">Моё обучение</a>
+      <nav class="top-nav" aria-label="Личный кабинет">
+        <button class="plain" data-action="notifications">Уведомления<span id="unread"></span></button>
+        <button class="plain" data-action="messages">Сообщения</button>
+      </nav>
+      <button class="person plain" data-action="profile" aria-label="Иванов Иван, настройки демонстрации"><span class="avatar">И</span><span class="name">Иванов Иван</span></button>
+      <button class="plain demo-control" data-action="profile">Демо</button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1"><noscript>Для показа кабинета включите JavaScript в браузере.</noscript></main>
+  <footer>
+    <div class="shell">
+      <div class="footer-main">
+        <a href="#/" aria-label="К моему обучению"><img class="logo white" src="../lk/brand/vesh-logo.svg" alt="Высшая экономическая школа"></a>
+        <a href="https://veshk.ru/about" target="_blank" rel="noopener noreferrer">О школе</a>
+        <a href="https://veshk.ru/educational-programs" target="_blank" rel="noopener noreferrer">Программы обучения</a>
+        <a href="https://lk.veshk.ru/demo" target="_blank" rel="noopener noreferrer">Бесплатные курсы</a>
+        <a href="https://veshk.ru/contacts" target="_blank" rel="noopener noreferrer">Контакты</a>
+      </div>
+      <div class="footer-base">
+        <p>Демонстрационный кабинет. Сроки доступа, материалы и прогресс приведены для примера.</p>
+        <button class="plain" data-action="reset">Сбросить демо</button>
+      </div>
+    </div>
+  </footer>
+  <dialog aria-labelledby="modal-heading">
+    <div class="modal-head"><h2 id="modal-heading"></h2><button class="plain" data-action="close" aria-label="Закрыть">×</button></div>
+    <div id="modal-content"></div>
+  </dialog>
+  <div id="notice" role="status" aria-live="polite"></div>
+</body>
+</html>
